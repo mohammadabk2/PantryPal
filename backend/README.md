@@ -40,6 +40,12 @@ Models live in `app/models/`; migrations live in `migrations/versions/`. With th
 alembic upgrade head    # create/update all tables (run after every pull)
 ```
 
+Load the recipes and ingredients (safe to run again; it updates them from `app/seed/data/`):
+
+```bash
+python -m app.seed
+```
+
 After changing a model:
 
 ```bash
@@ -98,6 +104,20 @@ sudo docker compose down
 | GET    | `/api/me/pantry-items` | List the logged-in user's pantry items |
 | PATCH  | `/api/me/pantry-items/{item_id}` | Partially update a pantry item |
 | DELETE | `/api/me/pantry-items/{item_id}` | Delete a pantry item |
+| GET    | `/api/ingredients?q=egg` | Search ingredients by name in any language (for autocomplete) |
+| GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=true` |
+| GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
+| PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}` |
+| DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
 
-Pantry item endpoints require `Authorization: Bearer <token>` and only access items belonging to the logged-in user. For `PATCH`, omitted fields remain unchanged; `expiration_date` and `barcode` can be set to `null` to clear them.
+Pantry item endpoints require `Authorization: Bearer <token>` and only access items belonging to the logged-in user. For `PATCH`, omitted fields remain unchanged; `expiration_date`, `barcode` and `ingredient_id` can be set to `null` to clear them. `unit` is one of `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Only pantry items with an `ingredient_id` count when recipes are compared with the pantry.
+
+Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `missing`, or `staple` (salt, oil and other basics, assumed available).
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 

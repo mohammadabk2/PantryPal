@@ -25,6 +25,8 @@ class PantryItemCreate(BaseModel):
     unit: Unit
     expiration_date: date | None = None
     barcode: Barcode | None = None
+    # The standard ingredient this item is (from GET /api/ingredients). Needed for recipe matching.
+    ingredient_id: uuid.UUID | None = None
 
 
 class PantryItemUpdate(BaseModel):
@@ -33,6 +35,7 @@ class PantryItemUpdate(BaseModel):
     unit: Unit | None = None
     expiration_date: date | None = None
     barcode: Barcode | None = None
+    ingredient_id: uuid.UUID | None = None  # null unlinks the item
 
     @model_validator(mode="after")
     def validate_update_fields(self) -> "PantryItemUpdate":

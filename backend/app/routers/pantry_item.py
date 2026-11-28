@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import CurrentUser
-from app.models import PantryItem
+from app.models import Ingredient, PantryItem
 from app.schemas.pantry_item import PantryItemCreate, PantryItemRead, PantryItemUpdate
 
 router = APIRouter(tags=["pantry"])
@@ -21,6 +21,7 @@ DB = Annotated[Session, Depends(get_db)]
     status_code=status.HTTP_201_CREATED,
 )
 def add_item(body: PantryItemCreate, user: CurrentUser, db: DB):
+    _check_ingredient_exists(db, body.ingredient_id)
     item = _find_matching_item(db, user.id, body)
     if item is None:
         item = PantryItem(user_id=user.id, **body.model_dump())
@@ -62,6 +63,13 @@ def _merge_into(item: PantryItem, body: PantryItemCreate) -> None:
     item.quantity += body.quantity
     if item.barcode is None:
         item.barcode = body.barcode
+    if item.ingredient_id is None:
+        item.ingredient_id = body.ingredient_id
+
+
+def _check_ingredient_exists(db: Session, ingredient_id: uuid.UUID | None) -> None:
+    if ingredient_id is not None and db.get(Ingredient, ingredient_id) is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Unknown ingredient_id")
 
 
 @router.get("/me/pantry-items", response_model=list[PantryItemRead])
@@ -82,7 +90,9 @@ def edit_item(item_id: uuid.UUID, body: PantryItemUpdate, user: CurrentUser, db:
     if item is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
 
-    for field, value in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    _check_ingredient_exists(db, changes.get("ingredient_id"))
+    for field, value in changes.items():
         setattr(item, field, value)
 
     try:
