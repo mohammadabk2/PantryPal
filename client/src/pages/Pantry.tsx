@@ -7,7 +7,9 @@ import {
   deletePantryItem,
   getPantryItems,
   updatePantryItem,
+  UNITS,
   type PantryItem,
+  type Unit,
 } from '../api/pantryItems'
 import { useAuth } from '../auth/useAuth'
 import './Pantry.css'
@@ -20,7 +22,7 @@ type PantryErrorKey =
 interface ItemForm {
   name: string
   quantity: string
-  unit: string
+  unit: Unit | ''
   expirationDate: string
   barcode: string
 }
@@ -97,13 +99,14 @@ function Pantry() {
 
   async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!form.unit) return // the <select> is required, so the browser already blocks this
     setSaving(true)
     setError(null)
 
     const body = {
       name: form.name.trim(),
       quantity: form.quantity.trim(),
-      unit: form.unit.trim(),
+      unit: form.unit,
       expiration_date: form.expirationDate || null,
       barcode: form.barcode.trim() || null,
     }
@@ -179,13 +182,21 @@ function Pantry() {
 
               <label className="field">
                 {t('pantry.unitLabel')}
-                <input
+                <select
                   className="input"
                   required
-                  maxLength={32}
                   value={form.unit}
-                  onChange={(event) => setForm({ ...form, unit: event.target.value })}
-                />
+                  onChange={(event) => setForm({ ...form, unit: event.target.value as Unit | '' })}
+                >
+                  <option value="" disabled>
+                    {t('pantry.unitPlaceholder')}
+                  </option>
+                  {UNITS.map((unit) => (
+                    <option key={unit} value={unit}>
+                      {t(`units.${unit}`)}
+                    </option>
+                  ))}
+                </select>
               </label>
 
               <label className="field">
@@ -245,7 +256,7 @@ function Pantry() {
                   <div className="pantry-item-details">
                     <h3>{item.name}</h3>
                     <p>
-                      {item.quantity} {item.unit}
+                      {item.quantity} {t(`units.${item.unit}`)}
                     </p>
                     <p>
                       {t('pantry.expirationDateLabel')}: {item.expiration_date ?? t('pantry.noExpiry')}

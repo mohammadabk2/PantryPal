@@ -1,11 +1,15 @@
 import { apiFetch } from './client'
 
+/** Units the backend accepts (Unit in backend/app/recipes/units.py). Labels: units.<unit>. */
+export const UNITS = ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs'] as const
+export type Unit = (typeof UNITS)[number]
+
 export interface PantryItem {
   id: string
   user_id: string
   name: string
   quantity: string
-  unit: string
+  unit: Unit
   expiration_date: string | null
   barcode: string | null
 }
@@ -13,7 +17,7 @@ export interface PantryItem {
 export interface PantryItemInput {
   name: string
   quantity: string
-  unit: string
+  unit: Unit
   expiration_date: string | null
   barcode: string | null
 }

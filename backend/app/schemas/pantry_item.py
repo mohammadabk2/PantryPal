@@ -5,12 +5,11 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.recipes.units import Unit
+
 
 ItemName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-]
-Unit = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)
 ]
 Barcode = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)

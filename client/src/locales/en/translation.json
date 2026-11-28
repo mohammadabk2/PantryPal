@@ -51,7 +51,8 @@
       "loadFailed": "Couldn't load pantry items. Please try again.",
       "saveFailed": "Couldn't save the item. Please try again.",
       "deleteFailed": "Couldn't delete the item. Please try again."
-    }
+    },
+    "unitPlaceholder": "Choose a unit"
   },
   "signup": {
     "title": "Sign Up",
@@ -126,5 +127,15 @@
     "loading": "Loading options…",
     "loadFailed": "Couldn't load the options.",
     "retry": "Try again"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "L",
+    "tsp": "tsp",
+    "tbsp": "tbsp",
+    "cup": "cup",
+    "pcs": "pcs"
   }
 }

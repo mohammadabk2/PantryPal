@@ -22,7 +22,7 @@ class PantryItem(Base):
     )
     name: Mapped[str] = mapped_column(String(200))
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 3))
-    unit: Mapped[str] = mapped_column(String(32))
+    unit: Mapped[str] = mapped_column(String(32))  # a Unit value (app/recipes/units.py)
     expiration_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     barcode: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
