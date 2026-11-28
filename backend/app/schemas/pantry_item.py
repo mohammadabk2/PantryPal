@@ -47,8 +47,18 @@ class PantryItemUpdate(BaseModel):
         return self
 
 
+class LinkedIngredient(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    slug: str
+    # Every language, {"en": ..., "he": ..., "ar": ...}: the client shows the one matching its UI.
+    name: dict[str, str]
+
+
 class PantryItemRead(PantryItemCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     user_id: uuid.UUID
+    ingredient: LinkedIngredient | None

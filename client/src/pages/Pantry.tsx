@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../components/LanguageSwitcher'
+import { pickLanguage, searchIngredients, type Ingredient } from '../api/ingredients'
 import {
   addPantryItem,
   deletePantryItem,
@@ -25,6 +26,8 @@ interface ItemForm {
   unit: Unit | ''
   expirationDate: string
   barcode: string
+  // The standard ingredient the item is matched to (needed for recipe suggestions).
+  ingredient: { id: string; name: string } | null
 }
 
 const EMPTY_FORM: ItemForm = {
@@ -33,10 +36,15 @@ const EMPTY_FORM: ItemForm = {
   unit: '',
   expirationDate: '',
   barcode: '',
+  ingredient: null,
 }
 
+// Wait this long after the user stops typing before searching ingredients.
+const SEARCH_DELAY_MS = 250
+
 function Pantry() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'en'
   const { status } = useAuth()
   const [items, setItems] = useState<PantryItem[]>([])
   const [form, setForm] = useState<ItemForm>(EMPTY_FORM)
@@ -45,6 +53,30 @@ function Pantry() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<PantryErrorKey | null>(null)
+  const [suggestions, setSuggestions] = useState<Ingredient[]>([])
+
+  // Suggest ingredients matching the typed name, until the item is matched to one.
+  const searchText = form.ingredient ? '' : form.name.trim()
+  useEffect(() => {
+    let cancelled = false
+    const timer = setTimeout(() => {
+      if (!searchText) {
+        setSuggestions([])
+        return
+      }
+      searchIngredients(searchText, lang)
+        .then((found) => {
+          if (!cancelled) setSuggestions(found)
+        })
+        .catch(() => {
+          if (!cancelled) setSuggestions([]) // suggestions are optional; stay quiet
+        })
+    }, SEARCH_DELAY_MS)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [searchText, lang])
 
   useEffect(() => {
     if (status !== 'authenticated') return
@@ -92,6 +124,9 @@ function Pantry() {
       unit: item.unit,
       expirationDate: item.expiration_date ?? '',
       barcode: item.barcode ?? '',
+      ingredient: item.ingredient
+        ? { id: item.ingredient.id, name: pickLanguage(item.ingredient.name, lang) }
+        : null,
     })
     setEditingId(item.id)
     setError(null)
@@ -109,6 +144,7 @@ function Pantry() {
       unit: form.unit,
       expiration_date: form.expirationDate || null,
       barcode: form.barcode.trim() || null,
+      ingredient_id: form.ingredient?.id ?? null,
     }
 
     try {
@@ -122,6 +158,16 @@ function Pantry() {
     } finally {
       setSaving(false)
     }
+  }
+
+  function chooseIngredient(ingredient: Ingredient) {
+    setForm({
+      ...form,
+      name: form.name.trim() ? form.name : ingredient.name,
+      unit: form.unit || ingredient.default_unit,
+      ingredient: { id: ingredient.id, name: ingredient.name },
+    })
+    setSuggestions([])
   }
 
   async function removeItem(id: string) {
@@ -164,6 +210,40 @@ function Pantry() {
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
               />
             </label>
+
+            {form.ingredient ? (
+              <div className="pantry-ingredient-link">
+                <span>{t('pantry.matchedTo', { name: form.ingredient.name })}</span>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() => setForm({ ...form, ingredient: null })}
+                >
+                  {t('pantry.unmatch')}
+                </button>
+              </div>
+            ) : (
+              suggestions.length > 0 && (
+                <div className="pantry-suggestions">
+                  <p className="field-hint" id="pantry-suggestions-hint">
+                    {t('pantry.matchHint')}
+                  </p>
+                  <ul className="chips" aria-describedby="pantry-suggestions-hint">
+                    {suggestions.map((ingredient) => (
+                      <li key={ingredient.id}>
+                        <button
+                          className="chip"
+                          type="button"
+                          onClick={() => chooseIngredient(ingredient)}
+                        >
+                          {ingredient.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            )}
 
             <div className="pantry-form-grid">
               <label className="field">
@@ -262,6 +342,9 @@ function Pantry() {
                       {t('pantry.expirationDateLabel')}: {item.expiration_date ?? t('pantry.noExpiry')}
                     </p>
                     {item.barcode && <p>{t('pantry.barcodeLabel')}: {item.barcode}</p>}
+                    {item.ingredient && (
+                      <p>{t('pantry.matchedTo', { name: pickLanguage(item.ingredient.name, lang) })}</p>
+                    )}
                   </div>
                   <div className="pantry-item-actions">
                     <button

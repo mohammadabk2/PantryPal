@@ -4,6 +4,13 @@ import { apiFetch } from './client'
 export const UNITS = ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs'] as const
 export type Unit = (typeof UNITS)[number]
 
+/** The standard ingredient a pantry item is linked to. `name` has every language. */
+export interface LinkedIngredient {
+  id: string
+  slug: string
+  name: Record<string, string>
+}
+
 export interface PantryItem {
   id: string
   user_id: string
@@ -12,6 +19,8 @@ export interface PantryItem {
   unit: Unit
   expiration_date: string | null
   barcode: string | null
+  ingredient_id: string | null
+  ingredient: LinkedIngredient | null
 }
 
 export interface PantryItemInput {
@@ -20,6 +29,7 @@ export interface PantryItemInput {
   unit: Unit
   expiration_date: string | null
   barcode: string | null
+  ingredient_id: string | null
 }
 
 export type PantryItemPatch = Partial<PantryItemInput>

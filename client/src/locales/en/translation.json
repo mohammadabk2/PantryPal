@@ -52,7 +52,10 @@
       "saveFailed": "Couldn't save the item. Please try again.",
       "deleteFailed": "Couldn't delete the item. Please try again."
     },
-    "unitPlaceholder": "Choose a unit"
+    "unitPlaceholder": "Choose a unit",
+    "matchedTo": "Matched to: {{name}}",
+    "unmatch": "Remove match",
+    "matchHint": "Pick the matching ingredient so recipes can use this item:"
   },
   "signup": {
     "title": "Sign Up",

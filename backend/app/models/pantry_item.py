@@ -3,9 +3,10 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, Numeric, String, Uuid, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+from app.models.ingredient import Ingredient
 
 
 class PantryItem(Base):
@@ -35,6 +36,8 @@ class PantryItem(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+    ingredient: Mapped[Ingredient | None] = relationship(lazy="joined")
 
 
 # One row per (user, name, unit, expiration date). Adding a matching item increases its quantity
