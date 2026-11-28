@@ -2,7 +2,8 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -20,26 +21,47 @@ DB = Annotated[Session, Depends(get_db)]
     status_code=status.HTTP_201_CREATED,
 )
 def add_item(body: PantryItemCreate, user: CurrentUser, db: DB):
-    item = db.scalar(
-        select(PantryItem).where(
-            PantryItem.user_id == user.id,
-            PantryItem.name == body.name,
-            PantryItem.unit == body.unit,
-            PantryItem.expiration_date == body.expiration_date,
-        )
-    )
-
+    item = _find_matching_item(db, user.id, body)
     if item is None:
         item = PantryItem(user_id=user.id, **body.model_dump())
         db.add(item)
+        try:
+            db.commit()
+        except IntegrityError:
+            # Another request added the same item between our lookup and insert:
+            # fall back to increasing that item's quantity.
+            db.rollback()
+            item = _find_matching_item(db, user.id, body)
+            if item is None:
+                raise
+            _merge_into(item, body)
+            db.commit()
     else:
-        item.quantity += body.quantity
-        if item.barcode is None:
-            item.barcode = body.barcode
+        _merge_into(item, body)
+        db.commit()
 
-    db.commit()
     db.refresh(item)
     return item
+
+
+def _find_matching_item(db: Session, user_id: uuid.UUID, body: PantryItemCreate) -> PantryItem | None:
+    """The item that `body` would duplicate: same user, name (any case), unit and expiration date."""
+    return db.scalar(
+        select(PantryItem).where(
+            PantryItem.user_id == user_id,
+            func.lower(PantryItem.name) == body.name.lower(),
+            PantryItem.unit == body.unit,
+            PantryItem.expiration_date.is_(None)
+            if body.expiration_date is None
+            else PantryItem.expiration_date == body.expiration_date,
+        )
+    )
+
+
+def _merge_into(item: PantryItem, body: PantryItemCreate) -> None:
+    item.quantity += body.quantity
+    if item.barcode is None:
+        item.barcode = body.barcode
 
 
 @router.get("/me/pantry-items", response_model=list[PantryItemRead])
@@ -63,7 +85,14 @@ def edit_item(item_id: uuid.UUID, body: PantryItemUpdate, user: CurrentUser, db:
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(item, field, value)
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another pantry item already has this name, unit and expiration date",
+        )
     db.refresh(item)
     return item
 

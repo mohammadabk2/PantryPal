@@ -32,16 +32,26 @@ Settings are loaded from `app/.env` (see `app/config.py`). A real environment va
 
 Every variable is required unless marked optional. If one is missing, the server refuses to start and the error names it.
 
-## Database tables
+## Database
 
-Models live in `app/models/` (one file per table)
-With the database running
+Models live in `app/models/`; migrations live in `migrations/versions/`. With the database running (see [Docker](#docker)) and the virtual environment active:
 
 ```bash
-python -m app.init_db
+alembic upgrade head    # create/update all tables (run after every pull)
 ```
 
-This only creates tables that don't exist yet. It does not change a table that already 
+After changing a model:
+
+```bash
+alembic revision --autogenerate -m "what changed"    # check the generated file before committing
+alembic upgrade head
+```
+
+If `upgrade` fails with `relation "users" already exists`, your database is from before Alembic. Reset it (this deletes local data), from the repo root:
+
+```bash
+docker compose down -v && docker compose up -d
+```
 
 ## Running the server
 
