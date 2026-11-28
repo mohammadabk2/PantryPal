@@ -1,0 +1,936 @@
+[
+  {
+    "slug": "shakshuka",
+    "title": {"en": "Shakshuka", "he": "שקשוקה", "ar": "شكشوكة"},
+    "servings": 2, "total_minutes": 30,
+    "tags": ["middle_eastern", "breakfast", "eggs", "vegetables", "spicy", "quick"],
+    "ingredients": [
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "red_bell_pepper", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 3, "unit": "pcs"},
+      {"slug": "cumin", "quantity": 1, "unit": "tsp"},
+      {"slug": "paprika", "quantity": 1, "unit": "tsp"},
+      {"slug": "chili_flakes", "quantity": 0.5, "unit": "tsp", "optional": true},
+      {"slug": "canned_tomatoes", "quantity": 400, "unit": "g"},
+      {"slug": "tomato_paste", "quantity": 1, "unit": "tbsp"},
+      {"slug": "salt"},
+      {"slug": "egg", "quantity": 4, "unit": "pcs"},
+      {"slug": "parsley", "quantity": 10, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Heat the oil in a wide pan and fry the onion and pepper for 5–7 minutes until soft.",
+        "Add the garlic, cumin, paprika and chili and cook for 1 minute.",
+        "Add the tomatoes and tomato paste, season with salt and simmer for 10 minutes until thick.",
+        "Make 4 hollows in the sauce, crack an egg into each, cover and cook for 5–8 minutes until the whites are set.",
+        "Sprinkle with parsley and serve with bread."
+      ],
+      "he": [
+        "מחממים את השמן במחבת רחבה ומטגנים את הבצל והפלפל 5–7 דקות עד שהם מתרככים.",
+        "מוסיפים את השום, הכמון, הפפריקה והצ'ילי ומבשלים דקה.",
+        "מוסיפים את העגבניות ורסק העגבניות, מתבלים במלח ומבשלים 10 דקות על אש נמוכה עד שהרוטב מסמיך.",
+        "יוצרים 4 גומות ברוטב, שוברים ביצה לכל גומה, מכסים ומבשלים 5–8 דקות עד שהחלבון מתייצב.",
+        "מפזרים פטרוזיליה ומגישים עם לחם."
+      ],
+      "ar": [
+        "سخّن الزيت في مقلاة واسعة واقلِ البصل والفلفل 5–7 دقائق حتى يطريا.",
+        "أضف الثوم والكمون والبابريكا والفلفل الحار وقلّب لمدة دقيقة.",
+        "أضف الطماطم ومعجون الطماطم، وتبّل بالملح، واتركها على نار هادئة 10 دقائق حتى تتكاثف.",
+        "اصنع 4 تجاويف في الصلصة واكسر بيضة في كل منها، ثم غطِّ المقلاة واطهُ 5–8 دقائق حتى يتماسك البياض.",
+        "رشّ البقدونس وقدّمها مع الخبز."
+      ]
+    }
+  },
+  {
+    "slug": "hummus",
+    "title": {"en": "Hummus", "he": "חומוס", "ar": "حمص بالطحينة"},
+    "servings": 4, "total_minutes": 15,
+    "tags": ["middle_eastern", "legumes", "healthy", "quick"],
+    "ingredients": [
+      {"slug": "canned_chickpeas", "quantity": 400, "unit": "g"},
+      {"slug": "tahini", "quantity": 100, "unit": "g"},
+      {"slug": "lemon", "quantity": 1, "unit": "pcs", "note": {"en": "juiced", "he": "סחוט", "ar": "معصور"}},
+      {"slug": "garlic", "quantity": 1, "unit": "pcs"},
+      {"slug": "cumin", "quantity": 0.5, "unit": "tsp"},
+      {"slug": "salt"},
+      {"slug": "water", "quantity": 3, "unit": "tbsp", "note": {"en": "ice-cold", "he": "קרים מאוד", "ar": "بارد جدًا"}},
+      {"slug": "olive_oil", "quantity": 1, "unit": "tbsp", "optional": true},
+      {"slug": "paprika", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Drain the chickpeas, keeping a little of the liquid.",
+        "Blend the chickpeas, tahini, lemon juice, garlic, cumin and a pinch of salt until smooth.",
+        "With the blender running, add the ice-cold water a spoon at a time until the hummus is light and creamy.",
+        "Spread on a plate, drizzle with olive oil and sprinkle with paprika."
+      ],
+      "he": [
+        "מסננים את הגרגרים ושומרים מעט מהנוזל.",
+        "טוחנים במעבד מזון את הגרגרים, הטחינה, מיץ הלימון, השום, הכמון וקמצוץ מלח עד לקבלת מרקם חלק.",
+        "תוך כדי טחינה מוסיפים את המים הקרים כף אחר כף עד שהחומוס אוורירי וקרמי.",
+        "מורחים בצלחת, מזלפים שמן זית ומפזרים פפריקה."
+      ],
+      "ar": [
+        "صفِّ الحمص واحتفظ بقليل من سائله.",
+        "اخلط الحمص والطحينة وعصير الليمون والثوم والكمون ورشة ملح في الخلاط حتى يصبح ناعمًا.",
+        "أثناء الخلط أضف الماء البارد ملعقةً ملعقة حتى يصبح الحمص خفيفًا وكريميًا.",
+        "افرده في طبق ورشّ عليه زيت الزيتون والبابريكا."
+      ]
+    }
+  },
+  {
+    "slug": "chopped_vegetable_salad",
+    "title": {"en": "Chopped vegetable salad", "he": "סלט ירקות קצוץ", "ar": "سلطة خضار ناعمة"},
+    "servings": 4, "total_minutes": 15,
+    "tags": ["middle_eastern", "salads", "vegetables", "quick", "healthy"],
+    "ingredients": [
+      {"slug": "tomato", "quantity": 4, "unit": "pcs"},
+      {"slug": "cucumber", "quantity": 3, "unit": "pcs"},
+      {"slug": "red_onion", "quantity": 0.5, "unit": "pcs"},
+      {"slug": "parsley", "quantity": 20, "unit": "g"},
+      {"slug": "lemon", "quantity": 1, "unit": "pcs"},
+      {"slug": "olive_oil", "quantity": 3, "unit": "tbsp"},
+      {"slug": "salt"}
+    ],
+    "steps": {
+      "en": [
+        "Dice the tomatoes, cucumbers and onion into small cubes.",
+        "Chop the parsley and add it to the bowl.",
+        "Dress with lemon juice, olive oil and salt just before serving."
+      ],
+      "he": [
+        "חותכים את העגבניות, המלפפונים והבצל לקוביות קטנות.",
+        "קוצצים את הפטרוזיליה ומוסיפים לקערה.",
+        "מתבלים במיץ לימון, שמן זית ומלח רגע לפני ההגשה."
+      ],
+      "ar": [
+        "قطّع الطماطم والخيار والبصل إلى مكعبات صغيرة.",
+        "افرم البقدونس وأضفه إلى الوعاء.",
+        "تبّل بعصير الليمون وزيت الزيتون والملح قبل التقديم مباشرة."
+      ]
+    }
+  },
+  {
+    "slug": "tabbouleh",
+    "title": {"en": "Tabbouleh", "he": "טאבולה", "ar": "تبولة"},
+    "servings": 4, "total_minutes": 30,
+    "tags": ["middle_eastern", "salads", "healthy", "vegetables"],
+    "ingredients": [
+      {"slug": "bulgur", "quantity": 60, "unit": "g"},
+      {"slug": "parsley", "quantity": 150, "unit": "g"},
+      {"slug": "mint", "quantity": 20, "unit": "g"},
+      {"slug": "tomato", "quantity": 3, "unit": "pcs"},
+      {"slug": "green_onion", "quantity": 3, "unit": "pcs"},
+      {"slug": "lemon", "quantity": 2, "unit": "pcs"},
+      {"slug": "olive_oil", "quantity": 4, "unit": "tbsp"},
+      {"slug": "salt"}
+    ],
+    "steps": {
+      "en": [
+        "Soak the bulgur in cold water for 15 minutes, then squeeze it dry.",
+        "Finely chop the parsley, mint and green onions, and dice the tomatoes small.",
+        "Mix everything with the bulgur, lemon juice, olive oil and salt. Taste and add more lemon if needed."
+      ],
+      "he": [
+        "משרים את הבורגול במים קרים 15 דקות ואז סוחטים היטב.",
+        "קוצצים דק את הפטרוזיליה, הנענע והבצל הירוק, וחותכים את העגבניות לקוביות קטנות.",
+        "מערבבים הכול עם הבורגול, מיץ הלימון, שמן הזית והמלח. טועמים ומוסיפים לימון לפי הצורך."
+      ],
+      "ar": [
+        "انقع البرغل في ماء بارد 15 دقيقة ثم اعصره جيدًا.",
+        "افرم البقدونس والنعناع والبصل الأخضر ناعمًا، وقطّع الطماطم مكعبات صغيرة.",
+        "اخلط الجميع مع البرغل وعصير الليمون وزيت الزيتون والملح. تذوّق وأضف المزيد من الليمون حسب الرغبة."
+      ]
+    }
+  },
+  {
+    "slug": "red_lentil_soup",
+    "title": {"en": "Red lentil soup", "he": "מרק עדשים כתומות", "ar": "شوربة عدس"},
+    "servings": 4, "total_minutes": 40,
+    "tags": ["middle_eastern", "soups", "legumes", "healthy", "comfort_food"],
+    "ingredients": [
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "carrot", "quantity": 2, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "cumin", "quantity": 1, "unit": "tsp"},
+      {"slug": "turmeric", "quantity": 0.5, "unit": "tsp"},
+      {"slug": "red_lentils", "quantity": 250, "unit": "g"},
+      {"slug": "vegetable_stock", "quantity": 1.5, "unit": "l"},
+      {"slug": "salt"},
+      {"slug": "lemon", "quantity": 1, "unit": "pcs", "note": {"en": "to serve", "he": "להגשה", "ar": "للتقديم"}}
+    ],
+    "steps": {
+      "en": [
+        "Fry the chopped onion and carrot in the oil for 5 minutes, then add the garlic, cumin and turmeric.",
+        "Add the rinsed lentils and the stock, bring to a boil and simmer for 25 minutes until the lentils fall apart.",
+        "Blend until smooth, season with salt and serve with lemon wedges."
+      ],
+      "he": [
+        "מטגנים בשמן את הבצל והגזר הקצוצים 5 דקות, ואז מוסיפים את השום, הכמון והכורכום.",
+        "מוסיפים את העדשים השטופות ואת הציר, מביאים לרתיחה ומבשלים 25 דקות על אש נמוכה עד שהעדשים מתפרקות.",
+        "טוחנים לקבלת מרקם חלק, מתבלים במלח ומגישים עם פלחי לימון."
+      ],
+      "ar": [
+        "اقلِ البصل والجزر المفرومين في الزيت 5 دقائق، ثم أضف الثوم والكمون والكركم.",
+        "أضف العدس المغسول والمرق، واتركه يغلي ثم اطهُه على نار هادئة 25 دقيقة حتى يتفكك العدس.",
+        "اخلطه حتى يصبح ناعمًا، وتبّله بالملح، وقدّمه مع شرائح الليمون."
+      ]
+    }
+  },
+  {
+    "slug": "mujadara",
+    "title": {"en": "Mujadara", "he": "מג'דרה", "ar": "مجدرة"},
+    "servings": 4, "total_minutes": 50,
+    "tags": ["middle_eastern", "rice", "legumes", "comfort_food"],
+    "ingredients": [
+      {"slug": "brown_lentils", "quantity": 200, "unit": "g"},
+      {"slug": "water", "quantity": 800, "unit": "ml"},
+      {"slug": "onion", "quantity": 3, "unit": "pcs"},
+      {"slug": "olive_oil", "quantity": 100, "unit": "ml"},
+      {"slug": "white_rice", "quantity": 200, "unit": "g"},
+      {"slug": "cumin", "quantity": 1, "unit": "tsp"},
+      {"slug": "salt"}
+    ],
+    "steps": {
+      "en": [
+        "Cook the lentils in the water for 15 minutes until half done.",
+        "Meanwhile slice the onions and fry them slowly in the oil for about 20 minutes until deep brown.",
+        "Add the rice, cumin, salt and half the onions to the lentils, cover and cook on low heat for 20 minutes.",
+        "Serve topped with the rest of the fried onions."
+      ],
+      "he": [
+        "מבשלים את העדשים במים 15 דקות עד שהן מבושלות למחצה.",
+        "בינתיים פורסים את הבצל ומטגנים אותו לאט בשמן כ-20 דקות עד שהוא שחום מאוד.",
+        "מוסיפים לעדשים את האורז, הכמון, המלח וחצי מהבצל, מכסים ומבשלים 20 דקות על אש נמוכה.",
+        "מגישים עם שאר הבצל המטוגן מלמעלה."
+      ],
+      "ar": [
+        "اطهُ العدس في الماء 15 دقيقة حتى ينضج نصف نضج.",
+        "في هذه الأثناء قطّع البصل شرائح واقلِه ببطء في الزيت نحو 20 دقيقة حتى يصبح بنيًا داكنًا.",
+        "أضف إلى العدس الأرز والكمون والملح ونصف البصل، وغطِّ القدر واطهُه على نار هادئة 20 دقيقة.",
+        "قدّمها مع باقي البصل المقلي على الوجه."
+      ]
+    }
+  },
+  {
+    "slug": "chicken_shawarma_bowl",
+    "title": {"en": "Chicken shawarma rice bowl", "he": "קערת אורז עם שווארמה עוף", "ar": "طبق أرز مع شاورما الدجاج"},
+    "servings": 4, "total_minutes": 40,
+    "tags": ["middle_eastern", "chicken", "rice", "comfort_food"],
+    "ingredients": [
+      {"slug": "chicken_thighs", "quantity": 700, "unit": "g"},
+      {"slug": "cumin", "quantity": 1, "unit": "tsp"},
+      {"slug": "paprika", "quantity": 2, "unit": "tsp"},
+      {"slug": "turmeric", "quantity": 1, "unit": "tsp"},
+      {"slug": "cinnamon", "quantity": 0.5, "unit": "tsp"},
+      {"slug": "garlic", "quantity": 3, "unit": "pcs"},
+      {"slug": "lemon", "quantity": 1, "unit": "pcs"},
+      {"slug": "olive_oil", "quantity": 3, "unit": "tbsp"},
+      {"slug": "salt"},
+      {"slug": "red_onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "white_rice", "quantity": 250, "unit": "g"},
+      {"slug": "tahini", "quantity": 60, "unit": "g"},
+      {"slug": "pita", "quantity": 4, "unit": "pcs", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Mix the spices, crushed garlic, half the lemon juice, the oil and some salt, and coat the chicken. Leave for at least 15 minutes.",
+        "Cook the rice.",
+        "Fry the chicken in a hot pan for 5–6 minutes per side, add the sliced onion for the last few minutes, then slice the chicken into strips.",
+        "Thin the tahini with water and the rest of the lemon juice, and serve the chicken over the rice with the tahini on top."
+      ],
+      "he": [
+        "מערבבים את התבלינים, השום הכתוש, חצי ממיץ הלימון, השמן ומעט מלח, ומצפים את העוף. משהים לפחות 15 דקות.",
+        "מבשלים את האורז.",
+        "צולים את העוף במחבת חמה 5–6 דקות מכל צד, מוסיפים את הבצל הפרוס בדקות האחרונות ופורסים את העוף לרצועות.",
+        "מדללים את הטחינה במים ובשאר מיץ הלימון, ומגישים את העוף על האורז עם טחינה מלמעלה."
+      ],
+      "ar": [
+        "اخلط البهارات والثوم المهروس ونصف عصير الليمون والزيت وقليلًا من الملح، وتبّل الدجاج بالخليط. اتركه 15 دقيقة على الأقل.",
+        "اطهُ الأرز.",
+        "اشوِ الدجاج في مقلاة ساخنة 5–6 دقائق لكل جانب، وأضف البصل المقطع في الدقائق الأخيرة، ثم قطّع الدجاج شرائح.",
+        "خفّف الطحينة بالماء وباقي عصير الليمون، وقدّم الدجاج فوق الأرز مع الطحينة على الوجه."
+      ]
+    }
+  },
+  {
+    "slug": "greek_salad",
+    "title": {"en": "Greek salad", "he": "סלט יווני", "ar": "سلطة يونانية"},
+    "servings": 2, "total_minutes": 10,
+    "tags": ["mediterranean", "salads", "cheese", "vegetables", "quick"],
+    "ingredients": [
+      {"slug": "tomato", "quantity": 3, "unit": "pcs"},
+      {"slug": "cucumber", "quantity": 1, "unit": "pcs"},
+      {"slug": "red_onion", "quantity": 0.5, "unit": "pcs"},
+      {"slug": "kalamata_olives", "quantity": 60, "unit": "g"},
+      {"slug": "feta", "quantity": 150, "unit": "g"},
+      {"slug": "dried_oregano", "quantity": 1, "unit": "tsp"},
+      {"slug": "olive_oil", "quantity": 3, "unit": "tbsp"},
+      {"slug": "salt"}
+    ],
+    "steps": {
+      "en": [
+        "Cut the tomatoes and cucumber into chunks and thinly slice the onion.",
+        "Add the olives, put the feta on top in one piece or crumbled, and sprinkle with oregano.",
+        "Drizzle with olive oil and season lightly with salt."
+      ],
+      "he": [
+        "חותכים את העגבניות והמלפפון לנתחים ופורסים את הבצל דק.",
+        "מוסיפים את הזיתים, מניחים מלמעלה את הפטה בחתיכה אחת או מפוררת ומפזרים אורגנו.",
+        "מזלפים שמן זית ומתבלים במעט מלח."
+      ],
+      "ar": [
+        "قطّع الطماطم والخيار قطعًا كبيرة، وقطّع البصل شرائح رفيعة.",
+        "أضف الزيتون وضع جبنة الفيتا فوقها قطعة واحدة أو مفتتة، ورشّ الأوريغانو.",
+        "رشّ زيت الزيتون وتبّل بقليل من الملح."
+      ]
+    }
+  },
+  {
+    "slug": "baked_salmon",
+    "title": {"en": "Baked lemon-garlic salmon", "he": "סלמון אפוי בלימון ושום", "ar": "سلمون مشوي بالليمون والثوم"},
+    "servings": 2, "total_minutes": 25,
+    "tags": ["mediterranean", "fish", "healthy", "quick"],
+    "ingredients": [
+      {"slug": "salmon_fillet", "quantity": 400, "unit": "g"},
+      {"slug": "cherry_tomatoes", "quantity": 250, "unit": "g"},
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "lemon", "quantity": 1, "unit": "pcs"},
+      {"slug": "salt"},
+      {"slug": "black_pepper"},
+      {"slug": "parsley", "quantity": 10, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Heat the oven to 200°C. Put the salmon and tomatoes in a baking dish.",
+        "Mix the oil, crushed garlic, lemon juice, salt and pepper and pour over the fish.",
+        "Bake for 12–15 minutes until the salmon flakes easily. Sprinkle with parsley."
+      ],
+      "he": [
+        "מחממים תנור ל-200 מעלות. מניחים את הסלמון והעגבניות בתבנית.",
+        "מערבבים את השמן, השום הכתוש, מיץ הלימון, המלח והפלפל ויוצקים על הדג.",
+        "אופים 12–15 דקות עד שהסלמון מתפרק בקלות. מפזרים פטרוזיליה."
+      ],
+      "ar": [
+        "سخّن الفرن إلى 200 درجة. ضع السلمون والطماطم في صينية.",
+        "اخلط الزيت والثوم المهروس وعصير الليمون والملح والفلفل واسكبه فوق السمك.",
+        "اخبزه 12–15 دقيقة حتى يتفتت السلمون بسهولة. رشّ البقدونس."
+      ]
+    }
+  },
+  {
+    "slug": "spaghetti_pomodoro",
+    "title": {"en": "Spaghetti with tomato sauce", "he": "ספגטי ברוטב עגבניות", "ar": "سباغيتي بصلصة الطماطم"},
+    "servings": 4, "total_minutes": 25,
+    "tags": ["italian", "pasta", "quick", "vegetables"],
+    "ingredients": [
+      {"slug": "spaghetti", "quantity": 400, "unit": "g"},
+      {"slug": "salt"},
+      {"slug": "olive_oil", "quantity": 4, "unit": "tbsp"},
+      {"slug": "garlic", "quantity": 3, "unit": "pcs"},
+      {"slug": "canned_tomatoes", "quantity": 800, "unit": "g"},
+      {"slug": "basil", "quantity": 15, "unit": "g"},
+      {"slug": "parmesan", "quantity": 40, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Cook the spaghetti in plenty of salted water.",
+        "Meanwhile warm the oil, fry the sliced garlic for a minute, add the tomatoes and simmer for 15 minutes.",
+        "Toss the drained pasta with the sauce and torn basil, and serve with parmesan."
+      ],
+      "he": [
+        "מבשלים את הספגטי בהרבה מים רותחים עם מלח.",
+        "בינתיים מחממים את השמן, מטגנים את השום הפרוס דקה, מוסיפים את העגבניות ומבשלים 15 דקות על אש נמוכה.",
+        "מערבבים את הפסטה המסוננת עם הרוטב ועלי בזיליקום, ומגישים עם פרמזן."
+      ],
+      "ar": [
+        "اسلق السباغيتي في كمية وفيرة من الماء المملح.",
+        "في هذه الأثناء سخّن الزيت واقلِ شرائح الثوم دقيقة، ثم أضف الطماطم واتركها على نار هادئة 15 دقيقة.",
+        "اخلط المعكرونة المصفاة مع الصلصة وأوراق الريحان، وقدّمها مع البارميزان."
+      ]
+    }
+  },
+  {
+    "slug": "spaghetti_bolognese",
+    "title": {"en": "Spaghetti bolognese", "he": "ספגטי בולונז", "ar": "سباغيتي بولونيز"},
+    "servings": 4, "total_minutes": 60,
+    "tags": ["italian", "pasta", "beef", "comfort_food"],
+    "ingredients": [
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "carrot", "quantity": 1, "unit": "pcs"},
+      {"slug": "celery", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "ground_beef", "quantity": 500, "unit": "g"},
+      {"slug": "tomato_paste", "quantity": 2, "unit": "tbsp"},
+      {"slug": "canned_tomatoes", "quantity": 400, "unit": "g"},
+      {"slug": "salt"},
+      {"slug": "black_pepper"},
+      {"slug": "spaghetti", "quantity": 400, "unit": "g"},
+      {"slug": "parmesan", "quantity": 40, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Finely chop the onion, carrot and celery and fry them in the oil for 8 minutes, then add the garlic.",
+        "Add the beef and cook until browned, breaking it up.",
+        "Stir in the tomato paste and tomatoes, season, cover and simmer for 30–40 minutes.",
+        "Cook the spaghetti and serve with the sauce and parmesan."
+      ],
+      "he": [
+        "קוצצים דק את הבצל, הגזר והסלרי ומטגנים בשמן 8 דקות, ואז מוסיפים את השום.",
+        "מוסיפים את הבשר ומבשלים עד שהוא משחים, תוך פירוק.",
+        "מוסיפים את רסק העגבניות והעגבניות, מתבלים, מכסים ומבשלים 30–40 דקות על אש נמוכה.",
+        "מבשלים את הספגטי ומגישים עם הרוטב ופרמזן."
+      ],
+      "ar": [
+        "افرم البصل والجزر والكرفس ناعمًا واقلِها في الزيت 8 دقائق، ثم أضف الثوم.",
+        "أضف اللحم واطهُه حتى يتحمر مع تفتيته.",
+        "أضف معجون الطماطم والطماطم، وتبّل، وغطِّ القدر واتركه على نار هادئة 30–40 دقيقة.",
+        "اسلق السباغيتي وقدّمها مع الصلصة والبارميزان."
+      ]
+    }
+  },
+  {
+    "slug": "margherita_pizza",
+    "title": {"en": "Margherita pizza", "he": "פיצה מרגריטה", "ar": "بيتزا مارغريتا"},
+    "servings": 4, "total_minutes": 100,
+    "tags": ["italian", "baking", "cheese"],
+    "ingredients": [
+      {"slug": "flour", "quantity": 500, "unit": "g"},
+      {"slug": "dry_yeast", "quantity": 7, "unit": "g"},
+      {"slug": "salt", "quantity": 1, "unit": "tsp"},
+      {"slug": "water", "quantity": 325, "unit": "ml", "note": {"en": "lukewarm", "he": "פושרים", "ar": "فاتر"}},
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "canned_tomatoes", "quantity": 200, "unit": "g"},
+      {"slug": "mozzarella", "quantity": 250, "unit": "g"},
+      {"slug": "basil", "quantity": 10, "unit": "g"}
+    ],
+    "steps": {
+      "en": [
+        "Mix the flour, yeast, salt, water and oil and knead for 10 minutes into a smooth dough. Cover and leave to rise for 1 hour.",
+        "Heat the oven as hot as it goes (250°C or more). Divide the dough in two and stretch each piece into a thin round.",
+        "Spread with the tomatoes, season with salt, and top with torn mozzarella.",
+        "Bake for 8–10 minutes until the edges are golden, then add the basil."
+      ],
+      "he": [
+        "מערבבים את הקמח, השמרים, המלח, המים והשמן ולשים 10 דקות לבצק חלק. מכסים ומתפיחים שעה.",
+        "מחממים את התנור לחום המקסימלי (250 מעלות ומעלה). מחלקים את הבצק לשניים ומותחים כל חלק לעיגול דק.",
+        "מורחים את העגבניות, מתבלים במלח ומפזרים מוצרלה קרועה.",
+        "אופים 8–10 דקות עד שהשוליים מזהיבים, ואז מוסיפים בזיליקום."
+      ],
+      "ar": [
+        "اخلط الطحين والخميرة والملح والماء والزيت واعجنها 10 دقائق حتى تصبح العجينة ناعمة. غطّها واتركها تتخمر ساعة.",
+        "سخّن الفرن على أعلى حرارة (250 درجة أو أكثر). قسّم العجينة إلى قسمين وافرد كل قسم دائرةً رفيعة.",
+        "ادهنها بالطماطم، وتبّل بالملح، ووزّع قطع الموزاريلا فوقها.",
+        "اخبزها 8–10 دقائق حتى تذهب الأطراف، ثم أضف الريحان."
+      ]
+    }
+  },
+  {
+    "slug": "mushroom_risotto",
+    "title": {"en": "Mushroom risotto", "he": "ריזוטו פטריות", "ar": "ريزوتو بالفطر"},
+    "servings": 4, "total_minutes": 45,
+    "tags": ["italian", "rice", "cheese", "comfort_food"],
+    "ingredients": [
+      {"slug": "vegetable_stock", "quantity": 1, "unit": "l"},
+      {"slug": "butter", "quantity": 40, "unit": "g"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "mushrooms", "quantity": 300, "unit": "g"},
+      {"slug": "arborio_rice", "quantity": 300, "unit": "g"},
+      {"slug": "white_wine", "quantity": 100, "unit": "ml", "optional": true},
+      {"slug": "parmesan", "quantity": 50, "unit": "g"},
+      {"slug": "salt"},
+      {"slug": "black_pepper"}
+    ],
+    "steps": {
+      "en": [
+        "Keep the stock warm in a small pot. Melt half the butter and fry the onion, garlic and sliced mushrooms for 8 minutes.",
+        "Add the rice and stir for 2 minutes, then pour in the wine, if using, and let it evaporate.",
+        "Add the hot stock a ladle at a time, stirring, until the rice is creamy and just tender, about 18–20 minutes.",
+        "Take off the heat and stir in the rest of the butter and the parmesan. Season and serve."
+      ],
+      "he": [
+        "שומרים את הציר חם בסיר קטן. ממיסים חצי מהחמאה ומטגנים את הבצל, השום והפטריות הפרוסות 8 דקות.",
+        "מוסיפים את האורז ומערבבים 2 דקות, ואז יוצקים את היין (אם משתמשים) ומאדים.",
+        "מוסיפים את הציר החם מצקת אחר מצקת תוך ערבוב, עד שהאורז קרמי ורך בדיוק, כ-18–20 דקות.",
+        "מורידים מהאש ומערבבים פנימה את שאר החמאה והפרמזן. מתבלים ומגישים."
+      ],
+      "ar": [
+        "أبقِ المرق ساخنًا في قدر صغير. ذوّب نصف الزبدة واقلِ البصل والثوم وشرائح الفطر 8 دقائق.",
+        "أضف الأرز وقلّبه دقيقتين، ثم اسكب النبيذ إن استخدمته واتركه يتبخر.",
+        "أضف المرق الساخن مغرفةً تلو الأخرى مع التقليب حتى يصبح الأرز كريميًا وطريًا، نحو 18–20 دقيقة.",
+        "ارفعه عن النار وأضف باقي الزبدة والبارميزان. تبّل وقدّم."
+      ]
+    }
+  },
+  {
+    "slug": "chicken_stir_fry",
+    "title": {"en": "Chicken and vegetable stir-fry", "he": "מוקפץ עוף וירקות", "ar": "دجاج مشوّح بالخضار"},
+    "servings": 4, "total_minutes": 25,
+    "tags": ["asian", "chicken", "quick", "vegetables", "healthy"],
+    "ingredients": [
+      {"slug": "chicken_breast", "quantity": 500, "unit": "g"},
+      {"slug": "broccoli", "quantity": 300, "unit": "g"},
+      {"slug": "red_bell_pepper", "quantity": 1, "unit": "pcs"},
+      {"slug": "carrot", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "ginger", "quantity": 15, "unit": "g"},
+      {"slug": "soy_sauce", "quantity": 4, "unit": "tbsp"},
+      {"slug": "honey", "quantity": 1, "unit": "tbsp", "optional": true},
+      {"slug": "cornstarch", "quantity": 1, "unit": "tsp"},
+      {"slug": "vegetable_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "white_rice", "quantity": 300, "unit": "g", "optional": true, "note": {"en": "to serve", "he": "להגשה", "ar": "للتقديم"}}
+    ],
+    "steps": {
+      "en": [
+        "Cut the chicken into strips and the vegetables into bite-size pieces. Mix the soy sauce, honey, cornstarch and 3 tbsp of water.",
+        "Stir-fry the chicken in the hot oil for 5 minutes and take it out.",
+        "Stir-fry the vegetables with the garlic and grated ginger for 4 minutes, return the chicken, add the sauce and cook until glossy. Serve with rice."
+      ],
+      "he": [
+        "חותכים את העוף לרצועות ואת הירקות לחתיכות בגודל ביס. מערבבים את רוטב הסויה, הדבש, הקורנפלור ו-3 כפות מים.",
+        "מקפיצים את העוף בשמן חם 5 דקות ומוציאים.",
+        "מקפיצים את הירקות עם השום והג'ינג'ר המגורר 4 דקות, מחזירים את העוף, מוסיפים את הרוטב ומבשלים עד שהוא מבריק. מגישים עם אורז."
+      ],
+      "ar": [
+        "قطّع الدجاج شرائح والخضار قطعًا صغيرة. اخلط صلصة الصويا والعسل ونشا الذرة و3 ملاعق ماء.",
+        "شوّح الدجاج في الزيت الساخن 5 دقائق ثم أخرجه.",
+        "شوّح الخضار مع الثوم والزنجبيل المبشور 4 دقائق، وأعد الدجاج، وأضف الصلصة واطهُ حتى تلمع. قدّمه مع الأرز."
+      ]
+    }
+  },
+  {
+    "slug": "egg_fried_rice",
+    "title": {"en": "Egg fried rice", "he": "אורז מוקפץ עם ביצה", "ar": "أرز مقلي بالبيض"},
+    "servings": 2, "total_minutes": 15,
+    "tags": ["asian", "rice", "eggs", "quick"],
+    "ingredients": [
+      {"slug": "white_rice", "quantity": 150, "unit": "g", "note": {"en": "cooked and cooled, ideally the day before", "he": "מבושל ומקורר, רצוי מיום קודם", "ar": "مطبوخ ومبرّد، ويفضّل من اليوم السابق"}},
+      {"slug": "vegetable_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "egg", "quantity": 3, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "frozen_peas", "quantity": 100, "unit": "g"},
+      {"slug": "green_onion", "quantity": 3, "unit": "pcs"},
+      {"slug": "soy_sauce", "quantity": 2, "unit": "tbsp"}
+    ],
+    "steps": {
+      "en": [
+        "Heat the oil in a wok or large pan and scramble the eggs, then push them to the side.",
+        "Add the garlic, peas and the white part of the green onions and fry for 2 minutes.",
+        "Add the cold rice and soy sauce and stir-fry over high heat for 3–4 minutes. Top with the green onion tops."
+      ],
+      "he": [
+        "מחממים את השמן בווק או במחבת גדולה, מקשקשים את הביצים ודוחפים אותן לצד.",
+        "מוסיפים את השום, האפונה והחלק הלבן של הבצל הירוק ומטגנים 2 דקות.",
+        "מוסיפים את האורז הקר ואת רוטב הסויה ומקפיצים על אש גבוהה 3–4 דקות. מפזרים מלמעלה את החלק הירוק של הבצל."
+      ],
+      "ar": [
+        "سخّن الزيت في مقلاة الووك أو مقلاة كبيرة واخفق البيض حتى ينضج، ثم ادفعه إلى جانب المقلاة.",
+        "أضف الثوم والبازلاء والجزء الأبيض من البصل الأخضر واقلِها دقيقتين.",
+        "أضف الأرز البارد وصلصة الصويا وشوّحه على نار عالية 3–4 دقائق. زيّنه بالجزء الأخضر من البصل."
+      ]
+    }
+  },
+  {
+    "slug": "chana_masala",
+    "title": {"en": "Chana masala (chickpea curry)", "he": "צ'אנה מסאלה (קארי חומוס)", "ar": "تشانا ماسالا (كاري الحمص)"},
+    "servings": 4, "total_minutes": 35,
+    "tags": ["indian", "legumes", "spicy", "healthy"],
+    "ingredients": [
+      {"slug": "vegetable_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 3, "unit": "pcs"},
+      {"slug": "ginger", "quantity": 15, "unit": "g"},
+      {"slug": "jalapeno", "quantity": 1, "unit": "pcs"},
+      {"slug": "garam_masala", "quantity": 2, "unit": "tsp"},
+      {"slug": "cumin", "quantity": 1, "unit": "tsp"},
+      {"slug": "turmeric", "quantity": 0.5, "unit": "tsp"},
+      {"slug": "canned_tomatoes", "quantity": 400, "unit": "g"},
+      {"slug": "canned_chickpeas", "quantity": 800, "unit": "g"},
+      {"slug": "salt"},
+      {"slug": "cilantro", "quantity": 10, "unit": "g", "optional": true},
+      {"slug": "white_rice", "quantity": 300, "unit": "g", "optional": true, "note": {"en": "to serve", "he": "להגשה", "ar": "للتقديم"}}
+    ],
+    "steps": {
+      "en": [
+        "Fry the chopped onion in the oil for 8 minutes until golden, then add the garlic, grated ginger and chopped chili.",
+        "Add the spices and stir for 1 minute, then add the tomatoes and cook for 5 minutes.",
+        "Add the drained chickpeas and a little water, and simmer for 15 minutes. Season with salt, top with cilantro and serve with rice."
+      ],
+      "he": [
+        "מטגנים את הבצל הקצוץ בשמן 8 דקות עד שהוא מזהיב, ואז מוסיפים את השום, הג'ינג'ר המגורר והפלפל החריף הקצוץ.",
+        "מוסיפים את התבלינים ומערבבים דקה, ואז מוסיפים את העגבניות ומבשלים 5 דקות.",
+        "מוסיפים את הגרגרים המסוננים ומעט מים ומבשלים 15 דקות על אש נמוכה. מתבלים במלח, מפזרים כוסברה ומגישים עם אורז."
+      ],
+      "ar": [
+        "اقلِ البصل المفروم في الزيت 8 دقائق حتى يذهب، ثم أضف الثوم والزنجبيل المبشور والفلفل الحار المفروم.",
+        "أضف البهارات وقلّب دقيقة، ثم أضف الطماطم واطهُ 5 دقائق.",
+        "أضف الحمص المصفى وقليلًا من الماء واتركه على نار هادئة 15 دقيقة. تبّل بالملح، وزيّن بالكزبرة، وقدّمه مع الأرز."
+      ]
+    }
+  },
+  {
+    "slug": "chicken_curry",
+    "title": {"en": "Chicken curry with coconut milk", "he": "קארי עוף בחלב קוקוס", "ar": "كاري الدجاج بحليب جوز الهند"},
+    "servings": 4, "total_minutes": 45,
+    "tags": ["indian", "chicken", "spicy", "comfort_food"],
+    "ingredients": [
+      {"slug": "vegetable_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 2, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 3, "unit": "pcs"},
+      {"slug": "ginger", "quantity": 20, "unit": "g"},
+      {"slug": "garam_masala", "quantity": 2, "unit": "tsp"},
+      {"slug": "turmeric", "quantity": 1, "unit": "tsp"},
+      {"slug": "ground_coriander", "quantity": 1, "unit": "tsp"},
+      {"slug": "chili_flakes", "quantity": 1, "unit": "tsp"},
+      {"slug": "chicken_thighs", "quantity": 700, "unit": "g", "note": {"en": "cut into pieces", "he": "חתוכות לנתחים", "ar": "مقطعة قطعًا"}},
+      {"slug": "canned_tomatoes", "quantity": 400, "unit": "g"},
+      {"slug": "coconut_milk", "quantity": 400, "unit": "ml"},
+      {"slug": "salt"},
+      {"slug": "cilantro", "quantity": 10, "unit": "g", "optional": true},
+      {"slug": "white_rice", "quantity": 300, "unit": "g", "optional": true, "note": {"en": "to serve", "he": "להגשה", "ar": "للتقديم"}}
+    ],
+    "steps": {
+      "en": [
+        "Fry the chopped onions in the oil for 10 minutes until soft and golden, then add the garlic and grated ginger.",
+        "Stir in the spices for 1 minute, add the chicken pieces and cook until coated and lightly browned.",
+        "Add the tomatoes and coconut milk, season with salt and simmer uncovered for 25 minutes until the sauce thickens.",
+        "Top with cilantro and serve with rice."
+      ],
+      "he": [
+        "מטגנים את הבצל הקצוץ בשמן 10 דקות עד שהוא רך ומזהיב, ואז מוסיפים את השום והג'ינג'ר המגורר.",
+        "מוסיפים את התבלינים ומערבבים דקה, מוסיפים את נתחי העוף ומבשלים עד שהם מצופים ומשחימים קלות.",
+        "מוסיפים את העגבניות וחלב הקוקוס, מתבלים במלח ומבשלים בלי מכסה 25 דקות עד שהרוטב מסמיך.",
+        "מפזרים כוסברה ומגישים עם אורז."
+      ],
+      "ar": [
+        "اقلِ البصل المفروم في الزيت 10 دقائق حتى يطرى ويذهب، ثم أضف الثوم والزنجبيل المبشور.",
+        "أضف البهارات وقلّب دقيقة، ثم أضف قطع الدجاج واطهُها حتى تتغطى بالبهارات وتتحمر قليلًا.",
+        "أضف الطماطم وحليب جوز الهند، وتبّل بالملح، واتركه دون غطاء على نار هادئة 25 دقيقة حتى تتكاثف الصلصة.",
+        "زيّنه بالكزبرة وقدّمه مع الأرز."
+      ]
+    }
+  },
+  {
+    "slug": "black_bean_tacos",
+    "title": {"en": "Black bean tacos", "he": "טאקו שעועית שחורה", "ar": "تاكو بالفاصولياء السوداء"},
+    "servings": 4, "total_minutes": 20,
+    "tags": ["mexican", "legumes", "vegetables", "quick"],
+    "ingredients": [
+      {"slug": "vegetable_oil", "quantity": 1, "unit": "tbsp"},
+      {"slug": "red_onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "cumin", "quantity": 1, "unit": "tsp"},
+      {"slug": "paprika", "quantity": 1, "unit": "tsp"},
+      {"slug": "canned_black_beans", "quantity": 400, "unit": "g"},
+      {"slug": "tomato", "quantity": 2, "unit": "pcs"},
+      {"slug": "avocado", "quantity": 1, "unit": "pcs"},
+      {"slug": "cilantro", "quantity": 10, "unit": "g"},
+      {"slug": "lime", "quantity": 1, "unit": "pcs"},
+      {"slug": "salt"},
+      {"slug": "corn_tortillas", "quantity": 8, "unit": "pcs"},
+      {"slug": "cheddar", "quantity": 80, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Fry half the onion in the oil for 4 minutes, add the garlic, cumin and paprika, then the drained beans and a splash of water. Mash lightly and cook for 5 minutes.",
+        "Dice the tomatoes, avocado and the rest of the onion, and mix with the cilantro, lime juice and salt.",
+        "Warm the tortillas in a dry pan, fill with the beans and the salsa, and top with cheese if you like."
+      ],
+      "he": [
+        "מטגנים חצי מהבצל בשמן 4 דקות, מוסיפים את השום, הכמון והפפריקה ואז את השעועית המסוננת ומעט מים. מועכים קלות ומבשלים 5 דקות.",
+        "חותכים לקוביות את העגבניות, האבוקדו ושאר הבצל, ומערבבים עם הכוסברה, מיץ הליים והמלח.",
+        "מחממים את הטורטיות במחבת יבשה, ממלאים בשעועית ובסלסה, ומוסיפים גבינה אם רוצים."
+      ],
+      "ar": [
+        "اقلِ نصف البصل في الزيت 4 دقائق، وأضف الثوم والكمون والبابريكا ثم الفاصولياء المصفاة وقليلًا من الماء. اهرسها قليلًا واطهُها 5 دقائق.",
+        "قطّع الطماطم والأفوكادو وباقي البصل مكعبات، واخلطها مع الكزبرة وعصير الليمون الأخضر والملح.",
+        "سخّن خبز التورتيلا في مقلاة جافة، واحشه بالفاصولياء والصلصة، وأضف الجبن إن رغبت."
+      ]
+    }
+  },
+  {
+    "slug": "guacamole",
+    "title": {"en": "Guacamole", "he": "גוואקמולי", "ar": "غواكامولي"},
+    "servings": 4, "total_minutes": 10,
+    "tags": ["mexican", "vegetables", "quick", "healthy"],
+    "ingredients": [
+      {"slug": "avocado", "quantity": 3, "unit": "pcs"},
+      {"slug": "red_onion", "quantity": 0.5, "unit": "pcs"},
+      {"slug": "tomato", "quantity": 1, "unit": "pcs"},
+      {"slug": "jalapeno", "quantity": 1, "unit": "pcs", "optional": true},
+      {"slug": "cilantro", "quantity": 10, "unit": "g"},
+      {"slug": "lime", "quantity": 1, "unit": "pcs"},
+      {"slug": "salt"}
+    ],
+    "steps": {
+      "en": [
+        "Mash the avocados with a fork, leaving some chunks.",
+        "Mix in the finely chopped onion, tomato, chili and cilantro.",
+        "Season with lime juice and salt and serve right away."
+      ],
+      "he": [
+        "מועכים את האבוקדו במזלג ומשאירים כמה חתיכות.",
+        "מערבבים פנימה את הבצל, העגבנייה, הפלפל החריף והכוסברה הקצוצים דק.",
+        "מתבלים במיץ ליים ומלח ומגישים מיד."
+      ],
+      "ar": [
+        "اهرس الأفوكادو بالشوكة مع ترك بعض القطع.",
+        "أضف البصل والطماطم والفلفل الحار والكزبرة المفرومة ناعمًا.",
+        "تبّل بعصير الليمون الأخضر والملح وقدّمه فورًا."
+      ]
+    }
+  },
+  {
+    "slug": "beef_chili",
+    "title": {"en": "Beef chili", "he": "צ'ילי בקר", "ar": "تشيلي باللحم"},
+    "servings": 6, "total_minutes": 75,
+    "tags": ["mexican", "beef", "legumes", "spicy", "comfort_food"],
+    "ingredients": [
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 2, "unit": "pcs"},
+      {"slug": "red_bell_pepper", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 3, "unit": "pcs"},
+      {"slug": "ground_beef", "quantity": 500, "unit": "g"},
+      {"slug": "cumin", "quantity": 2, "unit": "tsp"},
+      {"slug": "paprika", "quantity": 2, "unit": "tsp"},
+      {"slug": "chili_flakes", "quantity": 1, "unit": "tsp"},
+      {"slug": "dried_oregano", "quantity": 1, "unit": "tsp"},
+      {"slug": "tomato_paste", "quantity": 2, "unit": "tbsp"},
+      {"slug": "canned_tomatoes", "quantity": 800, "unit": "g"},
+      {"slug": "canned_kidney_beans", "quantity": 400, "unit": "g"},
+      {"slug": "salt"},
+      {"slug": "cheddar", "quantity": 80, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Fry the chopped onions and pepper in the oil for 8 minutes, then add the garlic.",
+        "Add the beef and brown it, breaking it up, then stir in the spices and tomato paste for 1 minute.",
+        "Add the tomatoes and drained beans, season with salt, cover and simmer for 45 minutes, stirring now and then.",
+        "Serve topped with grated cheese, if you like."
+      ],
+      "he": [
+        "מטגנים את הבצל והפלפל הקצוצים בשמן 8 דקות ואז מוסיפים את השום.",
+        "מוסיפים את הבשר ומשחימים תוך פירוק, ואז מערבבים פנימה את התבלינים ורסק העגבניות לדקה.",
+        "מוסיפים את העגבניות והשעועית המסוננת, מתבלים במלח, מכסים ומבשלים 45 דקות על אש נמוכה, מערבבים מדי פעם.",
+        "מגישים עם גבינה מגוררת מלמעלה, אם רוצים."
+      ],
+      "ar": [
+        "اقلِ البصل والفلفل المفرومين في الزيت 8 دقائق، ثم أضف الثوم.",
+        "أضف اللحم وحمّره مع تفتيته، ثم أضف البهارات ومعجون الطماطم وقلّب دقيقة.",
+        "أضف الطماطم والفاصولياء المصفاة، وتبّل بالملح، وغطِّ القدر واتركه على نار هادئة 45 دقيقة مع التقليب من حين لآخر.",
+        "قدّمه مع الجبن المبشور على الوجه إن رغبت."
+      ]
+    }
+  },
+  {
+    "slug": "cheese_omelette",
+    "title": {"en": "Cheese omelette", "he": "חביתת גבינה", "ar": "عجة بالجبن"},
+    "servings": 1, "total_minutes": 10,
+    "tags": ["breakfast", "eggs", "cheese", "quick"],
+    "ingredients": [
+      {"slug": "egg", "quantity": 3, "unit": "pcs"},
+      {"slug": "milk", "quantity": 2, "unit": "tbsp", "optional": true},
+      {"slug": "salt"},
+      {"slug": "black_pepper"},
+      {"slug": "butter", "quantity": 10, "unit": "g"},
+      {"slug": "cheddar", "quantity": 40, "unit": "g"},
+      {"slug": "green_onion", "quantity": 1, "unit": "pcs", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Beat the eggs with the milk, salt and pepper.",
+        "Melt the butter in a non-stick pan over medium heat and pour in the eggs. Pull the edges in as they set.",
+        "When the top is almost set, sprinkle with cheese and green onion, fold in half and slide onto a plate."
+      ],
+      "he": [
+        "טורפים את הביצים עם החלב, המלח והפלפל.",
+        "ממיסים את החמאה במחבת נון-סטיק על אש בינונית ויוצקים את הביצים. מושכים את השוליים פנימה כשהם מתייצבים.",
+        "כשהחלק העליון כמעט מתייצב, מפזרים גבינה ובצל ירוק, מקפלים לחצי ומחליקים לצלחת."
+      ],
+      "ar": [
+        "اخفق البيض مع الحليب والملح والفلفل.",
+        "ذوّب الزبدة في مقلاة غير لاصقة على نار متوسطة واسكب البيض. اسحب الأطراف نحو الوسط كلما تماسكت.",
+        "عندما يكاد الوجه يتماسك، رشّ الجبن والبصل الأخضر، واطوِ العجة إلى نصفين وانقلها إلى الطبق."
+      ]
+    }
+  },
+  {
+    "slug": "overnight_oats",
+    "title": {"en": "Overnight oats with banana", "he": "שיבולת שועל ללילה עם בננה", "ar": "شوفان منقوع مع الموز"},
+    "servings": 1, "total_minutes": 5,
+    "tags": ["breakfast", "healthy", "quick"],
+    "ingredients": [
+      {"slug": "rolled_oats", "quantity": 50, "unit": "g"},
+      {"slug": "milk", "quantity": 120, "unit": "ml"},
+      {"slug": "plain_yogurt", "quantity": 60, "unit": "g"},
+      {"slug": "honey", "quantity": 1, "unit": "tsp", "optional": true},
+      {"slug": "cinnamon", "optional": true},
+      {"slug": "banana", "quantity": 1, "unit": "pcs"},
+      {"slug": "walnuts", "quantity": 15, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Mix the oats, milk, yogurt, honey and cinnamon in a jar.",
+        "Cover and refrigerate overnight.",
+        "In the morning top with sliced banana and chopped walnuts."
+      ],
+      "he": [
+        "מערבבים בצנצנת את שיבולת השועל, החלב, היוגורט, הדבש והקינמון.",
+        "מכסים ומקררים למשך הלילה.",
+        "בבוקר מוסיפים מלמעלה בננה פרוסה ואגוזי מלך קצוצים."
+      ],
+      "ar": [
+        "اخلط الشوفان والحليب واللبن والعسل والقرفة في مرطبان.",
+        "غطّه وضعه في الثلاجة طوال الليل.",
+        "في الصباح زيّنه بشرائح الموز والجوز المفروم."
+      ]
+    }
+  },
+  {
+    "slug": "tomato_soup",
+    "title": {"en": "Tomato soup", "he": "מרק עגבניות", "ar": "شوربة طماطم"},
+    "servings": 4, "total_minutes": 40,
+    "tags": ["soups", "vegetables", "comfort_food", "healthy"],
+    "ingredients": [
+      {"slug": "olive_oil", "quantity": 2, "unit": "tbsp"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "carrot", "quantity": 1, "unit": "pcs"},
+      {"slug": "garlic", "quantity": 2, "unit": "pcs"},
+      {"slug": "canned_tomatoes", "quantity": 800, "unit": "g"},
+      {"slug": "vegetable_stock", "quantity": 500, "unit": "ml"},
+      {"slug": "sugar", "quantity": 1, "unit": "tsp"},
+      {"slug": "salt"},
+      {"slug": "black_pepper"},
+      {"slug": "basil", "quantity": 10, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Fry the chopped onion and carrot in the oil for 8 minutes, then add the garlic for 1 minute.",
+        "Add the tomatoes, stock and sugar, and simmer for 20 minutes.",
+        "Blend until smooth, season with salt and pepper and serve with basil."
+      ],
+      "he": [
+        "מטגנים את הבצל והגזר הקצוצים בשמן 8 דקות, ואז מוסיפים את השום לדקה.",
+        "מוסיפים את העגבניות, הציר והסוכר ומבשלים 20 דקות על אש נמוכה.",
+        "טוחנים לקבלת מרקם חלק, מתבלים במלח ופלפל ומגישים עם בזיליקום."
+      ],
+      "ar": [
+        "اقلِ البصل والجزر المفرومين في الزيت 8 دقائق، ثم أضف الثوم دقيقة.",
+        "أضف الطماطم والمرق والسكر واتركه على نار هادئة 20 دقيقة.",
+        "اخلطه حتى يصبح ناعمًا، وتبّل بالملح والفلفل، وقدّمه مع الريحان."
+      ]
+    }
+  },
+  {
+    "slug": "chicken_soup",
+    "title": {"en": "Chicken and vegetable soup", "he": "מרק עוף וירקות", "ar": "شوربة دجاج بالخضار"},
+    "servings": 6, "total_minutes": 90,
+    "tags": ["soups", "chicken", "comfort_food"],
+    "ingredients": [
+      {"slug": "chicken_thighs", "quantity": 600, "unit": "g"},
+      {"slug": "water", "quantity": 2.5, "unit": "l"},
+      {"slug": "onion", "quantity": 1, "unit": "pcs"},
+      {"slug": "carrot", "quantity": 3, "unit": "pcs"},
+      {"slug": "celery", "quantity": 2, "unit": "pcs"},
+      {"slug": "potato", "quantity": 2, "unit": "pcs"},
+      {"slug": "zucchini", "quantity": 1, "unit": "pcs"},
+      {"slug": "turmeric", "quantity": 0.5, "unit": "tsp", "optional": true},
+      {"slug": "salt"},
+      {"slug": "black_pepper"},
+      {"slug": "parsley", "quantity": 15, "unit": "g"}
+    ],
+    "steps": {
+      "en": [
+        "Put the chicken in a large pot with the water, bring to a boil and skim off the foam.",
+        "Add the vegetables in large pieces, the turmeric, salt and pepper, and simmer covered for 1 hour.",
+        "Take out the chicken, shred it and return it to the pot. Add the parsley and serve."
+      ],
+      "he": [
+        "מכניסים את העוף לסיר גדול עם המים, מביאים לרתיחה ומסירים את הקצף.",
+        "מוסיפים את הירקות בחתיכות גדולות, את הכורכום, המלח והפלפל ומבשלים בסיר מכוסה שעה על אש נמוכה.",
+        "מוציאים את העוף, מפרקים אותו ומחזירים לסיר. מוסיפים פטרוזיליה ומגישים."
+      ],
+      "ar": [
+        "ضع الدجاج في قدر كبير مع الماء، واتركه يغلي وأزل الرغوة.",
+        "أضف الخضار قطعًا كبيرة والكركم والملح والفلفل، واتركه مغطى على نار هادئة ساعة.",
+        "أخرج الدجاج وفتّته وأعده إلى القدر. أضف البقدونس وقدّم."
+      ]
+    }
+  },
+  {
+    "slug": "banana_bread",
+    "title": {"en": "Banana bread", "he": "עוגת בננות", "ar": "كيك الموز"},
+    "servings": 10, "total_minutes": 70,
+    "tags": ["baking", "desserts", "comfort_food"],
+    "ingredients": [
+      {"slug": "banana", "quantity": 3, "unit": "pcs", "note": {"en": "very ripe", "he": "בשלות מאוד", "ar": "ناضج جدًا"}},
+      {"slug": "butter", "quantity": 80, "unit": "g", "note": {"en": "melted", "he": "מומסת", "ar": "مذابة"}},
+      {"slug": "sugar", "quantity": 120, "unit": "g"},
+      {"slug": "egg", "quantity": 2, "unit": "pcs"},
+      {"slug": "vanilla_extract", "quantity": 1, "unit": "tsp"},
+      {"slug": "flour", "quantity": 220, "unit": "g"},
+      {"slug": "baking_soda", "quantity": 1, "unit": "tsp"},
+      {"slug": "salt"},
+      {"slug": "cinnamon", "quantity": 1, "unit": "tsp"},
+      {"slug": "walnuts", "quantity": 60, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Heat the oven to 175°C and line a loaf tin with baking paper.",
+        "Mash the bananas, then mix in the melted butter, sugar, eggs and vanilla.",
+        "Stir in the flour, baking soda, salt and cinnamon until just combined, then fold in the walnuts.",
+        "Pour into the tin and bake for 50–60 minutes, until a skewer comes out clean."
+      ],
+      "he": [
+        "מחממים תנור ל-175 מעלות ומרפדים תבנית אינגליש קייק בנייר אפייה.",
+        "מועכים את הבננות ומערבבים פנימה את החמאה המומסת, הסוכר, הביצים והווניל.",
+        "מוסיפים את הקמח, הסודה לשתייה, המלח והקינמון ומערבבים רק עד שהתערובת אחידה, ואז מקפלים פנימה את האגוזים.",
+        "יוצקים לתבנית ואופים 50–60 דקות, עד שקיסם יוצא נקי."
+      ],
+      "ar": [
+        "سخّن الفرن إلى 175 درجة وبطّن قالب الكيك المستطيل بورق الزبدة.",
+        "اهرس الموز، ثم أضف الزبدة المذابة والسكر والبيض والفانيليا واخلطها.",
+        "أضف الطحين وبيكربونات الصودا والملح والقرفة وقلّب حتى تتجانس فقط، ثم أضف الجوز بلطف.",
+        "اسكب الخليط في القالب واخبزه 50–60 دقيقة حتى يخرج عود الاختبار نظيفًا."
+      ]
+    }
+  },
+  {
+    "slug": "malabi",
+    "title": {"en": "Malabi (rose milk pudding)", "he": "מלבי", "ar": "مهلبية"},
+    "servings": 6, "total_minutes": 20,
+    "tags": ["middle_eastern", "desserts"],
+    "ingredients": [
+      {"slug": "milk", "quantity": 1, "unit": "l"},
+      {"slug": "cornstarch", "quantity": 80, "unit": "g"},
+      {"slug": "sugar", "quantity": 80, "unit": "g"},
+      {"slug": "rose_water", "quantity": 1, "unit": "tbsp"},
+      {"slug": "pistachios", "quantity": 30, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Whisk the cornstarch into 250 ml of the cold milk until smooth.",
+        "Bring the rest of the milk and the sugar to a simmer, then whisk in the cornstarch mixture and cook, stirring, for 3–4 minutes until thick.",
+        "Take off the heat, stir in the rose water and pour into cups. Cool, then refrigerate for at least 3 hours.",
+        "Serve topped with chopped pistachios."
+      ],
+      "he": [
+        "טורפים את הקורנפלור עם 250 מיליליטר מהחלב הקר עד לקבלת תערובת חלקה.",
+        "מביאים את שאר החלב והסוכר לסף רתיחה, מוסיפים את תערובת הקורנפלור תוך טריפה ומבשלים 3–4 דקות תוך ערבוב עד שמסמיך.",
+        "מורידים מהאש, מוסיפים את מי הוורדים ויוצקים לכוסות. מצננים ומקררים לפחות 3 שעות.",
+        "מגישים עם פיסטוקים קצוצים מלמעלה."
+      ],
+      "ar": [
+        "اخفق نشا الذرة مع 250 مل من الحليب البارد حتى يصبح الخليط ناعمًا.",
+        "سخّن باقي الحليب مع السكر حتى يقارب الغليان، ثم أضف خليط النشا مع الخفق واطهُه 3–4 دقائق مع التحريك حتى يتكاثف.",
+        "ارفعه عن النار، وأضف ماء الورد، واسكبه في أكواب. اتركه يبرد ثم ضعه في الثلاجة 3 ساعات على الأقل.",
+        "قدّمه مزينًا بالفستق المفروم."
+      ]
+    }
+  }
+]
