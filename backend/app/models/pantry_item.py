@@ -25,6 +25,11 @@ class PantryItem(Base):
     unit: Mapped[str] = mapped_column(String(32))  # a Unit value (app/recipes/units.py)
     expiration_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     barcode: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # The standard ingredient this item is, if the user picked one. Recipe matching only sees
+    # linked items. SET NULL: deleting an ingredient keeps the pantry item, unlinked.
+    ingredient_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("ingredients.id", ondelete="SET NULL", name="fk_pantry_items_ingredient_id"), nullable=True, index=True
+    )
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
