@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { useEffect, useId, useRef, useState } from "react";
-import "../styles/BarcodeScanner.css";
+import "../styles/barcode.css";
 import { Html5Qrcode,Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { BrowserMultiFormatReader } from "@zxing/browser";
 import { BarcodeFormat, DecodeHintType } from "@zxing/library";

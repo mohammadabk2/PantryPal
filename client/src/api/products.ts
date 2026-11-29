@@ -1,4 +1,4 @@
-import { apiFetch } from './barcodeclient'
+import { apiFetch } from './client'
 
 const OPEN_FOOD_FACTS_API = 'https://world.openfoodfacts.org/api/v2/product'
 

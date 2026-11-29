@@ -1,7 +1,13 @@
 {
   "common": {
     "appName": "PantryPal",
-    "language": "שפה"
+    "language": "שפה",
+    "loading": "טוען…"
+  },
+  "notFound": {
+    "title": "הדף לא נמצא",
+    "message": "הדף שחיפשת לא קיים.",
+    "backHome": "חזרה לדף הבית"
   },
   "home": {
     "welcome": "ברוכים הבאים ל-PantryPal",
@@ -10,7 +16,8 @@
     "signUp": "הרשמה",
     "loggedInAs": "התחברת בתור {{name}}",
     "pantry": "המזווה שלי",
-    "logout": "התנתקות"
+    "logout": "התנתקות",
+    "scanner": "בדיקת הסורק"
   },
   "login": {
     "title": "התחברות",

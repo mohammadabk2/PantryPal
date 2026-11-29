@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import BarcodeScanner from '../components/BarcodeScanner'
-import { ApiError } from '../api/barcodeclient'
+import BarcodeScanner from '../components/scanner'
+import { ApiError } from '../api/client'
 import { getProductByBarcode } from '../api/products'
 import type { Product } from '../api/products'
 import appLogo from '../assets/logo-wordmark.svg'
-import '../styles/BarcodeDemo.css'
+import '../styles/barcode.css'
 
 export default function BarcodeDemo() {
   const { t, i18n } = useTranslation()

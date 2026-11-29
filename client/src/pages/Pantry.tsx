@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import {
@@ -9,8 +9,6 @@ import {
   updatePantryItem,
   type PantryItem,
 } from '../api/pantryItems'
-import { useAuth } from '../auth/useAuth'
-import './Pantry.css'
 
 type PantryErrorKey =
   | 'pantry.errors.loadFailed'
@@ -35,7 +33,6 @@ const EMPTY_FORM: ItemForm = {
 
 function Pantry() {
   const { t } = useTranslation()
-  const { status } = useAuth()
   const [items, setItems] = useState<PantryItem[]>([])
   const [form, setForm] = useState<ItemForm>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -45,8 +42,6 @@ function Pantry() {
   const [error, setError] = useState<PantryErrorKey | null>(null)
 
   useEffect(() => {
-    if (status !== 'authenticated') return
-
     let cancelled = false
     getPantryItems()
       .then((loadedItems) => {
@@ -62,20 +57,7 @@ function Pantry() {
     return () => {
       cancelled = true
     }
-  }, [status])
-
-  if (status === 'loading') {
-    return (
-      <>
-        <LanguageSwitcher />
-        <section id="center">
-          <p>{t('pantry.loading')}</p>
-        </section>
-      </>
-    )
-  }
-
-  if (status !== 'authenticated') return <Navigate to="/login" replace />
+  }, [])
 
   function resetForm() {
     setForm(EMPTY_FORM)

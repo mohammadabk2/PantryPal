@@ -2,8 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from backend.app.routers import barcode
-from app.routers import auth, health, preferences, pantry_item
+from app.routers import auth, health, preferences, pantry_item, barcode
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
 

@@ -1,8 +1,8 @@
-import appLogo from './assets/logo-wordmark.svg'
+import appLogo from '../assets/logo-wordmark.svg'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import LanguageSwitcher from './components/LanguageSwitcher'
-import { useAuth } from './auth/useAuth'
+import LanguageSwitcher from '../components/LanguageSwitcher'
+import { useAuth } from '../auth/useAuth'
 
 function App() {
   const navigate = useNavigate()
@@ -54,6 +54,10 @@ function App() {
             </>
           )
         )}
+
+        <button className="btn btn-secondary" onClick={() => navigate('/barcode-demo')}>
+          {t('home.scanner')}
+        </button>
       </section>
 
       <div className="ticks"></div>
