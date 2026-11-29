@@ -1,4 +1,4 @@
-/* Styles only the signup page uses. Shared buttons/inputs live in styles/components.css. */
+/* Styles only the signup page uses. Shared buttons/inputs live in main.css. */
 
 .signup-wizard {
   /* How far a question slides. Flipped for right-to-left languages below. */

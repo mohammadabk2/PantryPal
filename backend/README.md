@@ -48,7 +48,7 @@ This only creates tables that don't exist yet. It does not change a table that a
 From `backend/`, with the virtual environment active:
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8000
 ```
 
 - API: http://localhost:8000
@@ -74,7 +74,8 @@ sudo docker compose down
 | Method | Path          | Description            |
 | ------ | ------------- | ---------------------- |
 | GET    | `/`           | Checks the API is up   |
-| GET    | `/api/health` | Health check           |
+| GET    | `/api/health` | Checks the API and database connection |
+| GET    | `/api/products/{barcode}` | Looks up the barcode in the logged-in user's pantry (frontend fallback) |
 | POST   | `/api/auth/register` | Create an account |
 | POST   | `/api/auth/login` | Log in, get a token |
 | GET    | `/api/auth/me` | The logged-in user |

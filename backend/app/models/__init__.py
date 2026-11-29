@@ -1,5 +1,6 @@
 # Import every model here so Base.metadata sees all tables.
 from app.models.base import Base
+from app.models.pantry_item import PantryItem
 from app.models.user import User
 from app.models.user_dietary_restriction import DietaryRestriction, UserDietaryRestriction
 from app.models.user_feature_weight import Feature, UserFeatureWeight
