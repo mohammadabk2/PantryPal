@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import BarcodeScanner from '../components/scanner'
+import BarcodeScanner from '../components/Scanner'
 import { ApiError } from '../api/client'
 import { getProductByBarcode } from '../api/products'
 import type { Product } from '../api/products'

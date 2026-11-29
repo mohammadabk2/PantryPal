@@ -48,10 +48,10 @@ This only creates tables that don't exist yet. It does not change a table that a
 From `backend/`, with the virtual environment active:
 
 ```bash
-uvicorn app.main:app --reload --port 8001
+uvicorn app.main:app --reload --port 8000
 ```
 
-- API: http://localhost:8001
+- API: http://localhost:8000
 
 `--reload` restarts the server whenever you save a file. Leave it off in production.
 
