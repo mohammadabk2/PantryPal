@@ -1,3 +1,10 @@
+// TODO: when adding the barcode scanner here, lazy-load it so its libraries
+// (html5-qrcode, @zxing) aren't downloaded with the pantry page:
+//   const BarcodeScanner = lazy(() => import('../components/scanner'))
+// Declare it outside the component, show it only after the user clicks "Scan",
+// and wrap it in <Suspense>. Any static import of scanner.tsx (BarcodeDemo.tsx
+// has one) can pull the libraries back into the main bundle, so lazy-load or
+// remove those too.
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
