@@ -105,3 +105,16 @@
 - Removed database access from the barcode demo; product lookups now go directly to Open Food Facts and are not saved
 - Added Python backend dependencies and updated the barcode setup instructions
 - Verified the backend health endpoint and a known barcode lookup, and built the frontend successfully
+- Added the `pantry_items` model with user ownership, item name, decimal quantity, unit, optional expiration date, and optional barcode
+- Added an initial Alembic migration for the database schema and applied it to the local test database
+- Added authenticated API endpoints to add, list, partially update, and delete pantry items
+- Limited pantry item queries and changes to the logged-in user
+- Adding an item with the same user, name, unit, and expiration date increases the existing quantity
+- Added a basic pantry page to the frontend for listing, adding, editing, and deleting items; translated it into English, Hebrew, and Arabic
+
+**Testing / decisions**
+- Mohammad reviewed my work and assigned me the next tasks
+- Verified registration, login, pantry CRUD, decimal quantities, and quantity merging through the API
+- Verified a second user cannot see, update, or delete another user's pantry item
+- Ran the frontend build and lint successfully
+
