@@ -98,5 +98,18 @@
 **Who** Mohammad
 
 - moved the database managment to alembic
-- 
+
+## 29-11-26
+**Who** Mohammad
+
+- moved the database managment to alembic
+- Fixed pantry matching for expired items, units and staples
+- Fixed units let us compare the pantry with what a recipe needs
+- Fixed diet checks, which ignored optional ingredients 
+
+**Problems / decisions**
+- Dietary fit is worked out from a recipe's ingredients instead of set by hand
+- Recipes that don't fit the user's diet are hidden by default
+- Nut-, gluten- and dairy-free: optional ingredients are left out and the recipe is shown
+- Vegan, vegetarian, halal and kosher: the recipe is hidden
 
