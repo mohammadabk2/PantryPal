@@ -94,3 +94,9 @@
 - Verified a second user cannot see, update, or delete another user's pantry item
 - Ran the frontend build and lint successfully
 
+## 27-11-26
+**Who** Mohammad
+
+- moved the database managment to alembic
+- 
+
