@@ -105,14 +105,14 @@ sudo docker compose down
 | PATCH  | `/api/me/pantry-items/{item_id}` | Partially update a pantry item |
 | DELETE | `/api/me/pantry-items/{item_id}` | Delete a pantry item |
 | GET    | `/api/ingredients?q=egg` | Search ingredients by name in any language (for autocomplete) |
-| GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=true` |
+| GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=false` (include recipes that don't fit the user's diet, hidden by default) |
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}` |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
 
 Pantry item endpoints require `Authorization: Bearer <token>` and only access items belonging to the logged-in user. For `PATCH`, omitted fields remain unchanged; `expiration_date`, `barcode` and `ingredient_id` can be set to `null` to clear them. `unit` is one of `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Only pantry items with an `ingredient_id` count when recipes are compared with the pantry.
 
-Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count.
+Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count. `leave_out` names optional ingredients removed from the recipe because the user is nut-, gluten- or dairy-free.
 
 ## Tests
 

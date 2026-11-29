@@ -29,6 +29,8 @@ class RecipeSummary(BaseModel):
     tags: list[str]
     # Which of the user's restrictions the recipe breaks. Empty means it fits their diet.
     broken_restrictions: list[DietaryRestriction]
+    # Names of optional ingredients the user's diet rules out. Not in the recipe's `ingredients`.
+    leave_out: list[str]
 
 
 class RecipeIngredientRead(BaseModel):

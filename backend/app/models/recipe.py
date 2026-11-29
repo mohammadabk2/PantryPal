@@ -62,7 +62,7 @@ class RecipeIngredient(Base):
     position: Mapped[int] = mapped_column(Integer)  # display order, from 0
     quantity: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
     unit: Mapped[str | None] = mapped_column(String(8), nullable=True)  # a Unit value
-    # Optional ingredients don't count as missing and aren't used for dietary checks.
+    # Optional ingredients don't count as missing, but dietary checks do look at them (see diet.py).
     optional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     # Language code -> short note, e.g. {"en": "finely chopped"}.
     note: Mapped[dict[str, str] | None] = mapped_column(JSONB, nullable=True)

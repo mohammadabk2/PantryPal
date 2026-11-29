@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.database import get_db
 from app.dependencies import CurrentUser
 from app.models import PantryItem, Recipe, RecipeRating, RecipeTag
-from app.recipes.diet import broken_restrictions, recipe_contains
+from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, PantryStock, match
 from app.recipes.units import Unit
@@ -30,7 +30,9 @@ Lang = Annotated[str, Depends(get_language)]
 
 
 def _summary(recipe: Recipe, lang: str, restrictions) -> dict:
-    contains = recipe_contains(ri.ingredient.contains for ri in recipe.ingredients if not ri.optional)
+    broken = recipe_broken_restrictions(
+        ((ri.ingredient.contains, ri.optional) for ri in recipe.ingredients), restrictions
+    )
     return {
         "id": recipe.id,
         "slug": recipe.slug,
@@ -39,7 +41,12 @@ def _summary(recipe: Recipe, lang: str, restrictions) -> dict:
         "total_minutes": recipe.total_minutes,
         "image_url": recipe.image_url,
         "tags": sorted(t.tag for t in recipe.tags),
-        "broken_restrictions": sorted(broken_restrictions(contains, restrictions), key=lambda r: r.value),
+        "broken_restrictions": sorted(broken, key=lambda r: r.value),
+        "leave_out": [
+            pick(ri.ingredient.name, lang)
+            for ri in recipe.ingredients
+            if leave_out(ri.ingredient.contains, ri.optional, restrictions)
+        ],
     }
 
 
@@ -60,7 +67,7 @@ def list_recipes(
     db: DB,
     lang: Lang,
     tag: Annotated[list[str] | None, Query(description="Only recipes with all of these tags")] = None,
-    fits_diet: Annotated[bool, Query(description="Only recipes that fit the user's dietary restrictions")] = False,
+    fits_diet: Annotated[bool, Query(description="Only recipes that fit the user's dietary restrictions")] = True,
 ):
     query = select(Recipe).options(selectinload(Recipe.ingredients), selectinload(Recipe.tags))
     for t in tag or []:
@@ -86,6 +93,8 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
     ]
     ingredients = []
     for ri in recipe.ingredients:
+        if leave_out(ri.ingredient.contains, ri.optional, restrictions):
+            continue  # named in the recipe's leave_out instead
         unit = Unit(ri.unit) if ri.unit else None
         m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), stock, date.today())
         ingredients.append(
