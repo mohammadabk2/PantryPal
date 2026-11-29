@@ -75,7 +75,7 @@ sudo docker compose down
 | ------ | ------------- | ---------------------- |
 | GET    | `/`           | Checks the API is up   |
 | GET    | `/api/health` | Checks the API and database connection |
-| GET    | `/api/products/{barcode}` | Looks up a product by barcode through Open Food Facts |
+| GET    | `/api/products/{barcode}` | Looks up the barcode in the logged-in user's pantry (frontend fallback) |
 | POST   | `/api/auth/register` | Create an account |
 | POST   | `/api/auth/login` | Log in, get a token |
 | GET    | `/api/auth/me` | The logged-in user |

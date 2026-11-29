@@ -6,10 +6,7 @@ The barcode demo scans EAN-8 and EAN-13 barcodes using the camera, an image, or
 manual entry. Decoding happens in the browser. After a barcode is decoded or
 entered, the frontend looks up the product directly through Open Food Facts.
 If that request fails or returns no usable product name, it falls back to the
-Python FastAPI backend.
-
-The backend does not use a database, save products, or store inventory. A product
-not found in Open Food Facts is not cached; each lookup makes a new external request.
+Python FastAPI backend, which searches the logged-in user's pantry by barcode.
 
 ## Main files
 
@@ -20,10 +17,10 @@ Paths are relative to the repository root.
 | `client/src/components/BarcodeScanner.tsx` | Camera, image scanning, manual entry, and local barcode decoding. |
 | `client/src/pages/BarcodeDemo.tsx` | Connects scanner results to product lookup and displays results or errors. |
 | `client/src/api/products.ts` | Queries Open Food Facts first, then falls back to the backend. |
-| `client/src/api/barcodeclient.ts` | Sends fallback requests to the configured API base URL. |
+| `client/src/api/barcodeclient.ts` | Re-exports the shared authenticated API client for fallback requests. |
 | `client/vite.config.ts` | Forwards development `/api` requests to the backend on port `8001`. |
 | `backend/app/main.py` | Creates the FastAPI application and registers its routers. |
-| `backend/app/routers/server.py` | Serves the barcode product lookup endpoint through the main API. |
+| `backend/app/routers/barcode.py` | Looks up barcode matches in the authenticated user's pantry. |
 
 ## Lookup flow
 
@@ -44,7 +41,7 @@ GET Open Food Facts /api/v2/product/{barcode}.json
       |     GET /api/products/{barcode}
       |           |
       |           v
-      |     FastAPI backend -> Open Food Facts
+      |     FastAPI backend -> user's pantry database
       +-----+-----+
             |
             v
@@ -61,8 +58,8 @@ backend. A product lookup is sent only after a barcode is decoded or submitted.
 The frontend first queries
 `https://world.openfoodfacts.org/api/v2/product/{barcode}.json`, requesting the
 default and English product-name fields. If the request fails or returns no
-usable name, the frontend calls this backend endpoint as a fallback. The backend
-uses the same lookup and returns the first non-empty name it finds.
+usable name, the frontend calls this backend endpoint as a fallback. This endpoint
+requires a bearer token and searches only the logged-in user's pantry items.
 
 Successful response:
 
@@ -73,8 +70,8 @@ Successful response:
 | Status | Meaning |
 | --- | --- |
 | `200` | Product found with a name. |
-| `404` | Open Food Facts has no matching product with a usable name. |
-| `502` | Open Food Facts could not be reached, timed out, or returned an unsuccessful HTTP response. |
+| `401` | The request has no valid login token. |
+| `404` | The logged-in user's pantry has no matching barcode. |
 | `500` | Unexpected backend error. |
 
 The frontend expects `barcode` and `name` strings. The response is not persisted.
@@ -117,7 +114,7 @@ Quick API checks:
 
 ```bash
 curl -i http://localhost:8001/api/health
-curl -i http://localhost:8001/api/products/7290000000000
+curl -i -H "Authorization: Bearer <access-token>" http://localhost:8001/api/products/7290000000000
 ```
 
 ## Scanner behavior and troubleshooting
@@ -128,9 +125,8 @@ curl -i http://localhost:8001/api/products/7290000000000
   numeric characters; it does not validate the EAN checksum.
 - Camera access generally requires HTTPS, except on `localhost`. Permission and
   hardware availability are controlled by the browser and device.
-- A `404` means Open Food Facts did not return a usable product name for that
-  barcode; successful barcode decoding does not guarantee a catalog match.
-- A `502` usually means the backend cannot reach `world.openfoodfacts.org`.
+- A `404` from the backend means the logged-in user's pantry has no matching
+  barcode; successful barcode decoding does not guarantee a product match.
 - If lookup works with `curl` but not through the frontend, check the Vite proxy,
   `VITE_API_URL`, backend port, and browser network errors.
 
