@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -86,7 +87,7 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
     ingredients = []
     for ri in recipe.ingredients:
         unit = Unit(ri.unit) if ri.unit else None
-        m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), stock)
+        m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), stock, date.today())
         ingredients.append(
             RecipeIngredientRead(
                 ingredient=IngredientRead(
