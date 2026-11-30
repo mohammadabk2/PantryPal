@@ -1,7 +1,8 @@
 {
   "common": {
     "appName": "PantryPal",
-    "language": "שפה"
+    "language": "שפה",
+    "loading": "טוען…"
   },
   "home": {
     "welcome": "ברוכים הבאים ל-PantryPal",
@@ -10,7 +11,8 @@
     "signUp": "הרשמה",
     "loggedInAs": "התחברת בתור {{name}}",
     "pantry": "המזווה שלי",
-    "logout": "התנתקות"
+    "logout": "התנתקות",
+    "recipes": "מתכונים"
   },
   "login": {
     "title": "התחברות",
@@ -140,5 +142,52 @@
     "tbsp": "כף",
     "cup": "כוס",
     "pcs": "יח'"
+  },
+  "recipes": {
+    "title": "מתכונים",
+    "backHome": "חזרה לדף הבית",
+    "filter": "סינון לפי תגית",
+    "empty": "אין מתכונים מתאימים.",
+    "loadFailed": "לא ניתן לטעון את המתכונים. נסו שוב.",
+    "retry": "נסו שוב"
+  },
+  "recipe": {
+    "backToList": "כל המתכונים",
+    "notFound": "המתכון הזה לא קיים.",
+    "loadFailed": "לא ניתן לטעון את המתכון. נסו שוב.",
+    "minutes": "{{minutes}} דק'",
+    "servings": "מנות: {{servings}}",
+    "ingredients": "מצרכים",
+    "steps": "אופן ההכנה",
+    "toTaste": "לפי הטעם",
+    "optional": "לא חובה",
+    "leftOut": "הושמט בגלל התזונה שלך: {{names}}",
+    "leftOutHint": "אין להוסיף אותם גם אם שלב מזכיר תוספות.",
+    "doesntFit": "לא מתאים לתזונה שלך: {{names}}",
+    "checkLabels": "אנחנו בודקים רק את המצרכים שמופיעים כאן. במקרה של אלרגיה, בדקו תמיד את תוויות המוצרים.",
+    "expiresOn": "התוקף שלך: {{date}}",
+    "needMore": "חסרים עוד {{amount}}",
+    "yourRating": "הדירוג שלך",
+    "rate": "דירוג {{stars}} מתוך 5",
+    "removeRating": "הסרת הדירוג",
+    "noRatings": "אין עדיין דירוגים.",
+    "average": "ממוצע: {{average}} מתוך 5 (דירוגים: {{ratings}})",
+    "rateFailed": "לא ניתן לשמור את הדירוג. נסו שוב.",
+    "status": {
+      "have": "יש במזווה",
+      "not_enough": "אין מספיק",
+      "unknown": "בדקו את הכמות",
+      "missing": "חסר",
+      "staple": "מצרך בסיסי"
+    }
+  },
+  "restrictions": {
+    "vegetarian": "צמחוני",
+    "vegan": "טבעוני",
+    "gluten_free": "ללא גלוטן",
+    "dairy_free": "ללא חלב",
+    "nut_free": "ללא אגוזים",
+    "halal": "חלאל",
+    "kosher": "כשר"
   }
 }

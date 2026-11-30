@@ -29,6 +29,9 @@ function App() {
               <button className="btn" onClick={() => navigate('/pantry')}>
                 {t('home.pantry')}
               </button>
+              <button className="btn" onClick={() => navigate('/recipes')}>
+                {t('home.recipes')}
+              </button>
               <button className="btn btn-secondary" onClick={logout}>
                 {t('home.logout')}
               </button>

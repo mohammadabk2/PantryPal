@@ -8,7 +8,10 @@ import App from './App.tsx'
 import Login from './pages/Login.tsx'
 import Signup from './pages/Signup.tsx'
 import Pantry from './pages/Pantry.tsx'
+import Recipes from './pages/Recipes.tsx'
+import RecipeDetail from './pages/RecipeDetail.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
+import RequireAuth from './auth/RequireAuth.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -19,6 +22,11 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/pantry" element={<Pantry />} />
+          {/* Pages that need a logged-in user go inside this route. */}
+          <Route element={<RequireAuth />}>
+            <Route path="/recipes" element={<Recipes />} />
+            <Route path="/recipes/:id" element={<RecipeDetail />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>

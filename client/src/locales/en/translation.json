@@ -1,7 +1,8 @@
 {
   "common": {
     "appName": "PantryPal",
-    "language": "Language"
+    "language": "Language",
+    "loading": "Loading…"
   },
   "home": {
     "welcome": "Welcome to PantryPal",
@@ -10,7 +11,8 @@
     "signUp": "Sign Up",
     "loggedInAs": "Signed in as {{name}}",
     "pantry": "My pantry",
-    "logout": "Log out"
+    "logout": "Log out",
+    "recipes": "Recipes"
   },
   "login": {
     "title": "Login",
@@ -140,5 +142,52 @@
     "tbsp": "tbsp",
     "cup": "cup",
     "pcs": "pcs"
+  },
+  "recipes": {
+    "title": "Recipes",
+    "backHome": "Back to home",
+    "filter": "Filter by tag",
+    "empty": "No recipes match.",
+    "loadFailed": "Couldn't load the recipes. Please try again.",
+    "retry": "Try again"
+  },
+  "recipe": {
+    "backToList": "All recipes",
+    "notFound": "This recipe doesn't exist.",
+    "loadFailed": "Couldn't load the recipe. Please try again.",
+    "minutes": "{{minutes}} min",
+    "servings": "Servings: {{servings}}",
+    "ingredients": "Ingredients",
+    "steps": "Steps",
+    "toTaste": "to taste",
+    "optional": "optional",
+    "leftOut": "Left out because of your diet: {{names}}",
+    "leftOutHint": "Skip these if a step mentions toppings.",
+    "doesntFit": "Doesn't fit your diet: {{names}}",
+    "checkLabels": "We only check the ingredients listed here. If you have an allergy, always check the product labels.",
+    "expiresOn": "Yours expires {{date}}",
+    "needMore": "Need {{amount}} more",
+    "yourRating": "Your rating",
+    "rate": "Rate {{stars}} out of 5",
+    "removeRating": "Remove rating",
+    "noRatings": "No ratings yet.",
+    "average": "Average: {{average}} out of 5 (ratings: {{ratings}})",
+    "rateFailed": "Couldn't save your rating. Please try again.",
+    "status": {
+      "have": "In your pantry",
+      "not_enough": "Not enough",
+      "unknown": "Check the amount",
+      "missing": "Missing",
+      "staple": "Basic ingredient"
+    }
+  },
+  "restrictions": {
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "gluten_free": "Gluten-free",
+    "dairy_free": "Dairy-free",
+    "nut_free": "Nut-free",
+    "halal": "Halal",
+    "kosher": "Kosher"
   }
 }
