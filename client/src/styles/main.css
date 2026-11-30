@@ -1,0 +1,507 @@
+/*
+ * Theme: colors, fonts and base element styles.
+ * Use these variables everywhere instead of writing colors directly,
+ * so light/dark mode and any future rebrand only change this file.
+ */
+
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --on-accent: #fff; /* text on an --accent background */
+  --error: #c5221f;
+  --success: #188038;
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --radius: 8px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgba(192, 132, 252, 0.15);
+    --accent-border: rgba(192, 132, 252, 0.5);
+    --on-accent: #16171d;
+    --error: #f28b82;
+    --success: #81c995;
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+}
+
+/* Base elements */
+
+body {
+  margin: 0;
+}
+
+#root {
+  width: 1126px;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border-inline: 1px solid var(--border);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 135%;
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--text-h);
+  background: var(--code-bg);
+}
+
+/*
+ * Shared building blocks and ordinary page styles live in this file.
+ * Only very specific UI (signup wizard, barcode scanner) gets its own file in styles/.
+ */
+
+
+/* ---------- Page layout ---------- */
+
+/* Main content area of a page: centered column. */
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+/* Small arrow marks at both ends of the divider line. */
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+
+.language-switcher {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding-block: 0.75rem;
+  padding-inline: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+
+/* <button class="btn">: main action. Add btn-secondary for a less important one. */
+.btn {
+  font: inherit;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  transition:
+    filter 150ms,
+    border-color 150ms;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-h);
+
+  &:hover:not(:disabled) {
+    filter: none;
+    border-color: var(--accent-border);
+  }
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- Forms ---------- */
+
+/* A simple vertical form: <form class="form"> with <label class="field"> inside. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 360px;
+  text-align: start;
+}
+
+/* Label text above its input. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+/* <input class="input">. Add input-lg for a bigger one. */
+.input {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-h);
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+}
+
+.input-lg {
+  font-size: 20px;
+  padding: 12px 14px;
+}
+
+.form-error {
+  color: var(--error);
+  font-size: 16px;
+}
+
+/* Help text under an input. Add .met to show it in green once satisfied. */
+.field-hint {
+  font-size: 14px;
+  color: var(--text);
+  transition: color 200ms;
+
+  &.met {
+    color: var(--success);
+  }
+}
+
+/* ---------- Chips (TagPicker) ---------- */
+
+/* Toggle buttons shown as rounded pills. Selected = aria-pressed="true". */
+.chip {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-h);
+  cursor: pointer;
+  transition:
+    background 150ms,
+    border-color 150ms;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  &[aria-pressed='true'] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+
+    &::before {
+      content: '✓ ';
+    }
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: start;
+}
+
+.tag-group-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tag-picker-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* ---------- Utilities ---------- */
+
+/* Hidden on screen but still read by screen readers and password managers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Pantry page ---------- */
+
+.pantry-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 860px;
+  box-sizing: border-box;
+  align-self: center;
+  padding: 24px;
+  text-align: start;
+}
+
+.pantry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pantry-title {
+  margin: 0;
+  font-size: 40px;
+}
+
+.pantry-back-link {
+  color: var(--accent);
+}
+
+.pantry-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.pantry-panel h2,
+.pantry-page > section > h2 {
+  margin: 0;
+}
+
+.pantry-form {
+  max-width: none;
+}
+
+.pantry-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pantry-form-actions,
+.pantry-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pantry-page > section:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pantry-items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pantry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.pantry-item-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pantry-item-details h3 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 20px;
+}
+
+.pantry-item-actions {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .pantry-page {
+    padding: 20px 16px;
+  }
+
+  .pantry-title {
+    font-size: 32px;
+  }
+
+  .pantry-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pantry-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.pantry-ingredient-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pantry-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pantry-suggestions .chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

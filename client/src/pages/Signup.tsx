@@ -7,7 +7,7 @@ import type { RegisterData } from '../api/auth'
 import { saveLikedTags } from '../api/preferences'
 import TagPicker from '../components/TagPicker'
 import { useAuth } from '../auth/useAuth'
-import './Signup.css'
+import '../styles/signup.css'
 
 // Must match the limits in backend/app/schemas/user.py (UserCreate).
 const PASSWORD_MIN = 8

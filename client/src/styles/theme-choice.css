@@ -1,6 +1,6 @@
 /*
  * The theme chosen in settings (see theme.ts), overriding the device's. Must be imported
- * after theme.css, and these colors must match the light and dark ones there.
+ * after main.css, and these colors must match the light and dark ones there.
  */
 
 :root[data-theme='light'] {

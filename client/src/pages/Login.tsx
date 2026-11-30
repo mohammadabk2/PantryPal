@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, type Location } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { ApiError } from '../api/client'
@@ -20,6 +20,9 @@ function Login() {
   const { t } = useTranslation()
   const { login, status } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Set by RequireAuth when it sent the user here; otherwise go home.
+  const destination = (location.state as { from?: Location } | null)?.from ?? '/'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -27,14 +30,14 @@ function Login() {
   const [submitting, setSubmitting] = useState(false)
 
   // Already logged in: nothing to do here.
-  if (status === 'authenticated') return <Navigate to="/" replace />
+  if (status === 'authenticated') return <Navigate to={destination} replace />
 
   async function submit() {
     setError(null)
     setSubmitting(true)
     try {
       await login(email.trim(), password)
-      navigate('/', { replace: true })
+      navigate(destination, { replace: true })
     } catch (err) {
       setError(errorKey(err))
     } finally {

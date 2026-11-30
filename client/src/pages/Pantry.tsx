@@ -1,5 +1,12 @@
+// TODO: when adding the barcode scanner here, lazy-load it so its libraries
+// (html5-qrcode, @zxing) aren't downloaded with the pantry page:
+//   const BarcodeScanner = lazy(() => import('../components/Scanner'))
+// Declare it outside the component, show it only after the user clicks "Scan",
+// and wrap it in <Suspense>. Any static import of Scanner.tsx (BarcodeDemo.tsx
+// has one) can pull the libraries back into the main bundle, so lazy-load or
+// remove those too.
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { pickLanguage, searchIngredients, type Ingredient } from '../api/ingredients'
@@ -12,8 +19,6 @@ import {
   type PantryItem,
   type Unit,
 } from '../api/pantryItems'
-import { useAuth } from '../auth/useAuth'
-import './Pantry.css'
 
 type PantryErrorKey =
   | 'pantry.errors.loadFailed'
@@ -45,7 +50,6 @@ const SEARCH_DELAY_MS = 250
 function Pantry() {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage ?? 'en'
-  const { status } = useAuth()
   const [items, setItems] = useState<PantryItem[]>([])
   const [form, setForm] = useState<ItemForm>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -79,8 +83,6 @@ function Pantry() {
   }, [searchText, lang])
 
   useEffect(() => {
-    if (status !== 'authenticated') return
-
     let cancelled = false
     getPantryItems()
       .then((loadedItems) => {
@@ -96,20 +98,7 @@ function Pantry() {
     return () => {
       cancelled = true
     }
-  }, [status])
-
-  if (status === 'loading') {
-    return (
-      <>
-        <LanguageSwitcher />
-        <section id="center">
-          <p>{t('pantry.loading')}</p>
-        </section>
-      </>
-    )
-  }
-
-  if (status !== 'authenticated') return <Navigate to="/login" replace />
+  }, [])
 
   function resetForm() {
     setForm(EMPTY_FORM)
