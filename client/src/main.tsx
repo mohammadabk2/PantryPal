@@ -10,6 +10,7 @@ import Signup from './pages/Signup.tsx'
 import Pantry from './pages/Pantry.tsx'
 import Recipes from './pages/Recipes.tsx'
 import RecipeDetail from './pages/RecipeDetail.tsx'
+import Diet from './pages/Diet.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
 import RequireAuth from './auth/RequireAuth.tsx'
 
@@ -26,6 +27,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<RequireAuth />}>
             <Route path="/recipes" element={<Recipes />} />
             <Route path="/recipes/:id" element={<RecipeDetail />} />
+            <Route path="/diet" element={<Diet />} />
           </Route>
         </Routes>
       </BrowserRouter>

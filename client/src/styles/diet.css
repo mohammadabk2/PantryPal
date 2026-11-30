@@ -1,0 +1,70 @@
+/* Diet settings page. */
+
+.diet-page,
+.diet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: start;
+}
+
+.diet-page {
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  align-self: center;
+  padding: 24px;
+}
+
+.diet-header,
+.diet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.diet-header {
+  justify-content: space-between;
+}
+
+.diet-title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+.diet-link {
+  color: var(--accent);
+}
+
+.diet-options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.diet-options legend {
+  padding: 0 0 8px;
+  color: var(--text-h);
+}
+
+.diet-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.diet-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.diet-saved {
+  color: var(--success);
+}

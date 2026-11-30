@@ -26,6 +26,12 @@
   line-height: 1.2;
 }
 
+.recipes-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
 .recipes-link {
   color: var(--accent);
 }
