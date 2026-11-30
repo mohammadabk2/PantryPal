@@ -13,7 +13,7 @@
     "pantry": "My pantry",
     "logout": "Log out",
     "recipes": "Recipes",
-    "diet": "My diet"
+    "settings": "Settings"
   },
   "login": {
     "title": "Login",
@@ -193,15 +193,39 @@
   },
   "diet": {
     "title": "My diet",
-    "backHome": "Back to home",
     "question": "Choose everything that applies to you",
     "hint": "Recipes that don't fit are hidden. For nut-, gluten- and dairy-free, optional ingredients that don't fit are left out instead.",
     "save": "Save",
-    "saving": "Saving…",
     "saved": "Your diet was saved.",
     "saveFailed": "Couldn't save your diet. Your changes aren't in effect. Please try again.",
     "loadFailed": "Couldn't load your diet. Please try again.",
-    "retry": "Try again",
     "seeRecipes": "See recipes"
+  },
+  "settings": {
+    "title": "Settings",
+    "backHome": "Back to home",
+    "appearance": "Language and appearance",
+    "deviceOnly": "These two are saved on this device only.",
+    "retry": "Try again",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "theme": {
+      "label": "Theme",
+      "system": "Match my device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "tastes": {
+      "title": "What I like to eat",
+      "save": "Save tags",
+      "saved": "Your tags were saved.",
+      "saveFailed": "Couldn't save all your tags. Please try again.",
+      "loadFailed": "Couldn't load your tags. Please try again.",
+      "reset": "Reset my tastes",
+      "resetQuestion": "Remove all your tags and what we've learned about your taste? Your diet, ratings and pantry stay as they are. This can't be undone.",
+      "resetConfirm": "Yes, reset",
+      "resetDone": "Your tastes were reset.",
+      "resetFailed": "Couldn't reset your tastes. Please try again."
+    }
   }
 }

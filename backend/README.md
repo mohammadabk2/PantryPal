@@ -100,6 +100,7 @@ sudo docker compose down
 | PUT    | `/api/me/preferences/tags/{tag}` | Set how much the user likes a tag, `{"weight": -1 to 1}`|
 | DELETE | `/api/me/preferences/tags/{tag}` | Remove a tag opinion |
 | DELETE | `/api/me/preferences/feature-weights` | Reset learned factor weights to defaults |
+| DELETE | `/api/me/preferences/tastes` | Reset tastes: removes every tag opinion and learned factor weight. Keeps restrictions and ratings |
 | POST   | `/api/me/pantry-items` | Add a pantry item, or increase the quantity of a matching item |
 | GET    | `/api/me/pantry-items` | List the logged-in user's pantry items |
 | PATCH  | `/api/me/pantry-items/{item_id}` | Partially update a pantry item |

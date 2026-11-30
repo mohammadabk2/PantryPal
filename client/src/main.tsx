@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router'
 import './styles/theme.css'
 import './styles/components.css'
+import './styles/theme-choice.css'
 import './i18n'
 import App from './App.tsx'
 import Login from './pages/Login.tsx'
@@ -10,7 +11,7 @@ import Signup from './pages/Signup.tsx'
 import Pantry from './pages/Pantry.tsx'
 import Recipes from './pages/Recipes.tsx'
 import RecipeDetail from './pages/RecipeDetail.tsx'
-import Diet from './pages/Diet.tsx'
+import Settings from './pages/Settings.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
 import RequireAuth from './auth/RequireAuth.tsx'
 
@@ -27,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<RequireAuth />}>
             <Route path="/recipes" element={<Recipes />} />
             <Route path="/recipes/:id" element={<RecipeDetail />} />
-            <Route path="/diet" element={<Diet />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Routes>
       </BrowserRouter>

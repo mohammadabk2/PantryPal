@@ -58,8 +58,8 @@ function Recipes() {
         <header className="recipes-header">
           <h1 className="recipes-title">{t('recipes.title')}</h1>
           <nav className="recipes-nav">
-            <Link className="recipes-link" to="/diet">
-              {t('diet.title')}
+            <Link className="recipes-link" to="/settings">
+              {t('settings.title')}
             </Link>
             <Link className="recipes-link" to="/">
               {t('recipes.backHome')}

@@ -49,6 +49,11 @@ export function deleteTagWeight(tag: string) {
   return apiFetch<void>(`/me/preferences/tags/${encodeURIComponent(tag)}`, { method: 'DELETE' })
 }
 
+/** Forgets liked tags and everything learned about the user's taste. Keeps diet and ratings. */
+export function resetTastes() {
+  return apiFetch<void>('/me/preferences/tastes', { method: 'DELETE' })
+}
+
 /** Tags the user likes (positive weight), e.g. to pre-select them in <TagPicker>. */
 export function likedTags(preferences: Preferences): Set<string> {
   return new Set(

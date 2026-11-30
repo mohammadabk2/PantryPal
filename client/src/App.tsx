@@ -32,8 +32,8 @@ function App() {
               <button className="btn" onClick={() => navigate('/recipes')}>
                 {t('home.recipes')}
               </button>
-              <button className="btn" onClick={() => navigate('/diet')}>
-                {t('home.diet')}
+              <button className="btn" onClick={() => navigate('/settings')}>
+                {t('home.settings')}
               </button>
               <button className="btn btn-secondary" onClick={logout}>
                 {t('home.logout')}

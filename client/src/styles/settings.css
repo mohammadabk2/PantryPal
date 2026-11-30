@@ -1,0 +1,126 @@
+/* Settings page. */
+
+.settings-page,
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: start;
+}
+
+.settings-page {
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  align-self: center;
+  padding: 24px;
+}
+
+.settings-header,
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.settings-header {
+  justify-content: space-between;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+.settings-link {
+  color: var(--accent);
+}
+
+.settings-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.settings-fieldset legend {
+  padding: 0 0 8px;
+  color: var(--text-h);
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.settings-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.settings-saved {
+  color: var(--success);
+}
+
+.settings-page {
+  gap: 24px;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.settings-section h2 {
+  margin: 0;
+}
+
+/* On other pages the switcher sits in the top corner; here it's a normal row. */
+.settings-section .language-switcher {
+  justify-content: flex-start;
+  padding: 0;
+  color: var(--text-h);
+}
+
+.settings-section select {
+  font: inherit;
+  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.settings-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+  color: var(--text-h);
+}
+
+.btn-danger {
+  background: var(--error);
+  color: var(--bg);
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding: 20px 16px;
+  }
+
+  .settings-section {
+    padding: 16px;
+  }
+}
