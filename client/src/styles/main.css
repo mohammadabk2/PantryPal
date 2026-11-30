@@ -486,3 +486,22 @@ code {
     flex-direction: column;
   }
 }
+
+.pantry-ingredient-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pantry-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pantry-suggestions .chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

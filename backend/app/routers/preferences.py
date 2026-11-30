@@ -90,6 +90,18 @@ def delete_tag_weight(tag: Tag, user: CurrentUser, db: DB):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.delete("/me/preferences/tastes", status_code=status.HTTP_204_NO_CONTENT)
+def reset_tastes(user: CurrentUser, db: DB):
+    """"Reset my tastes": forget every tag opinion and learned weight, together.
+
+    Dietary restrictions and recipe ratings are kept.
+    """
+    db.execute(delete(UserTagWeight).where(UserTagWeight.user_id == user.id))
+    db.execute(delete(UserFeatureWeight).where(UserFeatureWeight.user_id == user.id))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.delete("/me/preferences/feature-weights", status_code=status.HTTP_204_NO_CONTENT)
 def reset_feature_weights(user: CurrentUser, db: DB):
     """"Reset my recommendations": forget what was learned and go back to the defaults."""

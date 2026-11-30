@@ -4,11 +4,6 @@
     "language": "Language",
     "loading": "Loading…"
   },
-  "notFound": {
-    "title": "Page not found",
-    "message": "The page you're looking for doesn't exist.",
-    "backHome": "Back to home"
-  },
   "home": {
     "welcome": "Welcome to PantryPal",
     "login": "Login",
@@ -17,6 +12,8 @@
     "loggedInAs": "Signed in as {{name}}",
     "pantry": "My pantry",
     "logout": "Log out",
+    "recipes": "Recipes",
+    "settings": "Settings",
     "scanner": "Test the scanner"
   },
   "login": {
@@ -58,7 +55,11 @@
       "loadFailed": "Couldn't load pantry items. Please try again.",
       "saveFailed": "Couldn't save the item. Please try again.",
       "deleteFailed": "Couldn't delete the item. Please try again."
-    }
+    },
+    "unitPlaceholder": "Choose a unit",
+    "matchedTo": "Matched to: {{name}}",
+    "unmatch": "Remove match",
+    "matchHint": "Pick the matching ingredient so recipes can use this item:"
   },
   "signup": {
     "title": "Sign Up",
@@ -133,6 +134,105 @@
     "loading": "Loading options…",
     "loadFailed": "Couldn't load the options.",
     "retry": "Try again"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "L",
+    "tsp": "tsp",
+    "tbsp": "tbsp",
+    "cup": "cup",
+    "pcs": "pcs"
+  },
+  "recipes": {
+    "title": "Recipes",
+    "backHome": "Back to home",
+    "filter": "Filter by tag",
+    "empty": "No recipes match.",
+    "loadFailed": "Couldn't load the recipes. Please try again.",
+    "retry": "Try again"
+  },
+  "recipe": {
+    "backToList": "All recipes",
+    "notFound": "This recipe doesn't exist.",
+    "loadFailed": "Couldn't load the recipe. Please try again.",
+    "minutes": "{{minutes}} min",
+    "servings": "Servings: {{servings}}",
+    "ingredients": "Ingredients",
+    "steps": "Steps",
+    "toTaste": "to taste",
+    "optional": "optional",
+    "leftOut": "Left out because of your diet: {{names}}",
+    "leftOutHint": "Skip these if a step mentions toppings.",
+    "doesntFit": "Doesn't fit your diet: {{names}}",
+    "checkLabels": "We only check the ingredients listed in the recipe. If you have an allergy, always check the product labels.",
+    "expiresOn": "Yours expires {{date}}",
+    "needMore": "Need {{amount}} more",
+    "yourRating": "Your rating",
+    "rate": "Rate {{stars}} out of 5",
+    "removeRating": "Remove rating",
+    "noRatings": "No ratings yet.",
+    "average": "Average: {{average}} out of 5 (ratings: {{ratings}})",
+    "rateFailed": "Couldn't save your rating. Please try again.",
+    "status": {
+      "have": "In your pantry",
+      "not_enough": "Not enough",
+      "unknown": "Check the amount",
+      "missing": "Missing",
+      "staple": "Basic ingredient"
+    }
+  },
+  "restrictions": {
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "gluten_free": "Gluten-free",
+    "dairy_free": "Dairy-free",
+    "nut_free": "Nut-free",
+    "halal": "Halal",
+    "kosher": "Kosher"
+  },
+  "diet": {
+    "title": "My diet",
+    "question": "Choose everything that applies to you",
+    "hint": "Recipes that don't fit are hidden. For nut-, gluten- and dairy-free, optional ingredients that don't fit are left out instead.",
+    "save": "Save",
+    "saved": "Your diet was saved.",
+    "saveFailed": "Couldn't save your diet. Your changes aren't in effect. Please try again.",
+    "loadFailed": "Couldn't load your diet. Please try again.",
+    "seeRecipes": "See recipes"
+  },
+  "settings": {
+    "title": "Settings",
+    "backHome": "Back to home",
+    "appearance": "Language and appearance",
+    "deviceOnly": "These two are saved on this device only.",
+    "retry": "Try again",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "theme": {
+      "label": "Theme",
+      "system": "Match my device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "tastes": {
+      "title": "What I like to eat",
+      "save": "Save tags",
+      "saved": "Your tags were saved.",
+      "saveFailed": "Couldn't save all your tags. Please try again.",
+      "loadFailed": "Couldn't load your tags. Please try again.",
+      "reset": "Reset my tastes",
+      "resetQuestion": "Remove all your tags and what we've learned about your taste? Your diet, ratings and pantry stay as they are. This can't be undone.",
+      "resetConfirm": "Yes, reset",
+      "resetDone": "Your tastes were reset.",
+      "resetFailed": "Couldn't reset your tastes. Please try again."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you're looking for doesn't exist.",
+    "backHome": "Back to home"
   },
   "barcode": {
     "eyebrow": "PRODUCT LOOKUP",

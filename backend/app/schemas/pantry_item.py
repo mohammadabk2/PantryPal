@@ -5,12 +5,11 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.recipes.units import Unit
+
 
 ItemName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-]
-Unit = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)
 ]
 Barcode = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
@@ -26,6 +25,8 @@ class PantryItemCreate(BaseModel):
     unit: Unit
     expiration_date: date | None = None
     barcode: Barcode | None = None
+    # The standard ingredient this item is (from GET /api/ingredients). Needed for recipe matching.
+    ingredient_id: uuid.UUID | None = None
 
 
 class PantryItemUpdate(BaseModel):
@@ -34,6 +35,7 @@ class PantryItemUpdate(BaseModel):
     unit: Unit | None = None
     expiration_date: date | None = None
     barcode: Barcode | None = None
+    ingredient_id: uuid.UUID | None = None  # null unlinks the item
 
     @model_validator(mode="after")
     def validate_update_fields(self) -> "PantryItemUpdate":
@@ -45,8 +47,18 @@ class PantryItemUpdate(BaseModel):
         return self
 
 
+class LinkedIngredient(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    slug: str
+    # Every language, {"en": ..., "he": ..., "ar": ...}: the client shows the one matching its UI.
+    name: dict[str, str]
+
+
 class PantryItemRead(PantryItemCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     user_id: uuid.UUID
+    ingredient: LinkedIngredient | None

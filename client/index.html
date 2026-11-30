@@ -9,6 +9,15 @@
     <meta name="theme-color" content="#2F6B3F" />
     <meta name="description" content="Track your pantry, waste less food, and shop smarter." />
     <title>PantryPal</title>
+    <!-- Set the chosen theme before anything is drawn, so it doesn't flash. See src/theme.ts. -->
+    <script>
+      try {
+        const theme = localStorage.getItem('pantrypal.theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {
+        // Storage is blocked: follow the device.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

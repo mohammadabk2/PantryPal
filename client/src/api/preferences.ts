@@ -30,6 +30,14 @@ export function getPreferences() {
   return apiFetch<Preferences>('/me/preferences')
 }
 
+/** Replaces the user's whole list. Send [] to clear it. */
+export function setDietaryRestrictions(restrictions: string[]) {
+  return apiFetch<{ restrictions: string[] }>('/me/preferences/dietary-restrictions', {
+    method: 'PUT',
+    body: { restrictions },
+  })
+}
+
 export function setTagWeight(tag: string, weight: number) {
   return apiFetch<{ tag: string; weight: number }>(`/me/preferences/tags/${encodeURIComponent(tag)}`, {
     method: 'PUT',
@@ -39,6 +47,11 @@ export function setTagWeight(tag: string, weight: number) {
 
 export function deleteTagWeight(tag: string) {
   return apiFetch<void>(`/me/preferences/tags/${encodeURIComponent(tag)}`, { method: 'DELETE' })
+}
+
+/** Forgets liked tags and everything learned about the user's taste. Keeps diet and ratings. */
+export function resetTastes() {
+  return apiFetch<void>('/me/preferences/tastes', { method: 'DELETE' })
 }
 
 /** Tags the user likes (positive weight), e.g. to pre-select them in <TagPicker>. */

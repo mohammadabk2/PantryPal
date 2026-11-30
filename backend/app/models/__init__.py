@@ -6,6 +6,8 @@ from app.models.user_dietary_restriction import DietaryRestriction, UserDietaryR
 from app.models.user_feature_weight import Feature, UserFeatureWeight
 from app.models.user_tag_weight import UserTagWeight
 from app.models.pantry_item import PantryItem  # add by raneen
+from app.models.ingredient import Contains, Ingredient
+from app.models.recipe import Recipe, RecipeIngredient, RecipeRating, RecipeTag
 
 __all__ = [
     "Base",
@@ -17,4 +19,10 @@ __all__ = [
     "UserTagWeight",
     ##add by raneen 
     "PantryItem",
+    "Contains",
+    "Ingredient",
+    "Recipe",
+    "RecipeIngredient",
+    "RecipeRating",
+    "RecipeTag",
 ]
