@@ -136,4 +136,19 @@
 - Recipes that don't fit the user's diet are hidden by default
 - Nut-, gluten- and dairy-free: optional ingredients are left out and the recipe is shown
 - Vegan, vegetarian, halal and kosher: the recipe is hidden
+- Recipe text is stored as JSONB with one entry per language, so adding a language doesn't change the tables
 
+
+## 30-11-26
+**Who** Mohammad
+
+- Added scoring functions for recipe recommendations
+- Added the recipe list and recipe pages
+- Added a settings page for language, theme, diet and tastes
+- Merged the recipe, barcode and settings work into main
+
+**Problems / decisions**
+- A recipe's score is the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights. Cost is 0 until prices are linked
+- Food counts as expiring within 7 days. Urgencies are added up, not averaged, so using more expiring food never lowers the score
+- Resetting tastes keeps the user's diet, ratings and pantry
+- Tested the pantry, recipes and settings on the real database
