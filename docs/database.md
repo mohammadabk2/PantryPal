@@ -1,0 +1,136 @@
+# Database
+
+PostgreSQL 17, using SQLAlchemy models (`backend/app/models/`) and Alembic migrations
+(`backend/migrations/versions/`). For setup, migrations and seeding, see the
+[backend README](../backend/README.md#database).
+
+## Tables
+
+```mermaid
+erDiagram
+    users ||--o{ pantry_items : has
+    users ||--o{ user_dietary_restrictions : has
+    users ||--o{ user_tag_weights : has
+    users ||--o{ user_feature_weights : has
+    users ||--o{ recipe_ratings : gives
+    recipes ||--o{ recipe_ratings : receives
+    recipes ||--o{ recipe_ingredients : uses
+    recipes ||--o{ recipe_tags : has
+    ingredients ||--o{ recipe_ingredients : "used in"
+    ingredients |o--o{ pantry_items : "linked to"
+
+    users {
+        uuid id PK
+        string email UK
+        string password_hash
+        string display_name
+        string preferred_language
+        bool is_active
+    }
+    pantry_items {
+        uuid id PK
+        uuid user_id FK
+        uuid ingredient_id FK "nullable"
+        string name
+        numeric quantity
+        string unit
+        date expiration_date "nullable"
+        string barcode "nullable"
+    }
+    ingredients {
+        uuid id PK
+        string slug UK
+        jsonb name
+        string default_unit
+        string_array contains
+        bool is_staple
+    }
+    recipes {
+        uuid id PK
+        string slug UK
+        jsonb title
+        jsonb steps
+        int servings
+        int total_minutes
+        string image_url "nullable"
+        string source
+    }
+    recipe_ingredients {
+        uuid recipe_id PK,FK
+        uuid ingredient_id PK,FK
+        int position
+        numeric quantity "nullable"
+        string unit "nullable"
+        bool optional
+        jsonb note "nullable"
+    }
+    recipe_tags {
+        uuid recipe_id PK,FK
+        string tag PK
+    }
+    recipe_ratings {
+        uuid user_id PK,FK
+        uuid recipe_id PK,FK
+        int rating
+    }
+    user_dietary_restrictions {
+        uuid user_id PK,FK
+        string restriction PK
+    }
+    user_tag_weights {
+        uuid user_id PK,FK
+        string tag PK
+        float weight
+    }
+    user_feature_weights {
+        uuid user_id PK,FK
+        string feature PK
+        float weight
+    }
+```
+
+Most tables also have `created_at` and/or `updated_at`.
+
+## What each table is for
+
+| Table | Holds |
+|---|---|
+| `users` | Accounts. Emails are stored lowercase. |
+| `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
+| `ingredients` | Standard ingredients that recipes use (84 seeded). |
+| `recipes` | Recipes (26 seeded). `source` is `pantrypal` for our seed file. |
+| `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
+| `recipe_tags` | Tags such as `italian` or `quick`. |
+| `recipe_ratings` | A user's 1–5 star rating of a recipe. |
+| `user_dietary_restrictions` | A user's diets (vegan, halal, nut-free, ...). |
+| `user_tag_weights` | How much a user likes a tag, −1 to 1. |
+| `user_feature_weights` | A user's own scoring weights, only where they differ from the default (see [scoring.md](scoring.md)). |
+
+## Design choices
+
+- **UUID ids**, so URLs don't reveal how many users or items exist.
+- **Translated text is JSONB** (`{"en": "Egg", "he": "ביצה", "ar": "بيضة"}`). `en` is always
+  present and is the fallback. Adding a language needs no migration.
+- **Allowed values are checked in code, not the database:** units, diets, features and
+  `contains` values are Python enums (`Unit`, `DietaryRestriction`, `Feature`, `Contains`).
+  Adding one needs no migration, only a translation in each client language.
+- **Units:** `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Mass, volume and count can't be
+  compared with each other (`backend/app/recipes/units.py`).
+- **Slugs** on ingredients and recipes let the seed run again and update rows instead of
+  duplicating them.
+- **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
+  Adding the same item again increases its quantity. Two items with no expiration date count as the same.
+- **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
+  See [scoring.md](scoring.md#before-scoring-diet).
+
+## Deleting
+
+| When this is deleted | Then |
+|---|---|
+| a user | all their rows go too (cascade) |
+| a recipe | its ingredients, tags and ratings go too |
+| an ingredient | blocked if a recipe uses it; pantry items linked to it are unlinked, not deleted |
+
+## Not here yet
+
+Products, stores and prices (B3/B4) will add tables here.
