@@ -152,3 +152,17 @@
 - Food counts as expiring within 7 days. Urgencies are added up, not averaged, so using more expiring food never lowers the score
 - Resetting tastes keeps the user's diet, ratings and pantry
 - Tested the pantry, recipes and settings on the real database
+
+
+## 6-12-26
+**Who** Mohammad
+
+- Started work on receipt scanning
+- Tested it on generated Hebrew receipts (clean, photographed, heavy shadow): 95–98% of words and 14–15 of 15 prices read correctly
+
+**Problems / decisions**
+- Chose to run OCR on the user's device: the photo never leaves the phone (privacy), and the server has no extra load
+- Chose Tesseract since it supports Hebrew and English and is lightweight.
+- The OCR files (about 8 MB) are served from our own site and are saved for offline use after the first scan
+- Hebrew and English models are both loaded: Hebrew alone misread most prices
+- Problem: no public Hebrew receipt dataset exists, so we need to collect real receipts (R2)

@@ -190,6 +190,8 @@ code {
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--on-accent);
+  text-decoration: none; /* also used on links and labels */
+  display: inline-block;
   cursor: pointer;
   transition:
     filter 150ms,

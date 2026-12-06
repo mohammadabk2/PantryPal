@@ -184,6 +184,12 @@ function Pantry() {
           </Link>
         </header>
 
+        <p>
+          <Link className="btn btn-secondary" to="/pantry/scan-receipt">
+            {t('pantry.scanReceipt')}
+          </Link>
+        </p>
+
         <section className="pantry-panel" aria-labelledby="pantry-form-title">
           <h2 id="pantry-form-title">
             {t(editingId ? 'pantry.editTitle' : 'pantry.addTitle')}

@@ -13,6 +13,7 @@ import NotFound from './pages/NotFound.tsx'
 import Recipes from './pages/Recipes.tsx'
 import RecipeDetail from './pages/RecipeDetail.tsx'
 import Settings from './pages/Settings.tsx'
+import ScanReceipt from './pages/ScanReceipt.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
 import RequireAuth from './auth/RequireAuth.tsx'
 
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/recipes/:id" element={<RecipeDetail />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/pantry" element={<Pantry />} />
+            <Route path="/pantry/scan-receipt" element={<ScanReceipt />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

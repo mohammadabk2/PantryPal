@@ -59,7 +59,31 @@
     "unitPlaceholder": "Choose a unit",
     "matchedTo": "Matched to: {{name}}",
     "unmatch": "Remove match",
-    "matchHint": "Pick the matching ingredient so recipes can use this item:"
+    "matchHint": "Pick the matching ingredient so recipes can use this item:",
+    "scanReceipt": "Scan a receipt"
+  },
+  "receipt": {
+    "title": "Scan a receipt",
+    "backToPantry": "Back to pantry",
+    "photoTitle": "Photo of the receipt",
+    "privacy": "The receipt is read on your device. The photo is never uploaded.",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a photo",
+    "tips": "Lay the receipt flat in good light and fill the frame with it.",
+    "engineLoading": "Getting the text reader ready… The first time, this downloads about 8 MB.",
+    "preparing": "Preparing the photo…",
+    "reading": "Reading the receipt…",
+    "retry": "Try again",
+    "textTitle": "Text found",
+    "confidence": "Reader's confidence: {{percent}}%",
+    "noText": "No text was found. Try a sharper photo.",
+    "showCleaned": "Show what the reader saw",
+    "cleanedAlt": "The receipt photo in black and white, as the reader saw it",
+    "errors": {
+      "imageFailed": "Couldn't open this photo. Try another one.",
+      "readFailed": "Couldn't read the receipt. Please try again.",
+      "engineFailed": "Couldn't load the text reader. Check your connection and try again."
+    }
   },
   "signup": {
     "title": "Sign Up",
