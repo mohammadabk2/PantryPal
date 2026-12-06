@@ -152,7 +152,16 @@
     "filter": "Filter by tag",
     "empty": "No recipes match.",
     "loadFailed": "Couldn't load the recipes. Please try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "view": "View",
+    "recommended": "Recommended for you",
+    "all": "All recipes",
+    "reason": {
+      "expiring": "Uses food expiring soon",
+      "pantry": "Uses what you have",
+      "likes": "Matches your tastes",
+      "rating": "Highly rated"
+    }
   },
   "recipe": {
     "backToList": "All recipes",

@@ -5,7 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-from app.models import DietaryRestriction
+from app.models import DietaryRestriction, Feature
 from app.recipes.pantry_match import Status
 from app.recipes.units import Unit
 
@@ -127,3 +127,16 @@ class CookResult(BaseModel):
     pantry_items: list[CookedPantryItem]
     # Missing from the pantry, not enough of it, or in units that can't be compared.
     not_taken: list[NotTakenIngredient]
+
+
+class RecipeScore(BaseModel):
+    """Why a recipe was recommended: the total, and what each factor added (negative if it lowered it)."""
+
+    total: float
+    contributions: dict[Feature, float]
+
+
+class RecipeRecommendation(RecipeSummary):
+    """One recipe in GET /api/recipes/recommendations, ranked by the user's personalized score."""
+
+    score: RecipeScore
