@@ -932,5 +932,109 @@
         "قدّمه مع الإضافات حسب الرغبة."
       ]
     }
+  },
+  {
+    "slug": "vegan_malabi",
+    "title": {"en": "Vegan malabi (rose pudding)", "he": "מלבי טבעוני", "ar": "مهلبية نباتية"},
+    "servings": 6, "total_minutes": 20,
+    "tags": ["middle_eastern", "desserts"],
+    "ingredients": [
+      {"slug": "soy_milk", "quantity": 600, "unit": "ml"},
+      {"slug": "coconut_milk", "quantity": 400, "unit": "ml"},
+      {"slug": "cornstarch", "quantity": 80, "unit": "g"},
+      {"slug": "sugar", "quantity": 80, "unit": "g"},
+      {"slug": "rose_water", "quantity": 1, "unit": "tbsp"},
+      {"slug": "pistachios", "quantity": 30, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Whisk the cornstarch into 250 ml of the cold soy milk until smooth.",
+        "Bring the coconut milk, the rest of the soy milk and the sugar to a simmer, then whisk in the cornstarch mixture and cook, stirring, for 4–5 minutes until thick.",
+        "Take off the heat, stir in the rose water and pour into cups. Cool, then refrigerate for at least 3 hours.",
+        "Serve with any toppings."
+      ],
+      "he": [
+        "טורפים את הקורנפלור עם 250 מיליליטר מחלב הסויה הקר עד לקבלת תערובת חלקה.",
+        "מביאים את חלב הקוקוס, שאר חלב הסויה והסוכר לסף רתיחה, מוסיפים את תערובת הקורנפלור תוך טריפה ומבשלים 4–5 דקות תוך ערבוב עד שמסמיך.",
+        "מורידים מהאש, מוסיפים את מי הוורדים ויוצקים לכוסות. מצננים ומקררים לפחות 3 שעות.",
+        "מגישים עם תוספות לפי הטעם."
+      ],
+      "ar": [
+        "اخفق نشا الذرة مع 250 مل من حليب الصويا البارد حتى يصبح الخليط ناعمًا.",
+        "سخّن حليب جوز الهند وباقي حليب الصويا مع السكر حتى يقارب الغليان، ثم أضف خليط النشا مع الخفق واطهُه 4–5 دقائق مع التحريك حتى يتكاثف.",
+        "ارفعه عن النار، وأضف ماء الورد، واسكبه في أكواب. اتركه يبرد ثم ضعه في الثلاجة 3 ساعات على الأقل.",
+        "قدّمه مع الإضافات حسب الرغبة."
+      ]
+    }
+  },
+  {
+    "slug": "vegan_overnight_oats",
+    "title": {"en": "Vegan overnight oats with banana", "he": "שיבולת שועל ללילה טבעונית עם בננה", "ar": "شوفان منقوع نباتي مع الموز"},
+    "servings": 1, "total_minutes": 5,
+    "tags": ["breakfast", "healthy", "quick"],
+    "ingredients": [
+      {"slug": "rolled_oats", "quantity": 50, "unit": "g"},
+      {"slug": "soy_milk", "quantity": 120, "unit": "ml"},
+      {"slug": "plant_yogurt", "quantity": 60, "unit": "g"},
+      {"slug": "maple_syrup", "quantity": 1, "unit": "tsp", "optional": true},
+      {"slug": "cinnamon", "optional": true},
+      {"slug": "banana", "quantity": 1, "unit": "pcs"},
+      {"slug": "walnuts", "quantity": 15, "unit": "g", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Mix the oats, soy milk, plant-based yogurt, maple syrup and cinnamon in a jar.",
+        "Cover and refrigerate overnight.",
+        "In the morning top with sliced banana and any other toppings."
+      ],
+      "he": [
+        "מערבבים בצנצנת את שיבולת השועל, חלב הסויה, היוגורט הצמחי, סירופ המייפל והקינמון.",
+        "מכסים ומקררים למשך הלילה.",
+        "בבוקר מוסיפים מלמעלה בננה פרוסה ותוספות נוספות לפי הטעם."
+      ],
+      "ar": [
+        "اخلط الشوفان وحليب الصويا والزبادي النباتي وشراب القيقب والقرفة في مرطبان.",
+        "غطّه وضعه في الثلاجة طوال الليل.",
+        "في الصباح زيّنه بشرائح الموز والإضافات حسب الرغبة."
+      ]
+    }
+  },
+  {
+    "slug": "vegan_chickpea_omelette",
+    "title": {"en": "Vegan chickpea omelette", "he": "חביתת קמח חומוס טבעונית", "ar": "عجة نباتية بدقيق الحمص"},
+    "servings": 1, "total_minutes": 15,
+    "tags": ["breakfast", "legumes", "healthy", "quick"],
+    "ingredients": [
+      {"slug": "chickpea_flour", "quantity": 60, "unit": "g"},
+      {"slug": "water", "quantity": 120, "unit": "ml"},
+      {"slug": "nutritional_yeast", "quantity": 5, "unit": "g", "optional": true},
+      {"slug": "turmeric", "quantity": 0.25, "unit": "tsp"},
+      {"slug": "baking_powder", "quantity": 0.25, "unit": "tsp"},
+      {"slug": "salt"},
+      {"slug": "black_pepper"},
+      {"slug": "olive_oil", "quantity": 1, "unit": "tbsp"},
+      {"slug": "cherry_tomatoes", "quantity": 50, "unit": "g", "optional": true},
+      {"slug": "green_onion", "quantity": 1, "unit": "pcs", "optional": true}
+    ],
+    "steps": {
+      "en": [
+        "Whisk the chickpea flour, water, nutritional yeast, turmeric, baking powder, salt and pepper into a smooth batter and leave it for 5 minutes.",
+        "Heat the oil in a non-stick pan over medium heat, pour in the batter and spread it into a thin round.",
+        "Scatter the tomatoes and green onion on top and cook for 3–4 minutes, until the edges are dry and the bottom is golden.",
+        "Flip carefully, cook for 2 more minutes, then fold in half and serve."
+      ],
+      "he": [
+        "טורפים את קמח החומוס, המים, השמרים התזונתיים, הכורכום, אבקת האפייה, המלח והפלפל לבלילה חלקה ומניחים לה 5 דקות.",
+        "מחממים את השמן במחבת נון-סטיק על אש בינונית, יוצקים את הבלילה ומורחים אותה לעיגול דק.",
+        "מפזרים מלמעלה את העגבניות והבצל הירוק ומבשלים 3–4 דקות, עד שהשוליים יבשים והתחתית מזהיבה.",
+        "הופכים בזהירות, מבשלים עוד 2 דקות, מקפלים לחצי ומגישים."
+      ],
+      "ar": [
+        "اخفق دقيق الحمص والماء والخميرة الغذائية والكركم والبيكنج باودر والملح والفلفل حتى تحصل على خليط ناعم، واتركه 5 دقائق.",
+        "سخّن الزيت في مقلاة غير لاصقة على نار متوسطة، واسكب الخليط وافرده على شكل دائرة رقيقة.",
+        "وزّع الطماطم والبصل الأخضر على الوجه واطهُها 3–4 دقائق حتى تجف الأطراف ويصبح القاع ذهبيًا.",
+        "اقلبها بحذر واطهُها دقيقتين أخريين، ثم اطوِها إلى نصفين وقدّمها."
+      ]
+    }
   }
 ]

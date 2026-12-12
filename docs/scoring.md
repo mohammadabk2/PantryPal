@@ -10,6 +10,8 @@ Scoring doesn't check diets. That happens first, in `backend/app/recipes/diet.py
 
 - **Vegan, vegetarian, halal, kosher:** a recipe is hidden if any ingredient breaks the rule,
   even an optional one.
+  A vegan version of a recipe is a separate recipe in the seed (`vegan_malabi`,
+  `vegan_overnight_oats`, `vegan_chickpea_omelette`), so vegans see it instead of the original.
 - **Nut-, gluten- and dairy-free:** optional ingredients that break the rule are left out of the
   recipe (and listed in `leave_out`). If a required one breaks it, the recipe is hidden.
 
