@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import CookRecipeModal from '../components/CookRecipeModal'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { ApiError } from '../api/client'
 import {
+  cookRecipe,
   deleteRating,
   getRecipe,
   rateRecipe,
@@ -37,6 +39,8 @@ function RecipeContent({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0) // bump to load again
   const [saving, setSaving] = useState(false)
   const [ratingFailed, setRatingFailed] = useState(false)
+  const [cooking, setCooking] = useState(false) // the "I made this recipe" modal is open
+  const [cooked, setCooked] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -71,6 +75,15 @@ function RecipeContent({ id }: { id: string }) {
     } finally {
       setSaving(false)
     }
+  }
+
+  // Errors are shown by the modal, which stays open so the user can try again.
+  async function confirmCooked(servings: number) {
+    await cookRecipe(id, servings)
+    setCooking(false)
+    setCooked(true)
+    // Load again: the ingredient statuses now reflect the smaller pantry.
+    setAttempt((current) => current + 1)
   }
 
   const backLink = (
@@ -142,7 +155,35 @@ function RecipeContent({ id }: { id: string }) {
           ))}
         </ul>
         <p className="field-hint">{t('recipe.checkLabels')}</p>
+        <div className="recipe-cook">
+          <button
+            className="recipe-cook-btn"
+            type="button"
+            onClick={() => {
+              setCooked(false)
+              setCooking(true)
+            }}
+          >
+            <svg className="recipe-cook-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5 10 17.5 19 7" />
+            </svg>
+            {t('cook.button')}
+          </button>
+        </div>
+        {cooked && (
+          <p className="recipe-notice recipe-notice-good" role="status">
+            {t('cook.done')}
+          </p>
+        )}
       </section>
+
+      {cooking && (
+        <CookRecipeModal
+          recipe={recipe}
+          onConfirm={confirmCooked}
+          onClose={() => setCooking(false)}
+        />
+      )}
 
       <section className="recipe-section" aria-labelledby="recipe-steps">
         <h2 id="recipe-steps">{t('recipe.steps')}</h2>

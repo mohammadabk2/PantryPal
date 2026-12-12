@@ -290,5 +290,19 @@
       "notFound": "Barcode {{barcode}}: Product not found",
       "lookupFailed": "Product lookup failed. Please try again."
     }
+  },
+  "cook": {
+    "button": "I made this recipe",
+    "title": "I made {{title}}",
+    "servingsLabel": "How many servings did you make?",
+    "fewer": "Fewer servings",
+    "more": "More servings",
+    "willUse": "This will be taken from your pantry",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "saving": "Updating your pantry…",
+    "failed": "Couldn't update your pantry. Please try again.",
+    "offline": "Couldn't reach the server. Check your connection and try again.",
+    "done": "Your pantry was updated."
   }
 }

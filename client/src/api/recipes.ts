@@ -57,3 +57,11 @@ export function rateRecipe(id: string, rating: number) {
 export function deleteRating(id: string) {
   return apiFetch<void>(`/me/recipes/${encodeURIComponent(id)}/rating`, { method: 'DELETE' })
 }
+
+/** "I made this recipe": takes the ingredients for this many servings out of the user's pantry. */
+export function cookRecipe(id: string, servings: number) {
+  return apiFetch<void>(`/me/recipes/${encodeURIComponent(id)}/cook`, {
+    method: 'POST',
+    body: { servings },
+  })
+}
