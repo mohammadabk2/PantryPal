@@ -187,3 +187,207 @@
   cursor: default;
   opacity: 0.6;
 }
+
+/* ---------- Ingredient swaps (SwapSuggestions) ---------- */
+
+/* PantryPal green and cream. Logical properties only, so RTL and LTR both work. */
+.swaps {
+  --swap-bg: #fffefa;
+  --swap-surface: #f0f5e9;
+  --swap-border: #e0e6d9;
+  --swap-green: #34583a;
+  --swap-text: #5a6b5e;
+  --swap-text-h: #233e2c;
+  --swap-focus: #8aab60;
+
+  padding: 18px 20px;
+  border: 1px solid var(--swap-border);
+  border-radius: 16px;
+  background: var(--swap-bg);
+  color: var(--swap-text);
+
+  & h2 {
+    color: var(--swap-text-h);
+  }
+
+  & .field-hint {
+    margin: 0;
+  }
+
+  & :focus-visible {
+    outline: 3px solid var(--swap-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .swaps {
+    --swap-bg: #1b221d;
+    --swap-surface: #233026;
+    --swap-border: #324036;
+    --swap-green: #8aab60;
+    --swap-text: #a9b8a6;
+    --swap-text-h: #e8efe2;
+  }
+}
+
+:root[data-theme='dark'] .swaps {
+  --swap-bg: #1b221d;
+  --swap-surface: #233026;
+  --swap-border: #324036;
+  --swap-green: #8aab60;
+  --swap-text: #a9b8a6;
+  --swap-text-h: #e8efe2;
+}
+
+.swaps-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+}
+
+.swaps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swaps-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--swap-border);
+  border-radius: 14px;
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.swaps-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-inline: 6px;
+}
+
+.swaps-original {
+  color: var(--swap-text-h);
+  font-weight: 600;
+}
+
+.swaps-amount {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.swaps-breaks {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--swap-surface);
+  font-size: 0.8em;
+}
+
+.swaps-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+
+.swaps-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--swap-surface);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--swap-green);
+    background: var(--swap-surface);
+  }
+
+  & input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--swap-green);
+  }
+}
+
+.swaps-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.swaps-option-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.swaps-option-name {
+  color: var(--swap-text-h);
+  font-weight: 500;
+}
+
+.swaps-note {
+  font-size: 0.85em;
+}
+
+.swaps-result {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.swaps-result-good {
+  border-color: var(--swap-green);
+  color: var(--swap-green);
+}
+
+.swaps-result-bad {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* Under an ingredient in the list: what to use instead. */
+.recipe-swap-line {
+  margin: 2px 0 0;
+  color: var(--success);
+  font-size: 0.9em;
+
+  &::before {
+    content: '↻ ';
+  }
+}
+
+@media (max-width: 600px) {
+  .swaps {
+    padding: 14px;
+  }
+
+  .swaps-fieldset {
+    padding-inline: 10px;
+  }
+}

@@ -290,5 +290,20 @@
       "notFound": "Barcode {{barcode}}: Product not found",
       "lookupFailed": "Product lookup failed. Please try again."
     }
+  },
+  "swaps": {
+    "title": "Make it fit your diet",
+    "intro": "Some ingredients don't fit your diet. Pick a swap for each one; the recipe itself doesn't change.",
+    "insteadOf": "Instead of {{name}}",
+    "breaks": "Not {{names}}",
+    "noOption": "We don't have a swap for this one yet.",
+    "none": "We don't have swaps for this recipe yet.",
+    "fits": "With these swaps, the recipe fits your diet.",
+    "stillBroken": "Even with these swaps, it doesn't fit: {{names}}.",
+    "checking": "Checking the recipe again…",
+    "loading": "Looking for swaps…",
+    "loadFailed": "Couldn't load the swaps. Please try again.",
+    "retry": "Try again",
+    "useInstead": "Use instead: {{name}} {{amount}}"
   }
 }

@@ -57,3 +57,41 @@ export function rateRecipe(id: string, rating: number) {
 export function deleteRating(id: string) {
   return apiFetch<void>(`/me/recipes/${encodeURIComponent(id)}/rating`, { method: 'DELETE' })
 }
+
+// Ingredient swaps. These mirror RecipeSwaps in backend/app/schemas/recipe.py.
+
+/** A substitute for one ingredient, with the amount to use instead. */
+export interface SwapOption {
+  ingredient: Ingredient
+  quantity: string | null // null when the original is "to taste"
+  unit: Unit | null
+  note: string | null // how to use it, in the requested language
+}
+
+/** A recipe ingredient that breaks the user's diet, and what can replace it. */
+export interface IngredientSwaps {
+  ingredient: Ingredient
+  quantity: string | null // as the recipe has it
+  unit: Unit | null
+  breaks: Restriction[]
+  options: SwapOption[] // best first; empty when nothing fits
+}
+
+export interface RecipeSwaps {
+  recipe_id: string
+  restrictions: Restriction[]
+  ingredients: IngredientSwaps[]
+  /** The recipe checked again with the chosen (else first) swap of each ingredient. */
+  fits_with_swaps: boolean
+  still_broken: Restriction[]
+}
+
+/**
+ * Substitutes that make a recipe fit the user's diet. Changes nothing.
+ * `choices`: original ingredient slug -> the substitute slug the user picked.
+ */
+export function getRecipeSwaps(id: string, lang: string, choices: Record<string, string> = {}) {
+  const query = new URLSearchParams({ lang })
+  for (const [original, substitute] of Object.entries(choices)) query.append('choose', `${original}:${substitute}`)
+  return apiFetch<RecipeSwaps>(`/recipes/${encodeURIComponent(id)}/swaps?${query}`)
+}
