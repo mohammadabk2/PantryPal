@@ -157,11 +157,15 @@ def suggest_swaps(
     restrictions: Iterable[DietaryRestriction],
     ingredients: Mapping[str, IngredientInfo],
     rules: Mapping[str, tuple[SwapSeed, ...]] | None = None,
+    choices: Mapping[str, str] | None = None,
 ) -> SwapPlan:
     """The substitutes that make a recipe fit the user's diet. Changes nothing.
 
     `ingredients` must hold every substitute the rules name (in practice: all ingredients).
     Optional ingredients the diet already leaves out (nut-, gluten-, dairy-free) need no swap.
+    `choices` (original slug -> substitute slug) is what the user picked; the recipe is checked
+    again with those, and with the first option for the rest. A choice that isn't one of the
+    options is ignored.
     """
     recipe = tuple(recipe)
     restrictions = frozenset(restrictions)
@@ -185,7 +189,7 @@ def suggest_swaps(
             options.append(SwapOption(substitute.slug, amount[0], amount[1], rule.note))
         found.append(IngredientSwaps(line.slug, breaks, tuple(options)))
 
-    return SwapPlan(tuple(found), _check_again(recipe, found, restrictions, ingredients))
+    return SwapPlan(tuple(found), _check_again(recipe, found, restrictions, ingredients, choices or {}))
 
 
 def _check_again(
@@ -193,11 +197,18 @@ def _check_again(
     found: list[IngredientSwaps],
     restrictions: frozenset[DietaryRestriction],
     ingredients: Mapping[str, IngredientInfo],
+    choices: Mapping[str, str],
 ) -> frozenset[DietaryRestriction]:
-    """What the recipe still breaks with the first option of each ingredient, by diet.py."""
-    first = {f.slug: f.options[0].slug for f in found if f.options}
+    """What the recipe still breaks with the chosen (else first) option of each ingredient, by diet.py."""
+    picked = {}
+    for f in found:
+        offered = [o.slug for o in f.options]
+        if choices.get(f.slug) in offered:
+            picked[f.slug] = choices[f.slug]
+        elif offered:
+            picked[f.slug] = offered[0]
     swapped = [
-        (ingredients[first[line.slug]].contains if line.slug in first else line.contains, line.optional)
+        (ingredients[picked[line.slug]].contains if line.slug in picked else line.contains, line.optional)
         for line in recipe
     ]
     return frozenset(recipe_broken_restrictions(swapped, restrictions))

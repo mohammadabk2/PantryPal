@@ -274,6 +274,39 @@ def test_substitute_unknown_to_ingredients_is_skipped():
     assert options(plan, "egg") == ["tofu"]
 
 
+def test_users_choice_is_checked_again():
+    # Vegan + gluten-free milk: soy milk fits; a choice of oat milk isn't offered, so it's ignored.
+    recipe = [line("milk", "200", Unit.ML)]
+    plan = suggest_swaps(recipe, [R.VEGAN, R.GLUTEN_FREE], INGREDIENTS, choices={"milk": "oat_milk"})
+    assert plan.fits_with_swaps
+
+
+def test_choice_that_isnt_offered_is_ignored():
+    rules = {"egg": (swap(with_="tofu"), swap(with_="honey"))}  # honey isn't vegan: filtered out
+    plan = suggest_swaps([line("egg")], [R.VEGAN], INGREDIENTS, rules, choices={"egg": "honey"})
+    assert options(plan, "egg") == ["tofu"]
+    assert plan.fits_with_swaps  # tofu is used instead
+
+
+def test_choice_changes_the_result():
+    # Kosher beef chili. Feta is fine on its own, so it's offered for the cheddar, but with the
+    # beef it's still meat with dairy: only checking the whole recipe again shows that.
+    rules = {"cheddar": (swap(with_="plant_cheese"), swap(with_="feta"))}
+    recipe = [line("ground_beef", "500", Unit.G), line("cheddar", "80", Unit.G)]
+    assert suggest_swaps(recipe, [R.KOSHER], INGREDIENTS, rules).fits_with_swaps
+    plan = suggest_swaps(recipe, [R.KOSHER], INGREDIENTS, rules, choices={"cheddar": "feta"})
+    assert plan.still_broken == {R.KOSHER}
+
+
+def test_choice_of_a_later_option_is_used():
+    rules = {"milk": (swap(with_="soy_milk"), swap(with_="oat_milk"))}
+    # Gluten-free alone: milk is fine, nothing to swap.
+    assert suggest_swaps([line("milk")], [R.GLUTEN_FREE], INGREDIENTS, rules).ingredients == ()
+    # Vegan: both offered; choosing oat milk still fits vegan.
+    plan = suggest_swaps([line("milk")], [R.VEGAN], INGREDIENTS, rules, choices={"milk": "oat_milk"})
+    assert options(plan, "milk") == ["soy_milk", "oat_milk"] and plan.fits_with_swaps
+
+
 # ---------- Nothing is changed ----------
 
 
