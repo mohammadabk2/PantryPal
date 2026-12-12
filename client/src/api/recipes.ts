@@ -58,9 +58,36 @@ export function deleteRating(id: string) {
   return apiFetch<void>(`/me/recipes/${encodeURIComponent(id)}/rating`, { method: 'DELETE' })
 }
 
-/** "I made this recipe": takes the ingredients for this many servings out of the user's pantry. */
-export function cookRecipe(id: string, servings: number) {
-  return apiFetch<void>(`/me/recipes/${encodeURIComponent(id)}/cook`, {
+/** One pantry item that cooking took food from. `used` and `left` are in `unit`. */
+export interface CookedPantryItem {
+  id: string
+  name: string
+  unit: Unit
+  used: string
+  left: string // "0.000" means the item ran out and was removed
+}
+
+/** Part of an ingredient the pantry didn't have, scaled to the servings made. */
+export interface NotTakenIngredient {
+  ingredient: Ingredient
+  quantity: string
+  unit: Unit // the recipe's unit
+}
+
+export interface CookResult {
+  recipe_id: string
+  servings: number
+  pantry_items: CookedPantryItem[] // only the items that changed
+  not_taken: NotTakenIngredient[] // missing, not enough, or units that can't be compared
+}
+
+/**
+ * "I made this recipe": takes the ingredients for this many servings out of the user's pantry.
+ * `lang` is the language the app is showing, for the ingredient names in the result.
+ */
+export function cookRecipe(id: string, servings: number, lang: string) {
+  const query = new URLSearchParams({ lang })
+  return apiFetch<CookResult>(`/me/recipes/${encodeURIComponent(id)}/cook?${query}`, {
     method: 'POST',
     body: { servings },
   })

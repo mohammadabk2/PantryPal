@@ -282,3 +282,14 @@
   background: none;
   color: var(--success);
 }
+
+.recipe-notice-good p {
+  margin: 0;
+}
+
+/* The soft note under "Your pantry was updated": information, not an error. */
+.recipe-notice-good .recipe-cook-not-listed {
+  margin-block-start: 6px;
+  color: var(--text);
+  font-size: 0.9em;
+}

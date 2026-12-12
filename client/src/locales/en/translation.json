@@ -303,6 +303,7 @@
     "saving": "Updating your pantry…",
     "failed": "Couldn't update your pantry. Please try again.",
     "offline": "Couldn't reach the server. Check your connection and try again.",
-    "done": "Your pantry was updated."
+    "done": "Your pantry was updated.",
+    "notInPantry": "These weren't in your pantry, so they weren't updated: {{names}}. You may want to update your pantry."
   }
 }

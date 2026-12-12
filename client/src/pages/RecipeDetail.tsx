@@ -9,6 +9,7 @@ import {
   deleteRating,
   getRecipe,
   rateRecipe,
+  type CookResult,
   type Recipe,
   type RecipeIngredient,
 } from '../api/recipes'
@@ -40,7 +41,8 @@ function RecipeContent({ id }: { id: string }) {
   const [saving, setSaving] = useState(false)
   const [ratingFailed, setRatingFailed] = useState(false)
   const [cooking, setCooking] = useState(false) // the "I made this recipe" modal is open
-  const [cooked, setCooked] = useState(false)
+  // The last "I made this recipe", and the language its ingredient names are in.
+  const [cooked, setCooked] = useState<{ result: CookResult; lang: string } | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -79,9 +81,9 @@ function RecipeContent({ id }: { id: string }) {
 
   // Errors are shown by the modal, which stays open so the user can try again.
   async function confirmCooked(servings: number) {
-    await cookRecipe(id, servings)
+    const result = await cookRecipe(id, servings, lang)
     setCooking(false)
-    setCooked(true)
+    setCooked({ result, lang })
     // Load again: the ingredient statuses now reflect the smaller pantry.
     setAttempt((current) => current + 1)
   }
@@ -160,7 +162,7 @@ function RecipeContent({ id }: { id: string }) {
             className="recipe-cook-btn"
             type="button"
             onClick={() => {
-              setCooked(false)
+              setCooked(null)
               setCooking(true)
             }}
           >
@@ -170,10 +172,19 @@ function RecipeContent({ id }: { id: string }) {
             {t('cook.button')}
           </button>
         </div>
-        {cooked && (
-          <p className="recipe-notice recipe-notice-good" role="status">
-            {t('cook.done')}
-          </p>
+        {/* Hidden after a language change: its names are in the old language. */}
+        {cooked && cooked.lang === lang && (
+          <div className="recipe-notice recipe-notice-good" role="status">
+            <p>{t('cook.done')}</p>
+            {cooked.result.not_taken.length > 0 && (
+              // Not "missing": they cooked it, so they had these. The pantry just didn't list them.
+              <p className="recipe-cook-not-listed">
+                {t('cook.notInPantry', {
+                  names: [...new Set(cooked.result.not_taken.map((n) => n.ingredient.name))].join(', '),
+                })}
+              </p>
+            )}
+          </div>
         )}
       </section>
 
