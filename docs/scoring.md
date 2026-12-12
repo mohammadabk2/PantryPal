@@ -13,7 +13,8 @@ Scoring doesn't check diets. That happens first, in `backend/app/recipes/diet.py
 - **Nut-, gluten- and dairy-free:** optional ingredients that break the rule are left out of the
   recipe (and listed in `leave_out`). If a required one breaks it, the recipe is hidden.
 
-Hidden recipes can still be opened by direct link, marked as not fitting.
+Hidden recipes can still be opened by direct link, marked as not fitting, with substitutes that
+make them fit (see [swaps.md](swaps.md)).
 
 ## The formula
 

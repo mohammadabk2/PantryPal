@@ -97,7 +97,7 @@ Most tables also have `created_at` and/or `updated_at`.
 |---|---|
 | `users` | Accounts. Emails are stored lowercase. |
 | `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
-| `ingredients` | Standard ingredients that recipes use (84 seeded). |
+| `ingredients` | Standard ingredients that recipes use, and substitutes for them (102 seeded). |
 | `recipes` | Recipes (26 seeded). `source` is `pantrypal` for our seed file. |
 | `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
 | `recipe_tags` | Tags such as `italian` or `quick`. |
@@ -122,6 +122,9 @@ Most tables also have `created_at` and/or `updated_at`.
   Adding the same item again increases its quantity. Two items with no expiration date count as the same.
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
   See [scoring.md](scoring.md#before-scoring-diet).
+- **Ingredient swaps aren't a table:** the rules are a seed file
+  (`app/seed/data/ingredient_swaps.json`) that the backend reads, and which diets a substitute
+  fits comes from its `contains`, like recipes. See [swaps.md](swaps.md).
 
 ## Deleting
 
