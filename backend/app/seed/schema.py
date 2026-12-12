@@ -79,3 +79,53 @@ class RecipeSeed(Strict):
         if repeated:
             raise ValueError(f"ingredient listed twice: {', '.join(sorted(repeated))}")
         return items
+
+
+class SwapAmount(Strict):
+    quantity: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)]
+    unit: Unit
+
+
+class SwapSeed(Strict):
+    """One substitute. Amount: the same as the recipe's (default), `ratio` times it in the same
+    unit, or `use` for every `per` of the original when the unit changes (1 egg -> 7 g flaxseed)."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    with_: Annotated[Slug, Field(alias="with")]
+    ratio: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None
+    per: SwapAmount | None = None
+    use: SwapAmount | None = None
+    note: dict[str, str] | None = None
+
+    @model_validator(mode="after")
+    def one_way_to_give_the_amount(self) -> "SwapSeed":
+        if (self.per is None) != (self.use is None):
+            raise ValueError("give both per and use, or neither")
+        if self.ratio is not None and self.per is not None:
+            raise ValueError("give ratio or per/use, not both")
+        if self.note is not None:
+            _check_languages(self.note)
+        return self
+
+
+class IngredientSwapsSeed(Strict):
+    """ingredient_swaps.json: the substitutes for one ingredient, best first."""
+
+    ingredient: Slug
+    swaps: Annotated[list[SwapSeed], Field(min_length=1)]
+
+    @field_validator("swaps")
+    @classmethod
+    def no_repeated_swap(cls, swaps: list[SwapSeed]) -> list[SwapSeed]:
+        slugs = [s.with_ for s in swaps]
+        repeated = {s for s in slugs if slugs.count(s) > 1}
+        if repeated:
+            raise ValueError(f"swap listed twice: {', '.join(sorted(repeated))}")
+        return swaps
+
+    @model_validator(mode="after")
+    def not_itself(self) -> "IngredientSwapsSeed":
+        if any(s.with_ == self.ingredient for s in self.swaps):
+            raise ValueError(f"{self.ingredient} can't be swapped with itself")
+        return self
