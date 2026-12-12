@@ -1,0 +1,160 @@
+[
+  {
+    "ingredient": "milk",
+    "swaps": [
+      {"with": "soy_milk"},
+      {"with": "oat_milk"},
+      {"with": "almond_milk"},
+      {"with": "coconut_milk", "note": {"en": "Richer and a little sweet: best in desserts and curries.", "he": "עשיר ומעט מתוק: מתאים במיוחד לקינוחים ולקארי.", "ar": "أغنى وحلو قليلاً: الأفضل في الحلويات والكاري."}}
+    ]
+  },
+  {
+    "ingredient": "butter",
+    "swaps": [
+      {"with": "plant_butter"},
+      {"with": "vegetable_oil", "per": {"quantity": "1", "unit": "g"}, "use": {"quantity": "0.8", "unit": "ml"}, "note": {"en": "Butter is about 80% fat, so use a little less oil. Fine for baking.", "he": "חמאה היא כ־80% שומן, לכן משתמשים בקצת פחות שמן. מתאים גם לאפייה.", "ar": "الزبدة حوالي 80% دهون، لذا استخدم زيتاً أقل قليلاً. مناسب للخبز أيضاً."}},
+      {"with": "olive_oil", "per": {"quantity": "1", "unit": "g"}, "use": {"quantity": "0.8", "unit": "ml"}, "note": {"en": "For cooking, not for sweet baking.", "he": "לבישול, לא לאפייה מתוקה.", "ar": "للطبخ، وليس للمخبوزات الحلوة."}}
+    ]
+  },
+  {
+    "ingredient": "plain_yogurt",
+    "swaps": [
+      {"with": "plant_yogurt"}
+    ]
+  },
+  {
+    "ingredient": "feta",
+    "swaps": [
+      {"with": "tofu", "note": {"en": "Crumble it and season with salt and lemon juice.", "he": "מפוררים ומתבלים במלח ומיץ לימון.", "ar": "فتّته وتبّله بالملح وعصير الليمون."}},
+      {"with": "plant_cheese"}
+    ]
+  },
+  {
+    "ingredient": "mozzarella",
+    "swaps": [
+      {"with": "plant_cheese", "note": {"en": "Choose one made for melting.", "he": "בחרו גבינה שמיועדת להמסה.", "ar": "اختر نوعاً مخصصاً للذوبان."}}
+    ]
+  },
+  {
+    "ingredient": "cheddar",
+    "swaps": [
+      {"with": "plant_cheese"}
+    ]
+  },
+  {
+    "ingredient": "parmesan",
+    "swaps": [
+      {"with": "nutritional_yeast", "ratio": "0.5", "note": {"en": "Half the amount gives the same cheesy, nutty taste.", "he": "חצי מהכמות נותן את אותו טעם גבינתי ואגוזי.", "ar": "نصف الكمية يعطي نفس الطعم الجبني."}},
+      {"with": "plant_cheese"}
+    ]
+  },
+  {
+    "ingredient": "egg",
+    "swaps": [
+      {"with": "ground_flaxseed", "per": {"quantity": "1", "unit": "pcs"}, "use": {"quantity": "7", "unit": "g"}, "note": {"en": "For baking: mix each 7 g (1 tbsp) with 3 tbsp water and wait 5 minutes.", "he": "לאפייה: מערבבים כל 7 גרם (כף) עם 3 כפות מים ומחכים 5 דקות.", "ar": "للخبز: اخلط كل 7 غرام (ملعقة) مع 3 ملاعق ماء وانتظر 5 دقائق."}},
+      {"with": "banana", "per": {"quantity": "1", "unit": "pcs"}, "use": {"quantity": "0.5", "unit": "pcs"}, "note": {"en": "Mashed, for sweet baking. It adds a banana taste.", "he": "מעוכה, לאפייה מתוקה. מוסיפה טעם של בננה.", "ar": "مهروسة، للمخبوزات الحلوة. تضيف طعم الموز."}},
+      {"with": "tofu", "per": {"quantity": "1", "unit": "pcs"}, "use": {"quantity": "50", "unit": "g"}, "note": {"en": "Crumbled and fried, instead of scrambled eggs or in fried rice.", "he": "מפורר ומטוגן, במקום ביצים מקושקשות או באורז מוקפץ.", "ar": "مفتت ومقلي، بدل البيض المخفوق أو في الأرز المقلي."}},
+      {"with": "chickpea_flour", "per": {"quantity": "1", "unit": "pcs"}, "use": {"quantity": "25", "unit": "g"}, "note": {"en": "For omelettes: whisk each 25 g with 3 tbsp water.", "he": "לחביתות: טורפים כל 25 גרם עם 3 כפות מים.", "ar": "للعجة: اخفق كل 25 غرام مع 3 ملاعق ماء."}}
+    ]
+  },
+  {
+    "ingredient": "honey",
+    "swaps": [
+      {"with": "maple_syrup"}
+    ]
+  },
+  {
+    "ingredient": "chicken_stock",
+    "swaps": [
+      {"with": "vegetable_stock"}
+    ]
+  },
+  {
+    "ingredient": "chicken_breast",
+    "swaps": [
+      {"with": "tofu", "note": {"en": "Press it dry and cut it into cubes before cooking.", "he": "סוחטים ממים וחותכים לקוביות לפני הבישול.", "ar": "اعصره من الماء وقطّعه مكعبات قبل الطبخ."}},
+      {"with": "canned_chickpeas"}
+    ]
+  },
+  {
+    "ingredient": "chicken_thighs",
+    "swaps": [
+      {"with": "tofu", "note": {"en": "Press it dry and cut it into cubes before cooking.", "he": "סוחטים ממים וחותכים לקוביות לפני הבישול.", "ar": "اعصره من الماء وقطّعه مكعبات قبل الطبخ."}},
+      {"with": "canned_chickpeas", "note": {"en": "Good in curries and bowls; add them near the end.", "he": "מתאים לקארי ולקערות; מוסיפים לקראת הסוף.", "ar": "مناسب للكاري والأطباق؛ أضفه قرب النهاية."}}
+    ]
+  },
+  {
+    "ingredient": "ground_beef",
+    "swaps": [
+      {"with": "brown_lentils", "ratio": "0.4", "note": {"en": "Dry lentils grow when cooked: 200 g dry replaces about 500 g of meat. Cook them first.", "he": "עדשים מתנפחות בבישול: 200 גרם יבשות מחליפות כ־500 גרם בשר. מבשלים אותן קודם.", "ar": "العدس ينتفخ عند الطبخ: 200 غرام جاف تعادل حوالي 500 غرام لحم. اطبخه أولاً."}},
+      {"with": "mushrooms", "note": {"en": "Chop them finely and brown them well.", "he": "קוצצים דק ומשחימים היטב.", "ar": "افرمه ناعماً وحمّره جيداً."}}
+    ]
+  },
+  {
+    "ingredient": "salmon_fillet",
+    "swaps": [
+      {"with": "tofu", "note": {"en": "Press it dry and marinate it before baking.", "he": "סוחטים ממים ומשרים במרינדה לפני האפייה.", "ar": "اعصره من الماء وانقعه في التتبيلة قبل الخبز."}}
+    ]
+  },
+  {
+    "ingredient": "soy_sauce",
+    "swaps": [
+      {"with": "tamari"}
+    ]
+  },
+  {
+    "ingredient": "spaghetti",
+    "swaps": [
+      {"with": "gluten_free_pasta"}
+    ]
+  },
+  {
+    "ingredient": "flour",
+    "swaps": [
+      {"with": "gluten_free_flour", "note": {"en": "Use a mix made for baking. The result may be a little denser.", "he": "השתמשו בתערובת שמיועדת לאפייה. התוצאה עשויה לצאת מעט דחוסה יותר.", "ar": "استخدم خليطاً مخصصاً للخبز. قد تكون النتيجة أكثف قليلاً."}}
+    ]
+  },
+  {
+    "ingredient": "rolled_oats",
+    "swaps": [
+      {"with": "gluten_free_oats"}
+    ]
+  },
+  {
+    "ingredient": "bulgur",
+    "swaps": [
+      {"with": "quinoa", "note": {"en": "Cook it and let it cool before mixing.", "he": "מבשלים ומקררים לפני הערבוב.", "ar": "اطبخه واتركه يبرد قبل الخلط."}}
+    ]
+  },
+  {
+    "ingredient": "pita",
+    "swaps": [
+      {"with": "corn_tortillas"}
+    ]
+  },
+  {
+    "ingredient": "walnuts",
+    "swaps": [
+      {"with": "sunflower_seeds"},
+      {"with": "pumpkin_seeds"}
+    ]
+  },
+  {
+    "ingredient": "pistachios",
+    "swaps": [
+      {"with": "pumpkin_seeds", "note": {"en": "Also green, so the dish still looks the same.", "he": "גם הם ירוקים, כך שהמנה נראית אותו דבר.", "ar": "خضراء أيضاً، فيبقى شكل الطبق كما هو."}}
+    ]
+  },
+  {
+    "ingredient": "pine_nuts",
+    "swaps": [
+      {"with": "sunflower_seeds", "note": {"en": "Toast them lightly first.", "he": "קולים אותם קלות קודם.", "ar": "حمّصها قليلاً أولاً."}}
+    ]
+  },
+  {
+    "ingredient": "white_wine",
+    "swaps": [
+      {"with": "vegetable_stock", "note": {"en": "Add a squeeze of lemon juice for the acidity.", "he": "מוסיפים מעט מיץ לימון בשביל החמיצות.", "ar": "أضف قليلاً من عصير الليمون للحموضة."}}
+    ]
+  }
+]
