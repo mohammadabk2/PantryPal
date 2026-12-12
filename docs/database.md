@@ -13,11 +13,13 @@ erDiagram
     users ||--o{ user_tag_weights : has
     users ||--o{ user_feature_weights : has
     users ||--o{ recipe_ratings : gives
+    users ||--o{ shopping_list_items : has
     recipes ||--o{ recipe_ratings : receives
     recipes ||--o{ recipe_ingredients : uses
     recipes ||--o{ recipe_tags : has
     ingredients ||--o{ recipe_ingredients : "used in"
     ingredients |o--o{ pantry_items : "linked to"
+    ingredients |o--o{ shopping_list_items : "linked to"
 
     users {
         uuid id PK
@@ -87,6 +89,16 @@ erDiagram
         string feature PK
         float weight
     }
+    shopping_list_items {
+        uuid id PK
+        uuid user_id FK
+        uuid ingredient_id FK "nullable"
+        string name
+        numeric quantity "nullable"
+        string unit "nullable"
+        bool purchased
+        timestamp purchased_at "nullable"
+    }
 ```
 
 Most tables also have `created_at` and/or `updated_at`.
@@ -105,6 +117,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | `user_dietary_restrictions` | A user's diets (vegan, halal, nut-free, ...). |
 | `user_tag_weights` | How much a user likes a tag, −1 to 1. |
 | `user_feature_weights` | A user's own scoring weights, only where they differ from the default (see [scoring.md](scoring.md)). |
+| `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](shopping-list.md)). |
 
 ## Design choices
 
@@ -127,9 +140,9 @@ Most tables also have `created_at` and/or `updated_at`.
 
 | When this is deleted | Then |
 |---|---|
-| a user | all their rows go too (cascade) |
+| a user | all their rows go too (cascade), including their shopping list |
 | a recipe | its ingredients, tags and ratings go too |
-| an ingredient | blocked if a recipe uses it; pantry items linked to it are unlinked, not deleted |
+| an ingredient | blocked if a recipe uses it; pantry items and shopping list items linked to it are unlinked, not deleted |
 
 ## Not here yet
 

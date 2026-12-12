@@ -85,6 +85,8 @@ The system will compare these requirements with the household inventory and auto
 For example, if a recipe requires four eggs and the user already has two, the application will add only the missing quantity.
 Where supermarket package sizes differ from the required quantities, the system will account for purchasable package units. Shopping lists will be generated from the selected meal plan and adjusted to exclude ingredients already available in sufficient quantities.
 
+Implemented so far: a shopping list page where users add, edit, delete and tick off items; adding a recipe's missing ingredients after previewing them (only the missing quantities, scaled to the servings, using the same pantry check as the recipe page); merging duplicate items, with unit conversion; and moving bought items into the pantry. See [docs/shopping-list.md](docs/shopping-list.md). Package sizes and meal plans come later.
+
 ### 5.6 Supermarket Price Comparison
 PantryPal will scrape relevant websites and returning structured JSON with food product details, prices, and source attribution.
 The system will normalize catalog and pricing information into a consistent JSON-based representation for product matching, price comparisons, meal-plan budgeting, and personalized shopping recommendations.

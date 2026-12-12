@@ -152,3 +152,25 @@
 - Food counts as expiring within 7 days. Urgencies are added up, not averaged, so using more expiring food never lowers the score
 - Resetting tastes keeps the user's diet, ratings and pantry
 - Tested the pantry, recipes and settings on the real database
+
+## 12-12-26
+**Who** Raneen
+
+- C2: built the shopping list, connected to the pantry and the recipes
+- Backend: `shopping_list_items` table and migration, schemas, CRUD endpoints, adding a recipe's missing ingredients, buying into the pantry, clearing bought items
+- Frontend: shopping list page, item component (tick, edit, delete), "Add missing to shopping list" button and preview window on the recipe page, links from home, pantry and recipes
+- Translated into English, Hebrew and Arabic; RTL, phone layout and dark mode
+- 61 tests: 31 for the logic without a database, 30 for the endpoints against the real database (each rolled back)
+- Wrote [shopping-list.md](shopping-list.md)
+
+**Problems / decisions**
+- What's missing comes from `pantry_match`, the same check the recipe page shows, so the two never disagree. Not enough adds only the rest; staples, optional ingredients and amounts that can't be compared are not added
+- Amounts are rounded up: pieces to whole ones (half a pepper means buying one)
+- Duplicates are merged in code, not with a unique index: same ingredient, or same name for unlinked items, added up in the line's unit. Lines in units that can't be compared stay separate
+- Ticking an item off adds it to the pantry linked, merged with the same pantry item. Items with no amount are only marked bought, since the pantry needs an amount. Unticking doesn't remove it from the pantry
+- Added a preview endpoint (`GET /me/recipes/{id}/missing`) so the user sees and chooses what to add before anything is saved
+- Linked items show the ingredient's name in the current language, so their own name isn't edited
+- Rows are locked with `with_for_update(of=...)` from the start: the outer join on `ingredient` breaks a plain `FOR UPDATE` (found in the "I made this recipe" work)
+- Checked that the isolation tests catch a leak: removing the user filter makes them fail
+- Found in testing: the dev server stopped forwarding `/api` after switching git branches, so login said "Something went wrong". Restarting `npm run dev` fixed it
+- Tested in the browser: adding a recipe's missing ingredients works. Still to check there: editing, buying into the pantry, other languages and the phone layout
