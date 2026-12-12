@@ -152,3 +152,24 @@
 - Food counts as expiring within 7 days. Urgencies are added up, not averaged, so using more expiring food never lowers the score
 - Resetting tastes keeps the user's diet, ratings and pantry
 - Tested the pantry, recipes and settings on the real database
+
+## 12-12-26
+**Who** Raneen
+
+- Added the "I made this recipe" button: when the user cooks a recipe, the used ingredients are taken out of their pantry
+- Added a window to choose how many servings were made, with the ingredient amounts scaled to them
+- Added `POST /api/me/recipes/{id}/cook` and the pantry calculation (`app/recipes/cook_recipe.py`), with 22 tests
+- Designed the window and button in PantryPal green and cream, for phone and desktop, RTL and LTR
+- Translated everything into English, Hebrew and Arabic
+- Wrote [cooking.md](cooking.md)
+
+**Problems / decisions**
+- FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest, so food is used before it goes bad
+- Same rules as recipe matching: only linked items count, expired items aren't used, units are converted
+- Cooking never fails because the pantry is short. What couldn't be taken is shown as a note ("weren't in your pantry"), not as "missing": the user cooked it, so they had it, only the pantry records didn't
+- An item that runs out is removed, since quantities must be above 0. Quantities never go below zero
+- The pantry rows are locked during the update, so two quick presses can't take the same food twice
+- Bug found in testing: locking the rows failed because pantry items load their ingredient with an outer join. Fixed by locking only `pantry_items`
+- Bug found in testing: ingredient names in the note came in the signup language instead of the language shown. Fixed by sending `?lang`
+- Found in testing: items added without picking an ingredient (e.g. "carrot") aren't seen by recipes, and items stored in "pcs" (olive oil) can't give "2 tbsp". Both are pantry data, not bugs, but a warning for unlinked items would help
+- Tested in the app on the real database. Still to check: the amounts taken from linked items, step by step
