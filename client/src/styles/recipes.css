@@ -187,3 +187,92 @@
   cursor: default;
   opacity: 0.6;
 }
+
+/* ---------- "Add missing to shopping list" ---------- */
+
+/* PantryPal green, like the window it opens (missingIngredientsModal.css). */
+.recipe-actions {
+  --shop-green: #34583a;
+  --shop-green-hover: #26462d;
+  --shop-on-green: #fff;
+  --shop-focus: #8aab60;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .recipe-actions {
+    --shop-green: #8aab60;
+    --shop-green-hover: #9dbd72;
+    --shop-on-green: #14200f;
+  }
+}
+
+:root[data-theme='dark'] .recipe-actions {
+  --shop-green: #8aab60;
+  --shop-green-hover: #9dbd72;
+  --shop-on-green: #14200f;
+}
+
+.recipe-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-block: 12px;
+  padding-inline: 20px 24px;
+  border: 1px solid var(--shop-green);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--shop-green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms,
+    color 150ms;
+
+  &:hover {
+    background: var(--shop-green);
+    color: var(--shop-on-green);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--shop-focus);
+    outline-offset: 3px;
+  }
+}
+
+.recipe-shop-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .recipe-shop-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-shop-btn {
+    transition: none;
+  }
+}
+
+.recipe-notice-good {
+  border-color: var(--success);
+  background: none;
+  color: var(--success);
+}

@@ -14,7 +14,8 @@
     "logout": "Log out",
     "recipes": "Recipes",
     "settings": "Settings",
-    "scanner": "Test the scanner"
+    "scanner": "Test the scanner",
+    "shoppingList": "Shopping list"
   },
   "login": {
     "title": "Login",
@@ -290,5 +291,68 @@
       "notFound": "Barcode {{barcode}}: Product not found",
       "lookupFailed": "Product lookup failed. Please try again."
     }
+  },
+  "shopping": {
+    "title": "Shopping list",
+    "backHome": "Back to home",
+    "addTitle": "Add an item",
+    "nameLabel": "Item",
+    "namePlaceholder": "e.g. milk",
+    "quantityLabel": "Quantity",
+    "unitLabel": "Unit",
+    "noUnit": "No amount",
+    "add": "Add",
+    "adding": "Adding…",
+    "matchedTo": "Matched to: {{name}}.",
+    "unmatch": "Remove match",
+    "matchHint": "Pick the matching ingredient, so it merges with recipe items and goes into the pantry linked:",
+    "loading": "Loading your shopping list…",
+    "retry": "Try again",
+    "empty": "Your shopping list is empty.",
+    "emptyHint": "Add items above, or add a recipe's missing ingredients from its page.",
+    "browseRecipes": "Browse recipes",
+    "toBuy": "To buy",
+    "allBought": "Everything's bought.",
+    "bought": "Bought",
+    "clearBought": "Clear bought items",
+    "clearing": "Clearing…",
+    "edit": "Edit",
+    "editItem": "Edit {{name}}",
+    "delete": "Delete",
+    "deleteItem": "Delete {{name}}",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "addedToPantry": "Bought, and added to your pantry.",
+    "boughtNoAmount": "Bought. It has no amount, so it wasn't added to your pantry.",
+    "errors": {
+      "loadFailed": "Couldn't load your shopping list. Please try again.",
+      "saveFailed": "Couldn't save the item. Please try again.",
+      "deleteFailed": "Couldn't delete the item. Please try again.",
+      "purchaseFailed": "Couldn't update the item. Please try again.",
+      "clearFailed": "Couldn't clear the bought items. Please try again.",
+      "amountAndUnit": "Give both a quantity and a unit, or neither."
+    }
+  },
+  "missing": {
+    "button": "Add missing to shopping list",
+    "title": "Add missing ingredients",
+    "servingsLabel": "How many servings will you make?",
+    "fewer": "Fewer servings",
+    "more": "More servings",
+    "listTitle": "Missing from your pantry",
+    "untickHint": "Untick anything you don't want to buy.",
+    "loading": "Checking your pantry…",
+    "loadFailed": "Couldn't check your pantry. Please try again.",
+    "retry": "Try again",
+    "nothingMissing": "You have everything for this recipe.",
+    "anyAmount": "any amount",
+    "add": "Add to list ({{count}})",
+    "adding": "Adding…",
+    "addFailed": "Couldn't add to your shopping list. Please try again.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "added": "Added to your shopping list.",
+    "viewList": "View shopping list"
   }
 }

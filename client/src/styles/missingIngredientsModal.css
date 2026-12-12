@@ -1,0 +1,312 @@
+/*
+ * "Add missing ingredients to the shopping list" window (MissingIngredientsModal).
+ * PantryPal green and cream; logical properties only, so RTL and LTR both work.
+ */
+
+.missing-modal {
+  --bg: #fffefa;
+  --surface: #f0f5e9;
+  --text: #5a6b5e;
+  --text-h: #233e2c;
+  --border: #e0e6d9;
+  --accent: #34583a;
+  --accent-hover: #26462d;
+  --accent-border: #8ca675;
+  --on-accent: #fff;
+  --focus: #8aab60;
+  --error: #c5221f;
+  --modal-shadow: 0 20px 60px -24px #28452b59, 0 2px 8px #28452b0a;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .missing-modal {
+    --bg: #1b221d;
+    --surface: #233026;
+    --text: #a9b8a6;
+    --text-h: #e8efe2;
+    --border: #324036;
+    --accent: #8aab60;
+    --accent-hover: #9dbd72;
+    --accent-border: #6e8f4f;
+    --on-accent: #14200f;
+    --error: #f28b82;
+    --modal-shadow: 0 20px 60px -24px #000c;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] .missing-modal {
+  --bg: #1b221d;
+  --surface: #233026;
+  --text: #a9b8a6;
+  --text-h: #e8efe2;
+  --border: #324036;
+  --accent: #8aab60;
+  --accent-hover: #9dbd72;
+  --accent-border: #6e8f4f;
+  --on-accent: #14200f;
+  --error: #f28b82;
+  --modal-shadow: 0 20px 60px -24px #000c;
+
+  color-scheme: dark;
+}
+
+/* ---------- The window ---------- */
+
+.missing-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(500px, 100% - 32px);
+  height: fit-content;
+  max-height: min(760px, 100dvh - 32px);
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--modal-shadow);
+  text-align: start;
+  overflow: hidden;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: missing-modal-in 180ms ease-out;
+  }
+
+  /* Dark, see-through background behind the window. */
+  &::backdrop {
+    background: rgba(20, 32, 22, 0.55);
+    backdrop-filter: blur(2px);
+  }
+
+  & :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  & .btn {
+    min-height: 46px;
+    padding-inline: 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    touch-action: manipulation;
+
+    &:hover:not(:disabled) {
+      filter: none;
+      background: var(--accent-hover);
+    }
+  }
+
+  & .btn-secondary {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--accent);
+
+    &:hover:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--accent-border);
+    }
+  }
+}
+
+:root:has(.missing-modal[open]) {
+  overflow: hidden;
+}
+
+.missing-modal-title {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.missing-modal-recipe {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.missing-modal-subtitle {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+/* ---------- Servings ---------- */
+
+.missing-servings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-h);
+}
+
+.missing-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.missing-modal .missing-stepper-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.missing-stepper-value {
+  min-width: 2.5ch;
+  color: var(--text-h);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- The list (scrolls; title and buttons stay in view) ---------- */
+
+.missing-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+
+  & .field-hint {
+    margin: 0;
+  }
+}
+
+.missing-list {
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.missing-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-block-end: 1px solid var(--border);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+}
+
+.missing-checkbox {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.missing-row-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.missing-row-name {
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.missing-row-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.missing-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0;
+}
+
+.missing-state-good {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.missing-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ---------- Phone: a sheet from the bottom ---------- */
+
+@media (max-width: 600px) {
+  .missing-modal {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: 0;
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-block-end: 0;
+
+    &[open] {
+      animation-name: missing-sheet-in;
+    }
+  }
+
+  .missing-actions {
+    flex-direction: column-reverse;
+
+    & .btn {
+      width: 100%;
+    }
+  }
+}
+
+@keyframes missing-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes missing-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .missing-modal[open] {
+    animation: none;
+  }
+}
