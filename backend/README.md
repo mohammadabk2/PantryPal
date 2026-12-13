@@ -123,3 +123,12 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+The API tests use a separate database, `pantrypal_test`, because they empty its tables. Set it up once (with the database container running, from the repo root):
+
+```bash
+docker exec pantrypal-db createdb -U pantrypal pantrypal_test
+cp backend/.env.test.example backend/.env.test
+```
+
+`backend/.env.test` is git-ignored. Its `DATABASE_URL` must name a database ending in `_test`, or the API tests refuse to run. Variables set in the shell override the file.
+
