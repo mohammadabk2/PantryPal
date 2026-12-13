@@ -110,7 +110,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | `users` | Accounts. Emails are stored lowercase. |
 | `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
 | `ingredients` | Standard ingredients that recipes use, and substitutes for them (102 seeded). |
-| `recipes` | Recipes (26 seeded). `source` is `pantrypal` for our seed file. |
+| `recipes` | Recipes (29 seeded, 3 of them vegan versions of other recipes). `source` is `pantrypal` for our seed file. |
 | `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
 | `recipe_tags` | Tags such as `italian` or `quick`. |
 | `recipe_ratings` | A user's 1–5 star rating of a recipe. |
