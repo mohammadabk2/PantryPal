@@ -1,4 +1,5 @@
 .env
+.env.test
 dist/
 .venv/
 __pycache__/

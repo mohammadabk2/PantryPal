@@ -223,6 +223,7 @@ Some phases will run in parallel because the project is being developed by two s
 The project will be evaluated using technical and user-centered metrics.
 **Functional Testing**
 Verify that inventory management, meal planning, shopping list generation, and price comparison operate correctly.
+Automated API tests (pytest) run against a separate test database, so they never touch real data; see `backend/README.md`.
 **Recipe Recommendation Evaluation**
 Measure recommendation relevance using metrics such as Precision@K and user feedback ratings.
 **Product Matching Evaluation**

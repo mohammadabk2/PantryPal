@@ -173,3 +173,15 @@
 - A vegan version is a separate recipe, not a flag on the original: diet fit stays worked out from ingredients, and the steps can differ. The recipes use no optional animal ingredients (vegans can't leave them out). Cow's milk in the pantry doesn't count as soy milk: matching is by ingredient
 - Bugs fixed in testing: cook note names came in the signup language (send `?lang`); the dev server stopped forwarding `/api` after a branch switch (restart `npm run dev`)
 - Still to check in the browser: the amounts taken from linked items, editing and buying into the pantry, the recipe page with swaps, other languages and the phone layout
+
+## 13-12-26
+**Who:** Raneen
+
+- Set up automated API tests (pytest) against a separate PostgreSQL database, `pantrypal_test`, which Docker creates next to the dev one and `alembic upgrade head` migrates at the start. Settings in `backend/.env.test` (git-ignored, from `.env.test.example`)
+- Added shared fixtures in `backend/tests/conftest.py` (a `TestClient`, a database session, register/login helpers) and overrode the `get_db` dependency so tests use the test database
+- Wrote 44 API tests (health check 5, pantry items 39: login, add, merge, list, edit, delete, validation, user isolation); all 129 tests pass (44 API + 85 unit), also in random order
+
+**Problems / decisions**
+- A separate test database, so tests never touch the data we develop with; they refuse to run unless its name ends in `_test`. Unit tests that don't need a database still run without one
+- Each test runs inside a transaction rolled back at the end, so tests don't depend on each other and leave no data behind. Routes still call `commit()`/`rollback()` as in production; in tests these only affect a savepoint
+- Test data is created by each test, not taken from the seed, so the tests don't break when the seed changes
