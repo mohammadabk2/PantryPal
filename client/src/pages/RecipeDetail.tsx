@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import CookRecipeModal from '../components/CookRecipeModal'
 import LanguageSwitcher from '../components/LanguageSwitcher'
+import MissingIngredientsModal from '../components/MissingIngredientsModal'
+import SwapSuggestions from '../components/SwapSuggestions'
 import { ApiError } from '../api/client'
 import {
+  cookRecipe,
   deleteRating,
   getRecipe,
+  getRecipeSwaps,
   rateRecipe,
+  type CookResult,
   type Recipe,
   type RecipeIngredient,
+  type RecipeSwaps,
+  type SwapOption,
 } from '../api/recipes'
+import { chosenOption, formatAmount } from '../utils/swaps'
 import { useTagLabel } from '../i18n/useTagLabel'
 import '../styles/recipes.css'
 
@@ -37,6 +46,17 @@ function RecipeContent({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0) // bump to load again
   const [saving, setSaving] = useState(false)
   const [ratingFailed, setRatingFailed] = useState(false)
+  const [shopping, setShopping] = useState(false) // the missing-ingredients window is open
+  const [addedToList, setAddedToList] = useState(false)
+  const [cooking, setCooking] = useState(false) // the "I made this recipe" modal is open
+  // The last "I made this recipe", and the language its ingredient names are in.
+  const [cooked, setCooked] = useState<{ result: CookResult; lang: string } | null>(null)
+  // Ingredient swaps, for a recipe that doesn't fit the user's diet. Original slug -> picked substitute.
+  const [swapChoices, setSwapChoices] = useState<Record<string, string>>({})
+  // Kept with the request it answers, so "checking" is just "the last answer is for other choices".
+  const [swapResult, setSwapResult] = useState<{ key: string; swaps: RecipeSwaps } | null>(null)
+  const [swapsFailed, setSwapsFailed] = useState(false)
+  const [swapsAttempt, setSwapsAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -57,6 +77,27 @@ function RecipeContent({ id }: { id: string }) {
     }
   }, [id, lang, attempt])
 
+  const needsSwaps = (recipe?.broken_restrictions.length ?? 0) > 0
+  const swapKey = JSON.stringify([lang, Object.entries(swapChoices).sort()])
+  useEffect(() => {
+    if (!needsSwaps) return
+    let cancelled = false
+    getRecipeSwaps(id, lang, swapChoices)
+      .then((swaps) => {
+        if (cancelled) return
+        setSwapResult({ key: swapKey, swaps })
+        setSwapsFailed(false)
+      })
+      .catch(() => {
+        if (!cancelled) setSwapsFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+    // swapKey stands for lang and swapChoices.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, needsSwaps, swapKey, swapsAttempt])
+
   async function saveRating(rating: number | null) {
     setSaving(true)
     setRatingFailed(false)
@@ -71,6 +112,15 @@ function RecipeContent({ id }: { id: string }) {
     } finally {
       setSaving(false)
     }
+  }
+
+  // Errors are shown by the modal, which stays open so the user can try again.
+  async function confirmCooked(servings: number) {
+    const result = await cookRecipe(id, servings, lang)
+    setCooking(false)
+    setCooked({ result, lang })
+    // Load again: the ingredient statuses now reflect the smaller pantry.
+    setAttempt((current) => current + 1)
   }
 
   const backLink = (
@@ -108,6 +158,11 @@ function RecipeContent({ id }: { id: string }) {
   if (!recipe) return <p role="status">{t('common.loading')}</p>
 
   const { rating } = recipe
+  // The swap picked for an ingredient (else its first one), to show in the ingredient list.
+  const swapFor = (item: RecipeIngredient): SwapOption | undefined => {
+    const found = swapResult?.swaps.ingredients.find((f) => f.ingredient.id === item.ingredient.id)
+    return found && chosenOption(found, swapChoices)
+  }
   return (
     <>
       <header className="recipes-header">
@@ -129,6 +184,22 @@ function RecipeContent({ id }: { id: string }) {
         </p>
       )}
 
+      {needsSwaps && (
+        <SwapSuggestions
+          swaps={swapResult?.swaps ?? null}
+          choices={swapChoices}
+          onChoose={(original, substitute) =>
+            setSwapChoices((current) => ({ ...current, [original]: substitute }))
+          }
+          checking={swapResult !== null && swapResult.key !== swapKey && !swapsFailed}
+          failed={swapsFailed}
+          onRetry={() => {
+            setSwapsFailed(false)
+            setSwapsAttempt((current) => current + 1)
+          }}
+        />
+      )}
+
       <section className="recipe-section" aria-labelledby="recipe-ingredients">
         <h2 id="recipe-ingredients">{t('recipe.ingredients')}</h2>
         {recipe.leave_out.length > 0 && (
@@ -138,11 +209,83 @@ function RecipeContent({ id }: { id: string }) {
         )}
         <ul className="recipe-ingredients">
           {recipe.ingredients.map((item) => (
-            <IngredientRow key={item.ingredient.id} item={item} lang={lang} />
+            <IngredientRow key={item.ingredient.id} item={item} lang={lang} swap={swapFor(item)} />
           ))}
         </ul>
         <p className="field-hint">{t('recipe.checkLabels')}</p>
+        <div className="recipe-actions">
+          <button
+            className="recipe-shop-btn"
+            type="button"
+            onClick={() => {
+              setAddedToList(false)
+              setShopping(true)
+            }}
+          >
+            <svg className="recipe-shop-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
+              <circle cx="9" cy="19" r="1.5" />
+              <circle cx="17" cy="19" r="1.5" />
+            </svg>
+            {t('missing.button')}
+          </button>
+        </div>
+        <div className="recipe-cook">
+          <button
+            className="recipe-cook-btn"
+            type="button"
+            onClick={() => {
+              setCooked(null)
+              setCooking(true)
+            }}
+          >
+            <svg className="recipe-cook-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5 10 17.5 19 7" />
+            </svg>
+            {t('cook.button')}
+          </button>
+        </div>
+        {addedToList && (
+          <p className="recipe-notice recipe-notice-good" role="status">
+            {t('missing.added')}{' '}
+            <Link className="recipes-link" to="/shopping-list">
+              {t('missing.viewList')}
+            </Link>
+          </p>
+        )}
+        {/* Hidden after a language change: its names are in the old language. */}
+        {cooked && cooked.lang === lang && (
+          <div className="recipe-notice recipe-notice-good" role="status">
+            <p>{t('cook.done')}</p>
+            {cooked.result.not_taken.length > 0 && (
+              // Not "missing": they cooked it, so they had these. The pantry just didn't list them.
+              <p className="recipe-cook-not-listed">
+                {t('cook.notInPantry', {
+                  names: [...new Set(cooked.result.not_taken.map((n) => n.ingredient.name))].join(', '),
+                })}
+              </p>
+            )}
+          </div>
+        )}
       </section>
+
+      {shopping && (
+        <MissingIngredientsModal
+          recipe={recipe}
+          onAdded={() => {
+            setShopping(false)
+            setAddedToList(true)
+          }}
+          onClose={() => setShopping(false)}
+        />
+      )}
+      {cooking && (
+        <CookRecipeModal
+          recipe={recipe}
+          onConfirm={confirmCooked}
+          onClose={() => setCooking(false)}
+        />
+      )}
 
       <section className="recipe-section" aria-labelledby="recipe-steps">
         <h2 id="recipe-steps">{t('recipe.steps')}</h2>
@@ -195,7 +338,7 @@ function RecipeContent({ id }: { id: string }) {
   )
 }
 
-function IngredientRow({ item, lang }: { item: RecipeIngredient; lang: string }) {
+function IngredientRow({ item, lang, swap }: { item: RecipeIngredient; lang: string; swap?: SwapOption }) {
   const { t } = useTranslation()
   // "400.000" -> "400". Digits stay 0-9 in every language, like the rest of the app.
   const amount = (quantity: string) => {
@@ -212,6 +355,14 @@ function IngredientRow({ item, lang }: { item: RecipeIngredient; lang: string })
         <span>{item.quantity === null ? t('recipe.toTaste') : amount(item.quantity)}</span>
         {item.note && <span> ({item.note})</span>}
         {item.optional && <span> · {t('recipe.optional')}</span>}
+        {swap && (
+          <p className="recipe-swap-line">
+            {t('swaps.useInstead', {
+              name: swap.ingredient.name,
+              amount: formatAmount(swap.quantity, swap.unit && t(`units.${swap.unit}`), t('recipe.toTaste')),
+            })}
+          </p>
+        )}
         {item.expires_on && (
           <p className="field-hint">
             {t('recipe.expiresOn', {

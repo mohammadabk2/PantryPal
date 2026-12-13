@@ -153,6 +153,27 @@
 - Resetting tastes keeps the user's diet, ratings and pantry
 - Tested the pantry, recipes and settings on the real database
 
+## 12-12-26
+**Who** Raneen
+
+- Added the "I made this recipe" button with a servings window that scales the amounts, taking the used ingredients out of the pantry
+- Added `POST /api/me/recipes/{id}/cook` and the pantry calculation (`app/recipes/cook_recipe.py`), with 22 tests
+- Built the shopping list (add, tick, edit, delete, clear bought), connected to the pantry and recipes: a recipe's missing ingredients can be added and then bought into the pantry. Backend table, migration, schemas and CRUD endpoints, with 61 tests
+- Ingredient swaps: when a recipe doesn't fit the user's diet, suggest substitutes that do, with the amount to use. `swaps.py` finds what breaks the diet, picks substitutes that fit every restriction, works out the amount, and re-checks the whole recipe with `diet.py`. Rules in the seed file `ingredient_swaps.json` (38 substitutes for 24 ingredients); 18 new substitute ingredients. `GET /api/recipes/{id}/swaps` (picks re-checked with `choose=egg:tofu`), "Make it fit your diet" on the recipe page; 51 tests
+- Vegan versions of recipes (A1c): vegan malabi, vegan overnight oats and a chickpea flour omelette, with titles and steps in all three languages; 26 tests in `test_vegan_recipes.py`. After seeding, a vegan user sees 11 of 29 recipes instead of 8
+- Designed and translated everything to English, Hebrew and Arabic (green/cream, phone and desktop, RTL and dark mode)
+- Wrote [cooking.md](cooking.md), [shopping-list.md](shopping-list.md) and [swaps.md](swaps.md)
+
+**Problems / decisions**
+- FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
+- Cooking never fails on a short pantry; what couldn't be taken is shown as a note, not "missing" (the user had it, only the records didn't). Emptied items are removed
+- The pantry rows are locked during the update so two quick presses can't take the same food twice. The outer join on `ingredient` breaks a plain `FOR UPDATE`, so lock only the table (`with_for_update(of=...)`)
+- Shopping list: what's missing comes from `pantry_match` (same check as the recipe page), amounts rounded up, duplicates merged in code. A preview endpoint (`GET /me/recipes/{id}/missing`) lets the user choose before saving; ticking off adds to the pantry linked
+- Swaps: which diets a substitute fits comes from its `contains`, not the rules. Checking substitutes one by one isn't enough (feta is kosher alone, but not instead of cheese in a beef chili), so the whole recipe is re-checked with the user's picks. A substitute whose amount can't be worked out in the recipe's unit isn't offered. The rules stay a seed file, not a table
+- A vegan version is a separate recipe, not a flag on the original: diet fit stays worked out from ingredients, and the steps can differ. The recipes use no optional animal ingredients (vegans can't leave them out). Cow's milk in the pantry doesn't count as soy milk: matching is by ingredient
+- Bugs fixed in testing: cook note names came in the signup language (send `?lang`); the dev server stopped forwarding `/api` after a branch switch (restart `npm run dev`)
+- Still to check in the browser: the amounts taken from linked items, editing and buying into the pantry, the recipe page with swaps, other languages and the phone layout
+
 ## 13-12-26
 **Who:** Raneen
 

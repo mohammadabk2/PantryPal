@@ -61,3 +61,69 @@ class RecipeDetail(RecipeSummary):
 
 class RatingUpdate(BaseModel):
     rating: Annotated[int, Field(ge=1, le=5)]
+
+
+class SwapOptionRead(BaseModel):
+    """A substitute for one ingredient, with the amount to use instead."""
+
+    ingredient: IngredientRead
+    quantity: Decimal | None  # None when the original is "to taste"
+    unit: Unit | None
+    note: str | None  # how to use it, in the requested language
+
+
+class IngredientSwapsRead(BaseModel):
+    """A recipe ingredient that breaks the user's diet, and what can replace it."""
+
+    ingredient: IngredientRead
+    quantity: Decimal | None  # as the recipe has it
+    unit: Unit | None
+    breaks: list[DietaryRestriction]
+    options: list[SwapOptionRead]  # best first; empty when nothing fits
+
+
+class RecipeSwaps(BaseModel):
+    """GET /api/recipes/{id}/swaps. Suggestions only: the recipe itself isn't changed."""
+
+    recipe_id: uuid.UUID
+    restrictions: list[DietaryRestriction]  # the user's
+    ingredients: list[IngredientSwapsRead]  # in recipe order
+    # The recipe checked again with the chosen (else first) option of each ingredient.
+    fits_with_swaps: bool
+    still_broken: list[DietaryRestriction]
+
+
+class CookRequest(BaseModel):
+    """Body of POST /api/me/recipes/{id}/cook ("I made this recipe")."""
+
+    # How many servings the user made. The recipe's amounts are scaled to this.
+    servings: Annotated[int, Field(ge=1, le=50)]
+
+
+class CookedPantryItem(BaseModel):
+    """One pantry item that cooking took food from."""
+
+    id: uuid.UUID
+    name: str
+    unit: Unit  # the item's own unit; `used` and `left` are in it
+    used: Decimal  # how much was taken
+    left: Decimal  # what remains; 0 means the item ran out and was removed
+
+
+class NotTakenIngredient(BaseModel):
+    """Part of a recipe ingredient the pantry didn't have, so nothing was taken for it."""
+
+    ingredient: IngredientRead
+    quantity: Decimal  # how much is missing, scaled to the servings made
+    unit: Unit  # the recipe's unit
+
+
+class CookResult(BaseModel):
+    """Response of POST /api/me/recipes/{id}/cook."""
+
+    recipe_id: uuid.UUID
+    servings: int
+    # Only the items that changed. Empty if the pantry had none of the ingredients.
+    pantry_items: list[CookedPantryItem]
+    # Missing from the pantry, not enough of it, or in units that can't be compared.
+    not_taken: list[NotTakenIngredient]

@@ -187,3 +187,396 @@
   cursor: default;
   opacity: 0.6;
 }
+
+/* ---------- Ingredient swaps (SwapSuggestions) ---------- */
+
+/* PantryPal green and cream. Logical properties only, so RTL and LTR both work. */
+.swaps {
+  --swap-bg: #fffefa;
+  --swap-surface: #f0f5e9;
+  --swap-border: #e0e6d9;
+  --swap-green: #34583a;
+  --swap-text: #5a6b5e;
+  --swap-text-h: #233e2c;
+  --swap-focus: #8aab60;
+
+  padding: 18px 20px;
+  border: 1px solid var(--swap-border);
+  border-radius: 16px;
+  background: var(--swap-bg);
+  color: var(--swap-text);
+
+  & h2 {
+    color: var(--swap-text-h);
+  }
+
+  & .field-hint {
+    margin: 0;
+  }
+
+  & :focus-visible {
+    outline: 3px solid var(--swap-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .swaps {
+    --swap-bg: #1b221d;
+    --swap-surface: #233026;
+    --swap-border: #324036;
+    --swap-green: #8aab60;
+    --swap-text: #a9b8a6;
+    --swap-text-h: #e8efe2;
+  }
+}
+
+:root[data-theme='dark'] .swaps {
+  --swap-bg: #1b221d;
+  --swap-surface: #233026;
+  --swap-border: #324036;
+  --swap-green: #8aab60;
+  --swap-text: #a9b8a6;
+  --swap-text-h: #e8efe2;
+}
+
+.swaps-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+}
+
+.swaps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swaps-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--swap-border);
+  border-radius: 14px;
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.swaps-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-inline: 6px;
+}
+
+.swaps-original {
+  color: var(--swap-text-h);
+  font-weight: 600;
+}
+
+.swaps-amount {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.swaps-breaks {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--swap-surface);
+  font-size: 0.8em;
+}
+
+.swaps-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+
+.swaps-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--swap-surface);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--swap-green);
+    background: var(--swap-surface);
+  }
+
+  & input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--swap-green);
+  }
+}
+
+.swaps-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.swaps-option-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.swaps-option-name {
+  color: var(--swap-text-h);
+  font-weight: 500;
+}
+
+.swaps-note {
+  font-size: 0.85em;
+}
+
+.swaps-result {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.swaps-result-good {
+  border-color: var(--swap-green);
+  color: var(--swap-green);
+}
+
+.swaps-result-bad {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* Under an ingredient in the list: what to use instead. */
+.recipe-swap-line {
+  margin: 2px 0 0;
+  color: var(--success);
+  font-size: 0.9em;
+
+  &::before {
+    content: '↻ ';
+  }
+}
+
+@media (max-width: 600px) {
+  .swaps {
+    padding: 14px;
+  }
+
+  .swaps-fieldset {
+    padding-inline: 10px;
+  }
+}
+
+/* ---------- "Add missing to shopping list" ---------- */
+
+/* PantryPal green, like the window it opens (missingIngredientsModal.css). */
+.recipe-actions {
+  --shop-green: #34583a;
+  --shop-green-hover: #26462d;
+  --shop-on-green: #fff;
+  --shop-focus: #8aab60;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .recipe-actions {
+    --shop-green: #8aab60;
+    --shop-green-hover: #9dbd72;
+    --shop-on-green: #14200f;
+  }
+}
+
+:root[data-theme='dark'] .recipe-actions {
+  --shop-green: #8aab60;
+  --shop-green-hover: #9dbd72;
+  --shop-on-green: #14200f;
+}
+
+.recipe-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-block: 12px;
+  padding-inline: 20px 24px;
+  border: 1px solid var(--shop-green);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--shop-green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms,
+    color 150ms;
+
+  &:hover {
+    background: var(--shop-green);
+    color: var(--shop-on-green);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--shop-focus);
+    outline-offset: 3px;
+  }
+}
+
+.recipe-shop-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .recipe-shop-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-shop-btn {
+    transition: none;
+  }
+}
+
+/* ---------- "I made this recipe" ---------- */
+
+/* PantryPal green, like the modal it opens (cookRecipeModal.css). */
+.recipe-cook {
+  --cook-green: #34583a;
+  --cook-green-hover: #26462d;
+  --cook-on-green: #fff;
+  --cook-focus: #8aab60;
+
+  display: flex;
+  margin-block-start: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .recipe-cook {
+    --cook-green: #8aab60;
+    --cook-green-hover: #9dbd72;
+    --cook-on-green: #14200f;
+  }
+}
+
+:root[data-theme='dark'] .recipe-cook {
+  --cook-green: #8aab60;
+  --cook-green-hover: #9dbd72;
+  --cook-on-green: #14200f;
+}
+
+.recipe-cook-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-block: 12px;
+  padding-inline: 20px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cook-green);
+  color: var(--cook-on-green);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 2px 6px #28452b26;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms,
+    box-shadow 150ms,
+    transform 150ms;
+
+  &:hover {
+    background: var(--cook-green-hover);
+    box-shadow: 0 4px 12px #28452b40;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--cook-focus);
+    outline-offset: 3px;
+  }
+}
+
+.recipe-cook-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phone: full width, easy to reach. */
+@media (max-width: 600px) {
+  .recipe-cook-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-cook-btn {
+    transition: none;
+  }
+}
+
+/* Success message after cooking. */
+.recipe-notice-good {
+  border-color: var(--success);
+  background: none;
+  color: var(--success);
+}
+
+.recipe-notice-good p {
+  margin: 0;
+}
+
+/* The soft note under "Your pantry was updated": information, not an error. */
+.recipe-notice-good .recipe-cook-not-listed {
+  margin-block-start: 6px;
+  color: var(--text);
+  font-size: 0.9em;
+}
