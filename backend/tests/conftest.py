@@ -5,8 +5,8 @@ and app.database creates the engine at import time, so the test database URL mus
 in the environment first. Variables already set in the shell (e.g. in CI) win.
 
 Fixtures for API tests (pure unit tests need none of them):
-    client          TestClient for the app, with get_db overridden to the test database
-    db_session      SQLAlchemy session on the same database, to set up or check data
+    client          TestClient for the app, with get_db overridden to the test's session
+    db_session      the session the API uses, to set up or check data; rolled back after each test
     create_user     registers and logs in a user, returns auth headers
     auth_headers    headers for one logged-in user
 """
@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ENV_TEST_FILE = BACKEND_DIR / ".env.test"
@@ -88,17 +88,11 @@ def db_engine(migrated_database: str) -> Iterator[Engine]:
 
 
 @pytest.fixture(scope="session")
-def session_factory(db_engine: Engine) -> sessionmaker[Session]:
-    """Makes sessions on the test engine, with the same options as app.database.SessionLocal."""
-    return sessionmaker(bind=db_engine, autoflush=False, expire_on_commit=False)
+def empty_database(db_engine: Engine) -> None:
+    """Empty every table once per run, in case an older run left data behind.
 
-
-@pytest.fixture
-def clean_db(db_engine: Engine) -> None:
-    """Empty every table before the test, so each test starts from nothing.
-
-    Cleaning before (not after) also recovers from a run that crashed halfway.
-    alembic_version isn't a model table, so the migration state is kept.
+    Tests themselves never leave data: see db_session. alembic_version isn't
+    a model table, so the migration state is kept.
     """
     from app.models import Base
 
@@ -108,25 +102,45 @@ def clean_db(db_engine: Engine) -> None:
 
 
 @pytest.fixture
-def db_session(clean_db: None, session_factory: sessionmaker[Session]) -> Iterator[Session]:
-    """A session on the test database, to add data before a request or check it after."""
-    with session_factory() as session:
+def db_session(db_engine: Engine, empty_database: None) -> Iterator[Session]:
+    """One session per test, inside a transaction that is rolled back after the test.
+
+    The API uses this same session (see client), so the test sees what requests
+    wrote and vice versa. With join_transaction_mode="create_savepoint", a commit()
+    in a route only releases a savepoint and a rollback() only undoes back to one;
+    the outer transaction is never committed, so every test starts empty.
+    IDs still grow between tests (Postgres sequences ignore rollback): don't assert on them.
+    """
+    connection = db_engine.connect()
+    transaction = connection.begin()
+    # Same options as app.database.SessionLocal.
+    session = Session(
+        bind=connection,
+        autoflush=False,
+        expire_on_commit=False,
+        join_transaction_mode="create_savepoint",
+    )
+    try:
         yield session
+    finally:
+        session.close()
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture
-def client(clean_db: None, session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
-    """Calls the API in-process, with get_db overridden to use the test engine.
+def client(db_session: Session) -> Iterator[TestClient]:
+    """Calls the API in-process, with get_db overridden to the test's db_session.
 
-    Each request gets its own session and commits for real, like in production;
-    only the database it talks to is swapped. The override is removed after the test.
+    Requests run inside the test's transaction, so their commits are undone after
+    the test. The override is removed after the test.
     """
     from app.database import get_db
     from app.main import app
 
     def override_get_db() -> Iterator[Session]:
-        with session_factory() as session:
-            yield session
+        # Not closed here: the session lives for the whole test, across requests.
+        yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
     try:
