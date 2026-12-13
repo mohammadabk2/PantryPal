@@ -5,7 +5,7 @@ and app.database creates the engine at import time, so the test database URL mus
 in the environment first. Variables already set in the shell (e.g. in CI) win.
 
 Fixtures for API tests (pure unit tests need none of them):
-    client          TestClient for the app, on an empty test database
+    client          TestClient for the app, with get_db overridden to the test database
     db_session      SQLAlchemy session on the same database, to set up or check data
     create_user     registers and logs in a user, returns auth headers
     auth_headers    headers for one logged-in user
@@ -19,9 +19,9 @@ from pathlib import Path
 import pytest
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ENV_TEST_FILE = BACKEND_DIR / ".env.test"
@@ -80,11 +80,17 @@ def migrated_database(test_database_url: str) -> str:
 
 
 @pytest.fixture(scope="session")
-def db_engine(migrated_database: str) -> Engine:
-    """The app's own engine, which points at the migrated test database."""
-    from app.database import engine
+def db_engine(migrated_database: str) -> Iterator[Engine]:
+    """An engine made by the tests from the checked test URL, not the app's own engine."""
+    engine = create_engine(migrated_database, pool_pre_ping=True)
+    yield engine
+    engine.dispose()
 
-    return engine
+
+@pytest.fixture(scope="session")
+def session_factory(db_engine: Engine) -> sessionmaker[Session]:
+    """Makes sessions on the test engine, with the same options as app.database.SessionLocal."""
+    return sessionmaker(bind=db_engine, autoflush=False, expire_on_commit=False)
 
 
 @pytest.fixture
@@ -102,21 +108,32 @@ def clean_db(db_engine: Engine) -> None:
 
 
 @pytest.fixture
-def db_session(clean_db: None) -> Iterator[Session]:
+def db_session(clean_db: None, session_factory: sessionmaker[Session]) -> Iterator[Session]:
     """A session on the test database, to add data before a request or check it after."""
-    from app.database import SessionLocal
-
-    with SessionLocal() as session:
+    with session_factory() as session:
         yield session
 
 
 @pytest.fixture
-def client(clean_db: None) -> Iterator[TestClient]:
-    """Calls the API in-process. Requests use the app's real get_db, so they commit to the test database."""
+def client(clean_db: None, session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
+    """Calls the API in-process, with get_db overridden to use the test engine.
+
+    Each request gets its own session and commits for real, like in production;
+    only the database it talks to is swapped. The override is removed after the test.
+    """
+    from app.database import get_db
     from app.main import app
 
-    with TestClient(app) as test_client:
-        yield test_client
+    def override_get_db() -> Iterator[Session]:
+        with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.pop(get_db, None)
 
 
 TEST_PASSWORD = "test-password-123"
