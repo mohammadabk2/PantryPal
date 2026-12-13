@@ -1,8 +1,8 @@
-"""Shopping list endpoints against the real database.
+"""Shopping list endpoints against the real (test) database.
 
-Each test runs in a transaction that is rolled back at the end, so nothing is saved, and makes
-its own users, ingredients and recipe (it doesn't depend on the seed data). Skipped when the
-database isn't running (start it with `docker compose up -d`, then `alembic upgrade head`).
+Each test runs in a transaction that is rolled back, so nothing is saved, and makes its own
+users, ingredients and recipe (it doesn't depend on the seed data). The shared db, alice, bob
+and AuthClient fixtures are in conftest.py.
 """
 
 import uuid
@@ -10,71 +10,21 @@ from datetime import date, timedelta
 from decimal import Decimal as D
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
-from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.database import engine, get_db
-from app.dependencies import get_current_user
-from app.main import app
-from app.models import Ingredient, PantryItem, Recipe, RecipeIngredient, User
+from app.models import Ingredient, PantryItem, Recipe, RecipeIngredient
+from tests.conftest import AuthClient
 
 ITEMS = "/api/me/shopping-list-items"
 
 
 @pytest.fixture
-def db():
-    try:
-        conn = engine.connect()
-    except OperationalError:
-        pytest.skip("database not running")
-    tx = conn.begin()
-    # Commits inside the endpoints only release a savepoint; the rollback below undoes everything.
-    session = Session(bind=conn, autoflush=False, expire_on_commit=False, join_transaction_mode="create_savepoint")
-    try:
-        yield session
-    finally:
-        session.close()
-        tx.rollback()
-        conn.close()
-
-
-def make_user(db: Session) -> User:
-    user = User(email=f"{uuid.uuid4()}@example.invalid", password_hash="x", display_name="test")
-    db.add(user)
-    db.flush()
-    return user
-
-
-class Client:
-    """A test client that is logged in as `as_user`, which tests can switch."""
-
-    def __init__(self, db: Session, user: User):
-        self.as_user = user
-        app.dependency_overrides[get_db] = lambda: db
-        app.dependency_overrides[get_current_user] = lambda: self.as_user
-        self.http = TestClient(app)
-
-    def __getattr__(self, name):
-        return getattr(self.http, name)
-
-
-@pytest.fixture
-def alice(db):
-    return make_user(db)
-
-
-@pytest.fixture
-def bob(db):
-    return make_user(db)
-
-
-@pytest.fixture
 def client(db, alice):
-    c = Client(db, alice)
+    """Logged in as alice; switch users mid-test with `client.as_user = bob`."""
+    c = AuthClient(db, alice)
     yield c
-    app.dependency_overrides.clear()
+    c.close()
 
 
 def make_ingredient(db: Session, name: str, unit: str = "g", staple: bool = False) -> Ingredient:

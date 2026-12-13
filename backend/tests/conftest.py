@@ -9,10 +9,16 @@ Fixtures for API tests (pure unit tests need none of them):
     db_session      the session the API uses, to set up or check data; rolled back after each test
     create_user     registers and logs in a user, returns auth headers
     auth_headers    headers for one logged-in user
+
+Fixtures for endpoint-logic tests that stub authentication (see AuthClient):
+    db              alias of db_session, to set up data through the models directly
+    alice, bob      throwaway users inserted straight into the database
+    seeded_db       a db with the real seed loaded, for tests that read reference data
 """
 
 import itertools
 import os
+import uuid
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -178,3 +184,83 @@ def create_user(client: TestClient) -> Callable[..., dict[str, str]]:
 def auth_headers(create_user: Callable[..., dict[str, str]]) -> dict[str, str]:
     """Auth headers for one logged-in user: client.get(url, headers=auth_headers)."""
     return create_user()
+
+
+# --- Endpoint-logic tests that stub authentication ---
+#
+# AuthClient acts as a user without going through login, so a test can make several users and
+# switch between them (one user not seeing another's data). Use `client` + `auth_headers` instead
+# for tests of the auth stack itself (login, tokens, "login required").
+
+
+class AuthClient:
+    """A TestClient acting as `as_user`; set `client.as_user` to switch mid-test.
+
+    Overrides get_current_user (and get_db, to the test's session), so it skips login.
+    """
+
+    def __init__(self, session: Session, user: object) -> None:
+        from app.database import get_db
+        from app.dependencies import get_current_user
+        from app.main import app
+
+        self.as_user = user
+        self._app = app
+        app.dependency_overrides[get_db] = lambda: session
+        app.dependency_overrides[get_current_user] = lambda: self.as_user
+        self.http = TestClient(app)
+
+    def __getattr__(self, name: str):  # delegate .get/.post/... to the TestClient
+        return getattr(self.http, name)
+
+    def close(self) -> None:
+        self._app.dependency_overrides.clear()
+
+
+def make_user(session: Session) -> object:
+    """Insert a throwaway user straight into the database (no password that can log in)."""
+    from app.models import User
+
+    user = User(email=f"{uuid.uuid4()}@example.invalid", password_hash="x", display_name="test")
+    session.add(user)
+    session.flush()
+    return user
+
+
+@pytest.fixture
+def db(db_session: Session) -> Session:
+    """Alias of db_session, for endpoint tests that set up data through the models directly."""
+    return db_session
+
+
+@pytest.fixture
+def alice(db: Session) -> object:
+    return make_user(db)
+
+
+@pytest.fixture
+def bob(db: Session) -> object:
+    return make_user(db)
+
+
+@pytest.fixture(scope="session")
+def seeded_database(db_engine: Engine, empty_database: None) -> None:
+    """Load the real seed (ingredients and recipes) once, for tests that read reference data.
+
+    empty_database truncates first, so the seed is a clean copy. Tests that make their own data
+    don't depend on this and run against empty tables. The seed is committed, so each test's
+    rolled-back transaction still sees it.
+    """
+    from app.seed.__main__ import load, seed_ingredients, seed_recipes
+    from app.seed.schema import IngredientSeed, RecipeSeed
+
+    with Session(db_engine) as session:
+        ingredients = seed_ingredients(session, load("ingredients.json", IngredientSeed))
+        seed_recipes(session, load("recipes.json", RecipeSeed), ingredients)
+        session.commit()
+
+
+@pytest.fixture
+def seeded_db(db_session: Session, seeded_database: None) -> Session:
+    """Like db, but with the seed loaded: for endpoint tests that read real ingredients/recipes."""
+    return db_session

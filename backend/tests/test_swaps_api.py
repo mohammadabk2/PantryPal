@@ -1,8 +1,8 @@
-"""GET /api/recipes/{id}/swaps against the real database.
+"""GET /api/recipes/{id}/swaps against the real (test) database.
 
-Each test runs in a transaction that is rolled back, so nothing is saved. The swap rules name
-real ingredients (egg, tofu, ...), so this needs the seed loaded (`python -m app.seed`); the
-recipes are made by the tests. Skipped when the database isn't running or isn't seeded.
+The swap rules name real ingredients (egg, tofu, ...), so these need the seed; the `seeded_db`
+fixture (conftest.py) loads it into the test database. The recipes are made by each test. Shared
+db/user/AuthClient plumbing is in conftest.py.
 """
 
 import uuid
@@ -11,47 +11,29 @@ from decimal import Decimal as D
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
-from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
 
-from app.database import engine, get_db
-from app.dependencies import get_current_user
+from app.database import get_db
 from app.main import app
-from app.models import Ingredient, Recipe, RecipeIngredient, User, UserDietaryRestriction
+from app.models import Ingredient, Recipe, RecipeIngredient, UserDietaryRestriction
+from tests.conftest import AuthClient, make_user
 
 
 @pytest.fixture
-def db():
-    try:
-        conn = engine.connect()
-    except OperationalError:
-        pytest.skip("database not running")
-    tx = conn.begin()
-    session = Session(bind=conn, autoflush=False, expire_on_commit=False, join_transaction_mode="create_savepoint")
-    try:
-        if session.scalar(select(Ingredient).where(Ingredient.slug == "tofu")) is None:
-            pytest.skip("seed not loaded (python -m app.seed)")
-        yield session
-    finally:
-        session.close()
-        tx.rollback()
-        conn.close()
+def db(seeded_db):
+    """The seeded test database: the swap rules reference real ingredients."""
+    return seeded_db
 
 
 @pytest.fixture
 def user(db):
-    u = User(email=f"{uuid.uuid4()}@example.invalid", password_hash="x", display_name="test")
-    db.add(u)
-    db.flush()
-    return u
+    return make_user(db)
 
 
 @pytest.fixture
 def client(db, user):
-    app.dependency_overrides[get_db] = lambda: db
-    app.dependency_overrides[get_current_user] = lambda: user
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+    c = AuthClient(db, user)
+    yield c
+    c.close()
 
 
 def diet(db, user, *restrictions):
