@@ -12,7 +12,8 @@ import pytest
 from dotenv import load_dotenv
 from sqlalchemy.engine import make_url
 
-ENV_TEST_FILE = Path(__file__).resolve().parent.parent / ".env.test"
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+ENV_TEST_FILE = BACKEND_DIR / ".env.test"
 load_dotenv(ENV_TEST_FILE, override=False)
 
 
@@ -43,3 +44,25 @@ def test_database_url() -> str:
     tests don't, so they still run without a test database.
     """
     return _check_test_database_url(os.environ.get("DATABASE_URL"))
+
+
+@pytest.fixture(scope="session")
+def migrated_database(test_database_url: str) -> str:
+    """Bring the test database to the same schema as dev: `alembic upgrade head`.
+
+    Runs once per test session. Does nothing when the schema is already current,
+    and applies new migrations after a pull, so the tables always match the models.
+    """
+    from alembic import command
+    from alembic.config import Config
+
+    from app.config import settings
+
+    # migrations/env.py migrates settings.database_url, so it must be the checked URL.
+    if settings.database_url != test_database_url:
+        raise pytest.UsageError(
+            "app.config loaded a different DATABASE_URL than the test one. "
+            "Was `app` imported before tests/conftest.py loaded backend/.env.test?"
+        )
+    command.upgrade(Config(str(BACKEND_DIR / "alembic.ini")), "head")
+    return test_database_url
