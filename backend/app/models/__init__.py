@@ -8,6 +8,7 @@ from app.models.user_tag_weight import UserTagWeight
 from app.models.pantry_item import PantryItem  # add by raneen
 from app.models.ingredient import Contains, Ingredient
 from app.models.recipe import Recipe, RecipeIngredient, RecipeRating, RecipeTag
+from app.models.shopping_list_item import ShoppingListItem
 
 __all__ = [
     "Base",
@@ -25,4 +26,5 @@ __all__ = [
     "RecipeIngredient",
     "RecipeRating",
     "RecipeTag",
+    "ShoppingListItem",
 ]

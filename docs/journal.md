@@ -158,12 +158,14 @@
 
 - Added the "I made this recipe" button with a servings window that scales the amounts, taking the used ingredients out of the pantry
 - Added `POST /api/me/recipes/{id}/cook` and the pantry calculation (`app/recipes/cook_recipe.py`), with 22 tests
-- Designed the window and button (green/cream, phone and desktop, RTL and LTR); translated to English, Hebrew and Arabic
-- Wrote [cooking.md](cooking.md)
+- Built the shopping list (add, tick, edit, delete, clear bought), connected to the pantry and recipes: a recipe's missing ingredients can be added and then bought into the pantry. Backend table, migration, schemas and CRUD endpoints, with 61 tests
+- Designed and translated both to English, Hebrew and Arabic (green/cream, phone and desktop, RTL and dark mode)
+- Wrote [cooking.md](cooking.md) and [shopping-list.md](shopping-list.md)
 
 **Problems / decisions**
 - FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
 - Cooking never fails on a short pantry; what couldn't be taken is shown as a note, not "missing" (the user had it, only the records didn't). Emptied items are removed
-- The pantry rows are locked during the update so two quick presses can't take the same food twice
-- Bugs fixed in testing: locking failed on the ingredient's outer join (lock only `pantry_items`); note names came in the signup language (send `?lang`)
-- Still to check: the amounts taken from linked items, step by step. A warning for unlinked or unit-mismatched items would help
+- The pantry rows are locked during the update so two quick presses can't take the same food twice. The outer join on `ingredient` breaks a plain `FOR UPDATE`, so lock only the table (`with_for_update(of=...)`)
+- Shopping list: what's missing comes from `pantry_match` (same check as the recipe page), amounts rounded up, duplicates merged in code. A preview endpoint (`GET /me/recipes/{id}/missing`) lets the user choose before saving; ticking off adds to the pantry linked
+- Bugs fixed in testing: cook note names came in the signup language (send `?lang`); the dev server stopped forwarding `/api` after a branch switch (restart `npm run dev`)
+- Still to check: the amounts taken from linked items; in the browser, editing and buying into the pantry, other languages and the phone layout

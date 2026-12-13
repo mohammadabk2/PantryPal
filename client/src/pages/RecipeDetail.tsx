@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import CookRecipeModal from '../components/CookRecipeModal'
 import LanguageSwitcher from '../components/LanguageSwitcher'
+import MissingIngredientsModal from '../components/MissingIngredientsModal'
 import { ApiError } from '../api/client'
 import {
   cookRecipe,
@@ -40,6 +41,8 @@ function RecipeContent({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0) // bump to load again
   const [saving, setSaving] = useState(false)
   const [ratingFailed, setRatingFailed] = useState(false)
+  const [shopping, setShopping] = useState(false) // the missing-ingredients window is open
+  const [addedToList, setAddedToList] = useState(false)
   const [cooking, setCooking] = useState(false) // the "I made this recipe" modal is open
   // The last "I made this recipe", and the language its ingredient names are in.
   const [cooked, setCooked] = useState<{ result: CookResult; lang: string } | null>(null)
@@ -157,6 +160,23 @@ function RecipeContent({ id }: { id: string }) {
           ))}
         </ul>
         <p className="field-hint">{t('recipe.checkLabels')}</p>
+        <div className="recipe-actions">
+          <button
+            className="recipe-shop-btn"
+            type="button"
+            onClick={() => {
+              setAddedToList(false)
+              setShopping(true)
+            }}
+          >
+            <svg className="recipe-shop-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
+              <circle cx="9" cy="19" r="1.5" />
+              <circle cx="17" cy="19" r="1.5" />
+            </svg>
+            {t('missing.button')}
+          </button>
+        </div>
         <div className="recipe-cook">
           <button
             className="recipe-cook-btn"
@@ -172,6 +192,14 @@ function RecipeContent({ id }: { id: string }) {
             {t('cook.button')}
           </button>
         </div>
+        {addedToList && (
+          <p className="recipe-notice recipe-notice-good" role="status">
+            {t('missing.added')}{' '}
+            <Link className="recipes-link" to="/shopping-list">
+              {t('missing.viewList')}
+            </Link>
+          </p>
+        )}
         {/* Hidden after a language change: its names are in the old language. */}
         {cooked && cooked.lang === lang && (
           <div className="recipe-notice recipe-notice-good" role="status">
@@ -188,6 +216,16 @@ function RecipeContent({ id }: { id: string }) {
         )}
       </section>
 
+      {shopping && (
+        <MissingIngredientsModal
+          recipe={recipe}
+          onAdded={() => {
+            setShopping(false)
+            setAddedToList(true)
+          }}
+          onClose={() => setShopping(false)}
+        />
+      )}
       {cooking && (
         <CookRecipeModal
           recipe={recipe}

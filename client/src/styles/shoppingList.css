@@ -1,0 +1,387 @@
+/*
+ * Shopping list page (ShoppingList, ShoppingListItemRow).
+ *
+ * PantryPal green and cream, the same palette as barcode.css. The theme variables are set
+ * again on the page, so .btn, .input, .chip, .field-hint and .form-error take these colors.
+ * Only logical properties (inline/block, start/end), so RTL and LTR both work as is.
+ */
+
+.shopping-page {
+  --bg: #fffefa; /* cream */
+  --surface: #f0f5e9; /* light green */
+  --text: #5a6b5e;
+  --text-h: #233e2c;
+  --border: #e0e6d9;
+  --accent: #34583a; /* PantryPal green */
+  --accent-hover: #26462d;
+  --accent-bg: #f0f5e9;
+  --accent-border: #8ca675;
+  --on-accent: #fff;
+  --focus: #8aab60;
+  --error: #c5221f;
+  --success: #34583a;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 760px;
+  box-sizing: border-box;
+  align-self: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: start;
+  color-scheme: light;
+}
+
+/* Dark mode: the system setting, unless the user picked light; or they picked dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .shopping-page {
+    --bg: #1b221d;
+    --surface: #233026;
+    --text: #a9b8a6;
+    --text-h: #e8efe2;
+    --border: #324036;
+    --accent: #8aab60;
+    --accent-hover: #9dbd72;
+    --accent-bg: #233026;
+    --accent-border: #6e8f4f;
+    --on-accent: #14200f;
+    --error: #f28b82;
+    --success: #8aab60;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] .shopping-page {
+  --bg: #1b221d;
+  --surface: #233026;
+  --text: #a9b8a6;
+  --text-h: #e8efe2;
+  --border: #324036;
+  --accent: #8aab60;
+  --accent-hover: #9dbd72;
+  --accent-bg: #233026;
+  --accent-border: #6e8f4f;
+  --on-accent: #14200f;
+  --error: #f28b82;
+  --success: #8aab60;
+
+  color-scheme: dark;
+}
+
+.shopping-page :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shopping-page h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 20px;
+}
+
+.shopping-page .btn {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  touch-action: manipulation;
+
+  &:hover:not(:disabled) {
+    filter: none;
+    background: var(--accent-hover);
+  }
+}
+
+.shopping-page .btn-secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--accent);
+
+  &:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--accent-border);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.shopping-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.shopping-title {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.shopping-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+
+  & a {
+    color: var(--accent);
+  }
+}
+
+/* ---------- Add form ---------- */
+
+.shopping-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.shopping-add-form,
+.shopping-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.shopping-match,
+.shopping-form-error,
+.shopping-edit-actions,
+.shopping-edit-title {
+  grid-column: 1 / -1;
+}
+
+.shopping-match {
+  margin: 0;
+
+  & .chips {
+    justify-content: flex-start;
+  }
+}
+
+.shopping-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Messages and states ---------- */
+
+.shopping-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-h);
+}
+
+.shopping-failed,
+.shopping-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.shopping-empty {
+  padding: 28px 20px;
+  border: 1px dashed var(--accent-border);
+  border-radius: 16px;
+  align-items: center;
+  text-align: center;
+  color: var(--text-h);
+}
+
+/* ---------- The list ---------- */
+
+.shopping-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shopping-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shopping-count {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  text-align: center;
+}
+
+.shopping-items {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  list-style: none;
+  overflow: hidden;
+}
+
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-block-end: 1px solid var(--border);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+}
+
+.shopping-item-editing {
+  display: block;
+  padding: 14px;
+  background: var(--surface);
+}
+
+.shopping-checkbox {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.shopping-item-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.shopping-item-name {
+  color: var(--text-h);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.shopping-item-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.shopping-item-purchased {
+  & .shopping-item-name,
+  & .shopping-item-amount {
+    color: var(--text);
+    text-decoration: line-through;
+  }
+}
+
+.shopping-item-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.shopping-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--surface);
+    color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.shopping-icon-btn-danger:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.shopping-edit-title {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.shopping-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 600px) {
+  .shopping-page {
+    padding: 16px;
+  }
+
+  .shopping-title {
+    font-size: 28px;
+  }
+
+  .shopping-add-form,
+  .shopping-edit-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .shopping-field-name,
+  .shopping-add-btn {
+    grid-column: 1 / -1;
+  }
+
+  .shopping-edit-actions .btn {
+    flex: 1;
+  }
+}

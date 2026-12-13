@@ -379,9 +379,16 @@ code {
 
 .pantry-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.pantry-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
 .pantry-title {
