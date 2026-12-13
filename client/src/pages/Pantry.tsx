@@ -179,9 +179,14 @@ function Pantry() {
       <main className="pantry-page">
         <header className="pantry-header">
           <h1 className="pantry-title">{t('pantry.title')}</h1>
-          <Link className="pantry-back-link" to="/">
-            {t('pantry.backHome')}
-          </Link>
+          <nav className="pantry-nav">
+            <Link className="pantry-back-link" to="/shopping-list">
+              {t('home.shoppingList')}
+            </Link>
+            <Link className="pantry-back-link" to="/">
+              {t('pantry.backHome')}
+            </Link>
+          </nav>
         </header>
 
         <section className="pantry-panel" aria-labelledby="pantry-form-title">
