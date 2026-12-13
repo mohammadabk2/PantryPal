@@ -156,21 +156,14 @@
 ## 12-12-26
 **Who** Raneen
 
-- Ingredient swaps: when a recipe doesn't fit the user's diet, suggest substitutes that do, with the amount to use
-- Rules file `ingredient_swaps.json`: 38 substitutes for 24 ingredients, notes in English, Hebrew and Arabic; 18 new substitute ingredients in `ingredients.json`
-- `swaps.py`: finds what breaks the diet, picks substitutes that fit every restriction, works out the amount, and checks the whole recipe again with `diet.py`
-- `GET /api/recipes/{id}/swaps`, with the user's picks re-checked (`choose=egg:tofu`)
-- "Make it fit your diet" on the recipe page, and "Use instead" in the ingredient list
-- 51 tests: 41 without a database, 10 for the endpoint against the real database
+- Ingredient swaps: when a recipe doesn't fit the user's diet, suggest substitutes that do, with the amount to use. `swaps.py` finds what breaks the diet, picks substitutes that fit every restriction, works out the amount, and re-checks the whole recipe with `diet.py`
+- Rules in the seed file `ingredient_swaps.json` (38 substitutes for 24 ingredients, notes in English, Hebrew and Arabic); 18 new substitute ingredients in `ingredients.json`
+- Added `GET /api/recipes/{id}/swaps` (picks re-checked with `choose=egg:tofu`), "Make it fit your diet" on the recipe page and "Use instead" in the ingredient list; 51 tests
 - Wrote [swaps.md](swaps.md)
 
 **Problems / decisions**
-- Which diets a substitute fits isn't written in the rules: it comes from the substitute's `contains`, like recipe diet fit. Oat milk is offered to a vegan but not to someone gluten-free
-- Kosher meat-with-dairy isn't broken by one ingredient, so both the meat and the dairy are offered swaps
-- Checking substitutes one by one isn't enough: feta is kosher alone, but not instead of cheese in a beef chili. The whole recipe is checked again with the user's picks
-- A substitute whose amount can't be worked out in the recipe's unit isn't offered, rather than guessing
-- Optional ingredients the diet already leaves out need no swap; for vegan, vegetarian, halal and kosher they do
-- The rules stay a seed file, not a table: fixed data kept in git, no migration. The seed checks every slug in it
-- With the seed data, every recipe that breaks a diet fits it with swaps (vegan: 18 of 18)
-- Ran the seed so the new ingredients are in the database
+- Which diets a substitute fits comes from its `contains`, not the rules (like recipe diet fit): oat milk is offered to a vegan but not to someone gluten-free
+- Checking substitutes one by one isn't enough (feta is kosher alone, but not instead of cheese in a beef chili), so the whole recipe is re-checked with the user's picks. Kosher meat-with-dairy isn't broken by one ingredient, so both are offered swaps
+- A substitute whose amount can't be worked out in the recipe's unit isn't offered, rather than guessing. Optional ingredients already left out need no swap (except for vegan, vegetarian, halal and kosher)
+- The rules stay a seed file, not a table: fixed data in git, no migration. With the seed data every recipe that breaks a diet fits it with swaps (vegan: 18 of 18)
 - Still to check in the browser: the recipe page with swaps, other languages and the phone layout
