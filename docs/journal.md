@@ -156,20 +156,14 @@
 ## 12-12-26
 **Who** Raneen
 
-- Added the "I made this recipe" button: when the user cooks a recipe, the used ingredients are taken out of their pantry
-- Added a window to choose how many servings were made, with the ingredient amounts scaled to them
+- Added the "I made this recipe" button with a servings window that scales the amounts, taking the used ingredients out of the pantry
 - Added `POST /api/me/recipes/{id}/cook` and the pantry calculation (`app/recipes/cook_recipe.py`), with 22 tests
-- Designed the window and button in PantryPal green and cream, for phone and desktop, RTL and LTR
-- Translated everything into English, Hebrew and Arabic
+- Designed the window and button (green/cream, phone and desktop, RTL and LTR); translated to English, Hebrew and Arabic
 - Wrote [cooking.md](cooking.md)
 
 **Problems / decisions**
-- FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest, so food is used before it goes bad
-- Same rules as recipe matching: only linked items count, expired items aren't used, units are converted
-- Cooking never fails because the pantry is short. What couldn't be taken is shown as a note ("weren't in your pantry"), not as "missing": the user cooked it, so they had it, only the pantry records didn't
-- An item that runs out is removed, since quantities must be above 0. Quantities never go below zero
-- The pantry rows are locked during the update, so two quick presses can't take the same food twice
-- Bug found in testing: locking the rows failed because pantry items load their ingredient with an outer join. Fixed by locking only `pantry_items`
-- Bug found in testing: ingredient names in the note came in the signup language instead of the language shown. Fixed by sending `?lang`
-- Found in testing: items added without picking an ingredient (e.g. "carrot") aren't seen by recipes, and items stored in "pcs" (olive oil) can't give "2 tbsp". Both are pantry data, not bugs, but a warning for unlinked items would help
-- Tested in the app on the real database. Still to check: the amounts taken from linked items, step by step
+- FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
+- Cooking never fails on a short pantry; what couldn't be taken is shown as a note, not "missing" (the user had it, only the records didn't). Emptied items are removed
+- The pantry rows are locked during the update so two quick presses can't take the same food twice
+- Bugs fixed in testing: locking failed on the ingredient's outer join (lock only `pantry_items`); note names came in the signup language (send `?lang`)
+- Still to check: the amounts taken from linked items, step by step. A warning for unlinked or unit-mismatched items would help
