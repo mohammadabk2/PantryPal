@@ -185,3 +185,12 @@
 - A separate test database, so tests never touch the data we develop with; they refuse to run unless its name ends in `_test`. Unit tests that don't need a database still run without one
 - Each test runs inside a transaction rolled back at the end, so tests don't depend on each other and leave no data behind. Routes still call `commit()`/`rollback()` as in production; in tests these only affect a savepoint
 - Test data is created by each test, not taken from the seed, so the tests don't break when the seed changes
+
+## 13-12-26
+**Who** Mohammad
+
+- Merged Raneen's branches for the day into main 
+- Checked them together on a test branch: the whole backend suite (286 tests), the frontend build and lint, and the running app all pass
+
+**Problems / decisions**
+- The `pantrypal_test` database only exists on database volumes created after that branch; on older ones, make it and `backend/.env.test` (from the example) once
