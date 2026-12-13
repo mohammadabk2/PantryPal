@@ -131,6 +131,18 @@ Most tables also have `created_at` and/or `updated_at`.
 | a recipe | its ingredients, tags and ratings go too |
 | an ingredient | blocked if a recipe uses it; pantry items linked to it are unlinked, not deleted |
 
+## Test database
+
+The API tests use a separate database, `pantrypal_test`, on the same PostgreSQL server.
+Docker creates it with the dev database when the volume is new (`docker/postgres-init/`).
+
+- **Same tables as dev:** the tests run `alembic upgrade head` on it before they start.
+- **Never the dev data:** the tests refuse to run if the database name doesn't end in `_test`.
+- **Empty for every test:** each test runs in a transaction that is rolled back at the end.
+- **No seed data:** each test adds the rows it needs.
+
+Setup and running: [backend README](../backend/README.md#tests).
+
 ## Not here yet
 
 Products, stores and prices (B3/B4) will add tables here.

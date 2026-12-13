@@ -152,3 +152,21 @@
 - Food counts as expiring within 7 days. Urgencies are added up, not averaged, so using more expiring food never lowers the score
 - Resetting tastes keeps the user's diet, ratings and pantry
 - Tested the pantry, recipes and settings on the real database
+
+## 13-12-26
+**Who:** Raneen
+
+- Set up automated API tests (pytest) that run against a separate PostgreSQL database, `pantrypal_test`
+- Docker creates `pantrypal_test` next to the dev database when the volume is new
+- Test settings live in `backend/.env.test` (git-ignored), copied from `backend/.env.test.example`
+- The tests run `alembic upgrade head` on the test database at the start, so its tables always match the current branch
+- Added shared fixtures in `backend/tests/conftest.py`: a `TestClient`, a database session, and helpers that register and log in test users
+- Overrode the `get_db` dependency so API requests in tests use the test database
+- Wrote 44 API tests: health check (5) and pantry items (39): login, add, merge, list, edit, delete, validation, and one user not seeing another's items
+- All 129 tests pass (44 API + 85 unit), also in random order
+
+**Problems / decisions**
+- A separate test database, so tests never touch the data we develop with. The tests refuse to run if the database name doesn't end in `_test`
+- Each test runs inside a transaction that is rolled back at the end, so tests don't depend on each other and leave no data behind. Routes still call `commit()` and `rollback()` as in production; in tests these only affect a savepoint
+- Unit tests that don't need a database still run without a test database
+- Test data is created by each test, not taken from the seed, so the tests don't break when the seed changes
