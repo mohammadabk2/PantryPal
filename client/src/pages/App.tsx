@@ -30,6 +30,9 @@ function App() {
               <button className="btn" onClick={() => navigate('/pantry')}>
                 {t('home.pantry')}
               </button>
+              <button className="btn" onClick={() => navigate('/shopping-list')}>
+                {t('home.shoppingList')}
+              </button>
               <button className="btn" onClick={() => navigate('/recipes')}>
                 {t('home.recipes')}
               </button>

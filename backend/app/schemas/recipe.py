@@ -91,3 +91,39 @@ class RecipeSwaps(BaseModel):
     # The recipe checked again with the chosen (else first) option of each ingredient.
     fits_with_swaps: bool
     still_broken: list[DietaryRestriction]
+
+
+class CookRequest(BaseModel):
+    """Body of POST /api/me/recipes/{id}/cook ("I made this recipe")."""
+
+    # How many servings the user made. The recipe's amounts are scaled to this.
+    servings: Annotated[int, Field(ge=1, le=50)]
+
+
+class CookedPantryItem(BaseModel):
+    """One pantry item that cooking took food from."""
+
+    id: uuid.UUID
+    name: str
+    unit: Unit  # the item's own unit; `used` and `left` are in it
+    used: Decimal  # how much was taken
+    left: Decimal  # what remains; 0 means the item ran out and was removed
+
+
+class NotTakenIngredient(BaseModel):
+    """Part of a recipe ingredient the pantry didn't have, so nothing was taken for it."""
+
+    ingredient: IngredientRead
+    quantity: Decimal  # how much is missing, scaled to the servings made
+    unit: Unit  # the recipe's unit
+
+
+class CookResult(BaseModel):
+    """Response of POST /api/me/recipes/{id}/cook."""
+
+    recipe_id: uuid.UUID
+    servings: int
+    # Only the items that changed. Empty if the pantry had none of the ingredients.
+    pantry_items: list[CookedPantryItem]
+    # Missing from the pantry, not enough of it, or in units that can't be compared.
+    not_taken: list[NotTakenIngredient]

@@ -58,6 +58,7 @@ OCR results will be reviewed and corrected by the user when necessary.
 ### 5.2 Expiration Date Tracking
 PantryPal will identify products approaching their expiration dates and display reminders.
 The system will prioritize these products when recommending recipes, encouraging users to consume available food before it expires.
+When the user marks a recipe as cooked ("I made this recipe"), the quantities used are taken out of the pantry automatically, starting with the products that expire soonest (FEFO: First Expired, First Out). See [docs/cooking.md](docs/cooking.md).
 Expiration dates will be based on user-provided information or clearly identified estimates rather than guaranteed predictions of food safety.
 
 ### 5.3 AI-Powered Recipe Recommendation
@@ -86,6 +87,8 @@ After selecting recipes or creating a weekly meal plan, PantryPal will calculate
 The system will compare these requirements with the household inventory and automatically generate a shopping list containing missing quantities.
 For example, if a recipe requires four eggs and the user already has two, the application will add only the missing quantity.
 Where supermarket package sizes differ from the required quantities, the system will account for purchasable package units. Shopping lists will be generated from the selected meal plan and adjusted to exclude ingredients already available in sufficient quantities.
+
+Implemented so far: a shopping list page where users add, edit, delete and tick off items; adding a recipe's missing ingredients after previewing them (only the missing quantities, scaled to the servings, using the same pantry check as the recipe page); merging duplicate items, with unit conversion; and moving bought items into the pantry. See [docs/shopping-list.md](docs/shopping-list.md). Package sizes and meal plans come later.
 
 ### 5.6 Supermarket Price Comparison
 PantryPal will scrape relevant websites and returning structured JSON with food product details, prices, and source attribution.

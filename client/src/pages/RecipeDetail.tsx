@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import CookRecipeModal from '../components/CookRecipeModal'
 import LanguageSwitcher from '../components/LanguageSwitcher'
+import MissingIngredientsModal from '../components/MissingIngredientsModal'
 import SwapSuggestions from '../components/SwapSuggestions'
 import { ApiError } from '../api/client'
 import {
+  cookRecipe,
   deleteRating,
   getRecipe,
   getRecipeSwaps,
   rateRecipe,
+  type CookResult,
   type Recipe,
   type RecipeIngredient,
   type RecipeSwaps,
@@ -42,6 +46,11 @@ function RecipeContent({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0) // bump to load again
   const [saving, setSaving] = useState(false)
   const [ratingFailed, setRatingFailed] = useState(false)
+  const [shopping, setShopping] = useState(false) // the missing-ingredients window is open
+  const [addedToList, setAddedToList] = useState(false)
+  const [cooking, setCooking] = useState(false) // the "I made this recipe" modal is open
+  // The last "I made this recipe", and the language its ingredient names are in.
+  const [cooked, setCooked] = useState<{ result: CookResult; lang: string } | null>(null)
   // Ingredient swaps, for a recipe that doesn't fit the user's diet. Original slug -> picked substitute.
   const [swapChoices, setSwapChoices] = useState<Record<string, string>>({})
   // Kept with the request it answers, so "checking" is just "the last answer is for other choices".
@@ -103,6 +112,15 @@ function RecipeContent({ id }: { id: string }) {
     } finally {
       setSaving(false)
     }
+  }
+
+  // Errors are shown by the modal, which stays open so the user can try again.
+  async function confirmCooked(servings: number) {
+    const result = await cookRecipe(id, servings, lang)
+    setCooking(false)
+    setCooked({ result, lang })
+    // Load again: the ingredient statuses now reflect the smaller pantry.
+    setAttempt((current) => current + 1)
   }
 
   const backLink = (
@@ -195,7 +213,79 @@ function RecipeContent({ id }: { id: string }) {
           ))}
         </ul>
         <p className="field-hint">{t('recipe.checkLabels')}</p>
+        <div className="recipe-actions">
+          <button
+            className="recipe-shop-btn"
+            type="button"
+            onClick={() => {
+              setAddedToList(false)
+              setShopping(true)
+            }}
+          >
+            <svg className="recipe-shop-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
+              <circle cx="9" cy="19" r="1.5" />
+              <circle cx="17" cy="19" r="1.5" />
+            </svg>
+            {t('missing.button')}
+          </button>
+        </div>
+        <div className="recipe-cook">
+          <button
+            className="recipe-cook-btn"
+            type="button"
+            onClick={() => {
+              setCooked(null)
+              setCooking(true)
+            }}
+          >
+            <svg className="recipe-cook-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5 10 17.5 19 7" />
+            </svg>
+            {t('cook.button')}
+          </button>
+        </div>
+        {addedToList && (
+          <p className="recipe-notice recipe-notice-good" role="status">
+            {t('missing.added')}{' '}
+            <Link className="recipes-link" to="/shopping-list">
+              {t('missing.viewList')}
+            </Link>
+          </p>
+        )}
+        {/* Hidden after a language change: its names are in the old language. */}
+        {cooked && cooked.lang === lang && (
+          <div className="recipe-notice recipe-notice-good" role="status">
+            <p>{t('cook.done')}</p>
+            {cooked.result.not_taken.length > 0 && (
+              // Not "missing": they cooked it, so they had these. The pantry just didn't list them.
+              <p className="recipe-cook-not-listed">
+                {t('cook.notInPantry', {
+                  names: [...new Set(cooked.result.not_taken.map((n) => n.ingredient.name))].join(', '),
+                })}
+              </p>
+            )}
+          </div>
+        )}
       </section>
+
+      {shopping && (
+        <MissingIngredientsModal
+          recipe={recipe}
+          onAdded={() => {
+            setShopping(false)
+            setAddedToList(true)
+          }}
+          onClose={() => setShopping(false)}
+        />
+      )}
+      {cooking && (
+        <CookRecipeModal
+          recipe={recipe}
+          onConfirm={confirmCooked}
+          onClose={() => setCooking(false)}
+        />
+      )}
 
       <section className="recipe-section" aria-labelledby="recipe-steps">
         <h2 id="recipe-steps">{t('recipe.steps')}</h2>
