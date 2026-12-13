@@ -144,6 +144,9 @@ Most tables also have `created_at` and/or `updated_at`.
 | a recipe | its ingredients, tags and ratings go too |
 | an ingredient | blocked if a recipe uses it; pantry items and shopping list items linked to it are unlinked, not deleted |
 
+Pantry items are also deleted when "I made this recipe" uses them up, since `quantity` must be
+above 0 (see [cooking.md](cooking.md)).
+
 ## Not here yet
 
 Products, stores and prices (B3/B4) will add tables here.

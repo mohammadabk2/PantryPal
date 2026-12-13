@@ -156,6 +156,18 @@
 ## 12-12-26
 **Who** Raneen
 
+- Added the "I made this recipe" button with a servings window that scales the amounts, taking the used ingredients out of the pantry
+- Added `POST /api/me/recipes/{id}/cook` and the pantry calculation (`app/recipes/cook_recipe.py`), with 22 tests
+- Designed the window and button (green/cream, phone and desktop, RTL and LTR); translated to English, Hebrew and Arabic
+- Wrote [cooking.md](cooking.md)
+
+**Problems / decisions**
+- FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
+- Cooking never fails on a short pantry; what couldn't be taken is shown as a note, not "missing" (the user had it, only the records didn't). Emptied items are removed
+- The pantry rows are locked during the update so two quick presses can't take the same food twice
+- Bugs fixed in testing: locking failed on the ingredient's outer join (lock only `pantry_items`); note names came in the signup language (send `?lang`)
+- Still to check: the amounts taken from linked items, step by step. A warning for unlinked or unit-mismatched items would help
+
 - C2: built the shopping list, connected to the pantry and the recipes
 - Backend: `shopping_list_items` table and migration, schemas, CRUD endpoints, adding a recipe's missing ingredients, buying into the pantry, clearing bought items
 - Frontend: shopping list page, item component (tick, edit, delete), "Add missing to shopping list" button and preview window on the recipe page, links from home, pantry and recipes

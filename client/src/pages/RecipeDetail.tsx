@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import CookRecipeModal from '../components/CookRecipeModal'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import MissingIngredientsModal from '../components/MissingIngredientsModal'
 import { ApiError } from '../api/client'
 import {
+  cookRecipe,
   deleteRating,
   getRecipe,
   rateRecipe,
+  type CookResult,
   type Recipe,
   type RecipeIngredient,
 } from '../api/recipes'
@@ -40,6 +43,9 @@ function RecipeContent({ id }: { id: string }) {
   const [ratingFailed, setRatingFailed] = useState(false)
   const [shopping, setShopping] = useState(false) // the missing-ingredients window is open
   const [addedToList, setAddedToList] = useState(false)
+  const [cooking, setCooking] = useState(false) // the "I made this recipe" modal is open
+  // The last "I made this recipe", and the language its ingredient names are in.
+  const [cooked, setCooked] = useState<{ result: CookResult; lang: string } | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -74,6 +80,15 @@ function RecipeContent({ id }: { id: string }) {
     } finally {
       setSaving(false)
     }
+  }
+
+  // Errors are shown by the modal, which stays open so the user can try again.
+  async function confirmCooked(servings: number) {
+    const result = await cookRecipe(id, servings, lang)
+    setCooking(false)
+    setCooked({ result, lang })
+    // Load again: the ingredient statuses now reflect the smaller pantry.
+    setAttempt((current) => current + 1)
   }
 
   const backLink = (
@@ -162,6 +177,21 @@ function RecipeContent({ id }: { id: string }) {
             {t('missing.button')}
           </button>
         </div>
+        <div className="recipe-cook">
+          <button
+            className="recipe-cook-btn"
+            type="button"
+            onClick={() => {
+              setCooked(null)
+              setCooking(true)
+            }}
+          >
+            <svg className="recipe-cook-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5 10 17.5 19 7" />
+            </svg>
+            {t('cook.button')}
+          </button>
+        </div>
         {addedToList && (
           <p className="recipe-notice recipe-notice-good" role="status">
             {t('missing.added')}{' '}
@@ -169,6 +199,20 @@ function RecipeContent({ id }: { id: string }) {
               {t('missing.viewList')}
             </Link>
           </p>
+        )}
+        {/* Hidden after a language change: its names are in the old language. */}
+        {cooked && cooked.lang === lang && (
+          <div className="recipe-notice recipe-notice-good" role="status">
+            <p>{t('cook.done')}</p>
+            {cooked.result.not_taken.length > 0 && (
+              // Not "missing": they cooked it, so they had these. The pantry just didn't list them.
+              <p className="recipe-cook-not-listed">
+                {t('cook.notInPantry', {
+                  names: [...new Set(cooked.result.not_taken.map((n) => n.ingredient.name))].join(', '),
+                })}
+              </p>
+            )}
+          </div>
         )}
       </section>
 
@@ -180,6 +224,13 @@ function RecipeContent({ id }: { id: string }) {
             setAddedToList(true)
           }}
           onClose={() => setShopping(false)}
+        />
+      )}
+      {cooking && (
+        <CookRecipeModal
+          recipe={recipe}
+          onConfirm={confirmCooked}
+          onClose={() => setCooking(false)}
         />
       )}
 

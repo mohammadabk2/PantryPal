@@ -111,6 +111,7 @@ sudo docker compose down
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}` |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
+| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of |
 | GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) |
 | GET    | `/api/me/shopping-list-items` | List the shopping list: items still to buy first, then bought ones |
 | POST   | `/api/me/shopping-list-items` | Add an item, merging into a matching item already on the list (not yet bought) |

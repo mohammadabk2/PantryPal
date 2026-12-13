@@ -271,8 +271,108 @@
   }
 }
 
+/* ---------- "I made this recipe" ---------- */
+
+/* PantryPal green, like the modal it opens (cookRecipeModal.css). */
+.recipe-cook {
+  --cook-green: #34583a;
+  --cook-green-hover: #26462d;
+  --cook-on-green: #fff;
+  --cook-focus: #8aab60;
+
+  display: flex;
+  margin-block-start: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .recipe-cook {
+    --cook-green: #8aab60;
+    --cook-green-hover: #9dbd72;
+    --cook-on-green: #14200f;
+  }
+}
+
+:root[data-theme='dark'] .recipe-cook {
+  --cook-green: #8aab60;
+  --cook-green-hover: #9dbd72;
+  --cook-on-green: #14200f;
+}
+
+.recipe-cook-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-block: 12px;
+  padding-inline: 20px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cook-green);
+  color: var(--cook-on-green);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 2px 6px #28452b26;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms,
+    box-shadow 150ms,
+    transform 150ms;
+
+  &:hover {
+    background: var(--cook-green-hover);
+    box-shadow: 0 4px 12px #28452b40;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--cook-focus);
+    outline-offset: 3px;
+  }
+}
+
+.recipe-cook-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phone: full width, easy to reach. */
+@media (max-width: 600px) {
+  .recipe-cook-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-cook-btn {
+    transition: none;
+  }
+}
+
+/* Success message after cooking. */
 .recipe-notice-good {
   border-color: var(--success);
   background: none;
   color: var(--success);
+}
+
+.recipe-notice-good p {
+  margin: 0;
+}
+
+/* The soft note under "Your pantry was updated": information, not an error. */
+.recipe-notice-good .recipe-cook-not-listed {
+  margin-block-start: 6px;
+  color: var(--text);
+  font-size: 0.9em;
 }
