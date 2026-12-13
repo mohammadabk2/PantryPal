@@ -157,14 +157,11 @@
 **Who** Raneen
 
 - Vegan versions of recipes (A1c): vegan malabi, vegan overnight oats and a chickpea flour omelette, with titles and steps in English, Hebrew and Arabic
-- 18 plant-based ingredients in `ingredients.json` (soy milk, plant-based yogurt, chickpea flour, nutritional yeast, maple syrup, ...), the same list as the ingredient swaps branch
-- 26 tests in `test_vegan_recipes.py`: translations, nothing a vegan can't eat, diet filtering and pantry matching
+- Added 18 plant-based ingredients to `ingredients.json` (soy milk, plant-based yogurt, chickpea flour, ...), the same list as the ingredient swaps branch; 26 tests in `test_vegan_recipes.py` (translations, diet filtering, pantry matching)
 - Ran the seed: 29 recipes, and a vegan user now sees 11 of them instead of 8
 
 **Problems / decisions**
-- A vegan version is a separate recipe, not a flag on the original: diet fit stays worked out from ingredients, and the steps can differ (soy and coconut milk, chickpea flour instead of eggs)
-- The vegan recipes use no optional animal ingredients, because vegans can't leave them out
-- Steps don't name the optional nuts, so nut-free users can skip them
+- A vegan version is a separate recipe, not a flag on the original: diet fit stays worked out from ingredients, and the steps can differ. The recipes use no optional animal ingredients (vegans can't leave them out); steps don't name the optional nuts, so nut-free users can skip them
 - The vegan overnight oats still have gluten (regular rolled oats); the chickpea omelette fits every restriction
 - Cow's milk in the pantry doesn't count as soy milk: matching is by ingredient
 
