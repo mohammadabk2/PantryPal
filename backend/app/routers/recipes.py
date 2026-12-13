@@ -10,23 +10,27 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.dependencies import CurrentUser
-from app.models import PantryItem, Recipe, RecipeRating, RecipeTag
+from app.models import Ingredient, PantryItem, Recipe, RecipeRating, RecipeTag
 from app.recipes.cook_recipe import PantryLot, Used, cook
 from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, PantryStock, match
+from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
 from app.recipes.units import Unit
 from app.recommendations.weights import get_dietary_restrictions
 from app.schemas.recipe import (
     CookedPantryItem,
     CookRequest,
     CookResult,
+    IngredientSwapsRead,
     NotTakenIngredient,
     IngredientRead,
     RatingUpdate,
     RecipeDetail,
     RecipeIngredientRead,
     RecipeSummary,
+    RecipeSwaps,
+    SwapOptionRead,
 )
 from app.schemas.recipe import RecipeRating as RecipeRatingRead
 
@@ -132,6 +136,71 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
         steps=pick(recipe.steps, lang) or [],
         ingredients=ingredients,
         rating=RecipeRatingRead(average=float(average) if average is not None else None, count=count, mine=mine),
+    )
+
+
+@router.get("/recipes/{recipe_id}/swaps", response_model=RecipeSwaps)
+def get_recipe_swaps(
+    recipe_id: uuid.UUID,
+    user: CurrentUser,
+    db: DB,
+    lang: Lang,
+    choose: Annotated[
+        list[str] | None,
+        Query(description="The user's picks, as original:substitute slugs, e.g. egg:tofu"),
+    ] = None,
+):
+    """Substitutes for the ingredients that break the user's diet. Changes nothing.
+
+    The logic is in app/recipes/swaps.py; the rules in app/seed/data/ingredient_swaps.json.
+    """
+    recipe = _get_recipe(db, recipe_id)
+    restrictions = get_dietary_restrictions(db, user.id)
+    # Every ingredient, since any of them can be a substitute. Fine for hundreds of rows.
+    by_slug = {i.slug: i for i in db.scalars(select(Ingredient))}
+    infos = {
+        slug: IngredientInfo(slug, frozenset(i.contains), Unit(i.default_unit)) for slug, i in by_slug.items()
+    }
+    lines = [
+        RecipeLine(
+            ri.ingredient.slug,
+            frozenset(ri.ingredient.contains),
+            ri.quantity,
+            Unit(ri.unit) if ri.unit else None,
+            ri.optional,
+        )
+        for ri in recipe.ingredients
+    ]
+    choices = dict(c.split(":", 1) for c in choose or [] if ":" in c)
+    plan = suggest_swaps(lines, restrictions, infos, choices=choices)
+
+    def read(i: Ingredient) -> IngredientRead:
+        return IngredientRead(id=i.id, slug=i.slug, name=pick(i.name, lang), default_unit=i.default_unit)
+
+    amounts = {line.slug: (line.quantity, line.unit) for line in lines}
+    return RecipeSwaps(
+        recipe_id=recipe.id,
+        restrictions=sorted(restrictions, key=lambda r: r.value),
+        ingredients=[
+            IngredientSwapsRead(
+                ingredient=read(by_slug[found.slug]),
+                quantity=amounts[found.slug][0],
+                unit=amounts[found.slug][1],
+                breaks=sorted(found.breaks, key=lambda r: r.value),
+                options=[
+                    SwapOptionRead(
+                        ingredient=read(by_slug[o.slug]),
+                        quantity=o.quantity,
+                        unit=o.unit,
+                        note=pick(dict(o.note), lang) if o.note else None,
+                    )
+                    for o in found.options
+                ],
+            )
+            for found in plan.ingredients
+        ],
+        fits_with_swaps=plan.fits_with_swaps,
+        still_broken=sorted(plan.still_broken, key=lambda r: r.value),
     )
 
 

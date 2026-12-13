@@ -109,6 +109,7 @@ sudo docker compose down
 | GET    | `/api/ingredients?q=egg` | Search ingredients by name in any language (for autocomplete) |
 | GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=false` (include recipes that don't fit the user's diet, hidden by default) |
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
+| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu` |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}` |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
 | POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of |

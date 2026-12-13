@@ -74,6 +74,8 @@ Machine learning techniques, such as content-based ranking or a lightweight clas
 An LLM-powered chatbot will let users ask questions about their pantry, request recipe variations, explore ingredient substitutions, and receive natural-language cooking instructions. Where authorized, the chatbot will use relevant structured household data supplied by PantryPal rather than assume an external LLM knows the user's inventory or purchasing history.
 Generated recipes will be checked against structured ingredient and dietary constraints where possible.
 
+Implemented so far: when a recipe doesn't fit the user's diet, PantryPal suggests substitutes for the ingredients that break it (for example flaxseed instead of egg for a vegan, tamari instead of soy sauce for gluten-free), with the amount to use. The substitutes are checked against all of the user's restrictions, and the whole recipe is checked again with them. See [docs/swaps.md](docs/swaps.md).
+
 ### 5.4 Personalized Weekly Meal Planning
 Users will be able to create weekly meal plans according to household size, food preferences, available ingredients, and an optional grocery budget.
 The system will recommend meals that reuse existing ingredients and reduce unnecessary purchases.

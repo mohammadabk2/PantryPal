@@ -63,6 +63,36 @@ class RatingUpdate(BaseModel):
     rating: Annotated[int, Field(ge=1, le=5)]
 
 
+class SwapOptionRead(BaseModel):
+    """A substitute for one ingredient, with the amount to use instead."""
+
+    ingredient: IngredientRead
+    quantity: Decimal | None  # None when the original is "to taste"
+    unit: Unit | None
+    note: str | None  # how to use it, in the requested language
+
+
+class IngredientSwapsRead(BaseModel):
+    """A recipe ingredient that breaks the user's diet, and what can replace it."""
+
+    ingredient: IngredientRead
+    quantity: Decimal | None  # as the recipe has it
+    unit: Unit | None
+    breaks: list[DietaryRestriction]
+    options: list[SwapOptionRead]  # best first; empty when nothing fits
+
+
+class RecipeSwaps(BaseModel):
+    """GET /api/recipes/{id}/swaps. Suggestions only: the recipe itself isn't changed."""
+
+    recipe_id: uuid.UUID
+    restrictions: list[DietaryRestriction]  # the user's
+    ingredients: list[IngredientSwapsRead]  # in recipe order
+    # The recipe checked again with the chosen (else first) option of each ingredient.
+    fits_with_swaps: bool
+    still_broken: list[DietaryRestriction]
+
+
 class CookRequest(BaseModel):
     """Body of POST /api/me/recipes/{id}/cook ("I made this recipe")."""
 
