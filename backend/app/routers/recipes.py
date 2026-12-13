@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -10,12 +11,17 @@ from sqlalchemy.orm import Session, selectinload
 from app.database import get_db
 from app.dependencies import CurrentUser
 from app.models import PantryItem, Recipe, RecipeRating, RecipeTag
+from app.recipes.cook_recipe import PantryLot, Used, cook
 from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, PantryStock, match
 from app.recipes.units import Unit
 from app.recommendations.weights import get_dietary_restrictions
 from app.schemas.recipe import (
+    CookedPantryItem,
+    CookRequest,
+    CookResult,
+    NotTakenIngredient,
     IngredientRead,
     RatingUpdate,
     RecipeDetail,
@@ -150,3 +156,77 @@ def unrate_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB):
     db.execute(delete(RecipeRating).where(RecipeRating.user_id == user.id, RecipeRating.recipe_id == recipe_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/me/recipes/{recipe_id}/cook", response_model=CookResult)
+def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: DB, lang: Lang):
+    """"I made this recipe": take the ingredients for `servings` servings out of the user's pantry,
+    and say what was taken and what the pantry didn't have.
+
+    Uses the same ingredients the recipe page shows (left-out optional ones aren't taken).
+    Whatever the pantry is short of is skipped; see app/recipes/cook_recipe.py.
+    """
+    recipe = _get_recipe(db, recipe_id)
+    restrictions = get_dietary_restrictions(db, user.id)
+    ingredients = [
+        Used(ri.ingredient_id, ri.quantity, Unit(ri.unit) if ri.unit else None)
+        for ri in recipe.ingredients
+        if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
+    ]
+
+    # Lock the user's items, so two "I made this" at once can't both take the same food.
+    items = {
+        p.id: p
+        for p in db.scalars(
+            select(PantryItem)
+            .where(
+                PantryItem.user_id == user.id,
+                PantryItem.ingredient_id.in_({u.ingredient_id for u in ingredients}),
+            )
+            # Only pantry_items: the item's ingredient comes with an outer join (lazy="joined"),
+            # and Postgres can't lock that side of it.
+            .with_for_update(of=PantryItem)
+        )
+    }
+    changes = cook(
+        ingredients,
+        [PantryLot(p.id, p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date) for p in items.values()],
+        body.servings,
+        recipe.servings,
+        date.today(),
+    )
+
+    def cooked(item: PantryItem, left: Decimal) -> CookedPantryItem:
+        return CookedPantryItem(
+            id=item.id, name=item.name, unit=Unit(item.unit), used=item.quantity - left, left=left
+        )
+
+    pantry_items = []
+    for item_id, left in changes.updated.items():
+        pantry_items.append(cooked(items[item_id], left))
+        items[item_id].quantity = left
+    for item_id in changes.removed:
+        pantry_items.append(cooked(items[item_id], Decimal(0)))
+        db.delete(items[item_id])
+    db.commit()
+
+    by_id = {ri.ingredient_id: ri.ingredient for ri in recipe.ingredients}
+    not_taken = [
+        NotTakenIngredient(
+            ingredient=IngredientRead(
+                id=by_id[n.ingredient_id].id,
+                slug=by_id[n.ingredient_id].slug,
+                name=pick(by_id[n.ingredient_id].name, lang),
+                default_unit=by_id[n.ingredient_id].default_unit,
+            ),
+            quantity=n.quantity.quantize(Decimal("0.001")),
+            unit=n.unit,
+        )
+        for n in changes.not_taken
+    ]
+    return CookResult(
+        recipe_id=recipe.id,
+        servings=body.servings,
+        pantry_items=sorted(pantry_items, key=lambda c: c.name.lower()),
+        not_taken=not_taken,
+    )

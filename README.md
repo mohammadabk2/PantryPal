@@ -58,6 +58,7 @@ OCR results will be reviewed and corrected by the user when necessary.
 ### 5.2 Expiration Date Tracking
 PantryPal will identify products approaching their expiration dates and display reminders.
 The system will prioritize these products when recommending recipes, encouraging users to consume available food before it expires.
+When the user marks a recipe as cooked ("I made this recipe"), the quantities used are taken out of the pantry automatically, starting with the products that expire soonest (FEFO: First Expired, First Out). See [docs/cooking.md](docs/cooking.md).
 Expiration dates will be based on user-provided information or clearly identified estimates rather than guaranteed predictions of food safety.
 
 ### 5.3 AI-Powered Recipe Recommendation
