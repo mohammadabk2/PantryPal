@@ -111,6 +111,14 @@ sudo docker compose down
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}` |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
+| GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) |
+| GET    | `/api/me/shopping-list-items` | List the shopping list: items still to buy first, then bought ones |
+| POST   | `/api/me/shopping-list-items` | Add an item, merging into a matching item already on the list (not yet bought) |
+| POST   | `/api/me/shopping-list-items/from-recipe/{recipe_id}` | Add what the pantry is missing for a recipe. Optional `servings=`; `{"ingredient_ids": [...]}` limits which are added |
+| POST   | `/api/me/shopping-list-items/purchase` | Mark ticked-off items as bought, `{"item_ids": [...], "add_to_pantry": true}`. Bought items also go into the pantry |
+| PATCH  | `/api/me/shopping-list-items/{item_id}` | Partially update an item (`purchased` only ticks it; use `/purchase` to also fill the pantry) |
+| DELETE | `/api/me/shopping-list-items/{item_id}` | Delete an item |
+| DELETE | `/api/me/shopping-list-items/purchased` | Remove every item already bought |
 
 Pantry item endpoints require `Authorization: Bearer <token>` and only access items belonging to the logged-in user. For `PATCH`, omitted fields remain unchanged; `expiration_date`, `barcode` and `ingredient_id` can be set to `null` to clear them. `unit` is one of `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Only pantry items with an `ingredient_id` count when recipes are compared with the pantry.
 
