@@ -34,6 +34,14 @@ class IngredientSeed(Strict):
     _languages = field_validator("name")(_check_languages)
 
 
+class IngredientPriceSeed(Strict):
+    """ingredient_prices.json: a representative price for one ingredient (ILS per `unit`)."""
+
+    ingredient: Slug
+    price: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
+    unit: Unit
+
+
 class RecipeIngredientSeed(Strict):
     slug: Slug
     quantity: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None

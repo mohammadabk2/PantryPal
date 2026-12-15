@@ -12,12 +12,15 @@ from decimal import Decimal
 
 from app.models import Feature
 from app.recipes.pantry_match import Match, Status
+from app.recipes.units import Unit, convert
 from app.recommendations.weights import NEGATIVE_FEATURES
 
 # Food expiring in this many days or more isn't urgent.
 EXPIRING_WINDOW_DAYS = 7
 # Needing this many ingredients or more counts as fully missing.
 MAX_MISSING = 5
+# A shopping bill (ILS) this large or more counts as fully expensive.
+MAX_COST = 60.0
 # Other users' ratings are averaged with this many imaginary ratings of 3, so that a single
 # 5-star rating doesn't beat many ratings of 4.5.
 NEUTRAL_RATING = 3
@@ -31,6 +34,9 @@ class RecipeItem:
     quantity: Decimal | None  # what the recipe needs; None means "to taste"
     optional: bool
     match: Match
+    # ILS to buy what the pantry is short of for this ingredient. 0 if nothing need be bought;
+    # None if it can't be priced (no price, or the price is in an incomparable unit).
+    buy_cost: float | None = None
 
 
 @dataclass(frozen=True)
@@ -111,6 +117,45 @@ def missing_value(items: Iterable[RecipeItem]) -> float:
     return min(1.0, to_buy / MAX_MISSING)
 
 
+def item_buy_cost(
+    quantity: Decimal | None,
+    unit: Unit | None,
+    item_match: Match,
+    price: Decimal | None,
+    price_unit: Unit | None,
+) -> float | None:
+    """ILS to buy what the pantry is short of for one ingredient (see RecipeItem.buy_cost).
+
+    `quantity`/`unit`: what the recipe needs. `price`: ILS per one `price_unit` of the ingredient.
+    Returns 0 when nothing need be bought (have, staple, or amounts can't be compared), and None
+    when the shortfall can't be priced.
+    """
+    if price is None or price_unit is None:
+        return None
+    if item_match.status == Status.MISSING:
+        amount = quantity
+    elif item_match.status == Status.NOT_ENOUGH:
+        amount = item_match.missing_quantity
+    else:
+        return 0.0  # have, staple, unknown: nothing to buy, or can't tell
+    if amount is None or unit is None:
+        return None  # "to taste" with no amount: can't price
+    converted = convert(amount, unit, price_unit)
+    if converted is None:
+        return None  # the price is in a different kind of unit (e.g. price per kg, recipe in ml)
+    return float(converted * price)
+
+
+def cost_value(items: Iterable[RecipeItem]) -> float:
+    """What the recipe's missing ingredients would cost to buy, from 0 to 1.
+
+    The bill is the sum of each required ingredient's buy_cost; unpriced ingredients are left out,
+    so partial price coverage still gives a signal. MAX_COST or more maps to 1.
+    """
+    bill = sum(i.buy_cost for i in items if not i.optional and i.buy_cost is not None)
+    return min(1.0, bill / MAX_COST)
+
+
 def feature_values(
     items: Sequence[RecipeItem],
     tags: Sequence[str],
@@ -124,7 +169,7 @@ def feature_values(
         Feature.LIKES: likes_value(tags, tag_weights),
         Feature.RATING: rating_value(ratings),
         Feature.MISSING: missing_value(items),
-        Feature.COST: 0.0,  # until we have prices linked to ingredients
+        Feature.COST: cost_value(items),
     }
 
 

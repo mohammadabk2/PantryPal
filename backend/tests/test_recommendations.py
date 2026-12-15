@@ -54,10 +54,10 @@ def stock_for(ing, quantity="5", days=None):
     return PantryStock(ing.id, D(quantity), Unit.PCS, expiry)
 
 
-def rank(recipes, stock, *, ratings=UNRATED, restrictions=(), tag_weights=None, limit=20):
+def rank(recipes, stock, *, ratings=UNRATED, restrictions=(), tag_weights=None, prices=None, limit=20):
     pairs = [(r, ratings) for r in recipes]
     diet = {DietaryRestriction(r) for r in restrictions}
-    return _rank(pairs, stock, diet, tag_weights or {}, DEFAULT_FEATURE_WEIGHTS, "en", TODAY, limit)
+    return _rank(pairs, stock, diet, tag_weights or {}, DEFAULT_FEATURE_WEIGHTS, prices or {}, "en", TODAY, limit)
 
 
 def test_higher_scoring_recipes_come_first():
@@ -108,6 +108,26 @@ def test_a_liked_tag_raises_the_score():
 
     assert liked.score.total > plain.score.total
     assert liked.score.contributions[Feature.LIKES] > plain.score.contributions[Feature.LIKES]
+
+
+def test_a_cheaper_recipe_outranks_a_pricier_one():
+    cheap_ing = ingredient("cheap")
+    pricey_ing = ingredient("pricey")
+    # Neither is in the pantry, so both must be bought; only the price differs.
+    prices = {cheap_ing.id: (D("1.00"), Unit.PCS), pricey_ing.id: (D("50.00"), Unit.PCS)}
+
+    [cheap] = rank([recipe("cheap", cheap_ing)], stock=[], prices=prices)
+    [pricey] = rank([recipe("pricey", pricey_ing)], stock=[], prices=prices)
+
+    assert cheap.score.total > pricey.score.total
+    # Cost is a negative factor, so the pricier recipe's cost contribution is more negative.
+    assert cheap.score.contributions[Feature.COST] > pricey.score.contributions[Feature.COST]
+
+
+def test_cost_is_zero_without_prices():
+    ing = ingredient("unpriced")
+    [rec] = rank([recipe("r", ing)], stock=[])  # no prices passed
+    assert rec.score.contributions[Feature.COST] == 0
 
 
 def test_empty_when_no_recipes():

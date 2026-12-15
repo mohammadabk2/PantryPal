@@ -18,10 +18,11 @@ from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, PantryStock, match
 from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
 from app.recipes.units import Unit
-from app.recommendations.scoring import Ratings, RecipeItem, feature_values, score
+from app.recommendations.scoring import Ratings, RecipeItem, feature_values, item_buy_cost, score
 from app.recommendations.weights import (
     get_dietary_restrictions,
     get_feature_weights,
+    get_ingredient_prices,
     get_tag_weights,
 )
 from app.schemas.recipe import (
@@ -114,6 +115,7 @@ def _rank(
     restrictions,
     tag_weights,
     feature_weights,
+    prices: dict[uuid.UUID, tuple[Decimal, Unit]],
     lang: str,
     today: date,
     limit: int,
@@ -128,19 +130,21 @@ def _rank(
         summary = _summary(recipe, lang, restrictions)
         if summary["broken_restrictions"]:
             continue  # recommendations only include recipes the user can actually make
-        items = [
-            RecipeItem(
-                ri.quantity,
-                ri.optional,
-                match(
-                    Needed(ri.ingredient_id, ri.quantity, Unit(ri.unit) if ri.unit else None, ri.ingredient.is_staple),
-                    stock,
-                    today,
-                ),
+        items = []
+        for ri in recipe.ingredients:
+            if leave_out(ri.ingredient.contains, ri.optional, restrictions):
+                continue
+            unit = Unit(ri.unit) if ri.unit else None
+            m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), stock, today)
+            price, price_unit = prices.get(ri.ingredient_id, (None, None))
+            items.append(
+                RecipeItem(
+                    ri.quantity,
+                    ri.optional,
+                    m,
+                    item_buy_cost(ri.quantity, unit, m, price, price_unit),
+                )
             )
-            for ri in recipe.ingredients
-            if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
-        ]
         values = feature_values(items, summary["tags"], ratings, tag_weights, today)
         result = score(values, feature_weights)
         ranked.append((result, summary))
@@ -171,6 +175,7 @@ def recommend_recipes(
     restrictions = get_dietary_restrictions(db, user.id)
     feature_weights = get_feature_weights(db, user.id)
     tag_weights = get_tag_weights(db, user.id)
+    prices = get_ingredient_prices(db)
     stock = _pantry_stock(db, user.id)
 
     # Ratings for every recipe at once, rather than a query per recipe.
@@ -205,6 +210,7 @@ def recommend_recipes(
         restrictions,
         tag_weights,
         feature_weights,
+        prices,
         lang,
         today,
         limit,

@@ -7,9 +7,9 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Ingredient, Recipe, RecipeIngredient, RecipeTag
+from app.models import Ingredient, IngredientPrice, Recipe, RecipeIngredient, RecipeTag
 from app.recommendations.tags import SUGGESTED_TAGS
-from app.seed.schema import IngredientSeed, IngredientSwapsSeed, RecipeSeed
+from app.seed.schema import IngredientPriceSeed, IngredientSeed, IngredientSwapsSeed, RecipeSeed
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -34,6 +34,22 @@ def seed_ingredients(db: Session, seeds: list[IngredientSeed]) -> dict[str, Ingr
         ingredient.is_staple = seed.is_staple
     db.flush()
     return existing
+
+
+def seed_ingredient_prices(
+    db: Session, seeds: list[IngredientPriceSeed], ingredients: dict[str, Ingredient]
+) -> None:
+    existing = {p.ingredient_id: p for p in db.scalars(select(IngredientPrice))}
+    for seed in seeds:
+        ingredient_id = ingredients[seed.ingredient].id
+        price = existing.get(ingredient_id)
+        if price is None:
+            price = IngredientPrice(ingredient_id=ingredient_id)
+            db.add(price)
+        price.price = seed.price
+        price.unit = seed.unit.value
+        price.source = "curated"
+    db.flush()
 
 
 def seed_recipes(db: Session, seeds: list[RecipeSeed], ingredients: dict[str, Ingredient]) -> None:
@@ -75,6 +91,7 @@ def seed_recipes(db: Session, seeds: list[RecipeSeed], ingredients: dict[str, In
 def main() -> None:
     ingredient_seeds = load("ingredients.json", IngredientSeed)
     recipe_seeds = load("recipes.json", RecipeSeed)
+    price_seeds = load("ingredient_prices.json", IngredientPriceSeed)
     # Not stored in the database: app/recipes/swaps.py reads the file. Checked here so a typo
     # fails now, not when a user opens a recipe.
     swap_seeds = load("ingredient_swaps.json", IngredientSwapsSeed)
@@ -91,6 +108,12 @@ def main() -> None:
         for item in r.ingredients:
             if item.slug not in known:
                 problems.append(f"{r.slug}: unknown ingredient {item.slug!r}")
+    priced = [p.ingredient for p in price_seeds]
+    for dup in {s for s in priced if priced.count(s) > 1}:
+        problems.append(f"ingredient_prices.json: {dup} priced twice")
+    for slug in priced:
+        if slug not in known:
+            problems.append(f"ingredient_prices.json: unknown ingredient {slug!r}")
     swapped = [s.ingredient for s in swap_seeds]
     for dup in {s for s in swapped if swapped.count(s) > 1}:
         problems.append(f"ingredient_swaps.json: {dup} listed twice")
@@ -103,12 +126,16 @@ def main() -> None:
 
     with SessionLocal() as db:
         ingredients = seed_ingredients(db, ingredient_seeds)
+        seed_ingredient_prices(db, price_seeds, ingredients)
         seed_recipes(db, recipe_seeds, ingredients)
         db.commit()
 
     suggested = {t for tags in SUGGESTED_TAGS.values() for t in tags}
     used = {t for r in recipe_seeds for t in r.tags}
-    print(f"Seeded {len(ingredient_seeds)} ingredients and {len(recipe_seeds)} recipes.")
+    print(
+        f"Seeded {len(ingredient_seeds)} ingredients, {len(price_seeds)} prices "
+        f"and {len(recipe_seeds)} recipes."
+    )
     if suggested - used:
         print("Suggested tags no recipe uses yet:", ", ".join(sorted(suggested - used)))
     if used - suggested:
