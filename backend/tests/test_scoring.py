@@ -7,7 +7,6 @@ from app.models import Feature
 from app.recipes.pantry_match import Match, Status
 from app.recipes.units import Unit
 from app.recommendations.scoring import (
-    MAX_COST,
     Ratings,
     RecipeItem,
     cost_value,
@@ -20,7 +19,7 @@ from app.recommendations.scoring import (
     rating_value,
     score,
 )
-from app.recommendations.weights import DEFAULT_FEATURE_WEIGHTS
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, MAX_COST
 
 TODAY = date(2026, 11, 30)
 UNRATED = Ratings(average=None, count=0, mine=None)

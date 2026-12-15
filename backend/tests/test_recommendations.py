@@ -12,7 +12,7 @@ from app.models import DietaryRestriction, Feature, Ingredient, Recipe, RecipeIn
 from app.recipes.pantry_match import PantryStock
 from app.recipes.units import Unit
 from app.recommendations.scoring import Ratings
-from app.recommendations.weights import DEFAULT_FEATURE_WEIGHTS
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS
 from app.routers.recipes import _rank
 
 TODAY = date(2026, 11, 30)

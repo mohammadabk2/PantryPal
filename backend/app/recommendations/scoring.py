@@ -13,18 +13,14 @@ from decimal import Decimal
 from app.models import Feature
 from app.recipes.pantry_match import Match, Status
 from app.recipes.units import Unit, convert
-from app.recommendations.weights import NEGATIVE_FEATURES
-
-# Food expiring in this many days or more isn't urgent.
-EXPIRING_WINDOW_DAYS = 7
-# Needing this many ingredients or more counts as fully missing.
-MAX_MISSING = 5
-# A shopping bill (ILS) this large or more counts as fully expensive.
-MAX_COST = 60.0
-# Other users' ratings are averaged with this many imaginary ratings of 3, so that a single
-# 5-star rating doesn't beat many ratings of 4.5.
-NEUTRAL_RATING = 3
-NEUTRAL_RATING_COUNT = 5
+from app.recommendations.tuning import (
+    EXPIRING_WINDOW_DAYS,
+    MAX_COST,
+    MAX_MISSING,
+    NEGATIVE_FEATURES,
+    NEUTRAL_RATING,
+    NEUTRAL_RATING_COUNT,
+)
 
 
 @dataclass(frozen=True)
