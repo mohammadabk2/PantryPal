@@ -38,9 +38,30 @@ export interface Recipe extends RecipeSummary {
   rating: { average: number | null; count: number; mine: number | null }
 }
 
+/** The factors a recipe is scored on, mirroring Feature in backend/app/models/user_feature_weight.py. */
+export type Feature = 'pantry' | 'expiring' | 'likes' | 'rating' | 'missing' | 'cost'
+
+export interface RecipeScore {
+  total: number
+  /** What each factor added to the total (negative if it lowered it). */
+  contributions: Partial<Record<Feature, number>>
+}
+
+/** A recipe from /recipes/recommendations: a summary plus why it was ranked where it is. */
+export interface RecipeRecommendation extends RecipeSummary {
+  score: RecipeScore
+}
+
 /** Recipes that fit the user's diet (the server leaves out the others by default). */
 export function getRecipes(lang: string) {
   return apiFetch<RecipeSummary[]>(`/recipes?${new URLSearchParams({ lang })}`)
+}
+
+/** Recipes that fit the user's diet, ranked by their personalized score (highest first). */
+export function getRecommendations(lang: string, limit = 20) {
+  return apiFetch<RecipeRecommendation[]>(
+    `/recipes/recommendations?${new URLSearchParams({ lang, limit: String(limit) })}`,
+  )
 }
 
 export function getRecipe(id: string, lang: string) {
