@@ -92,6 +92,19 @@ def test_ingredients_counted_in_recipes_have_a_piece_weight():
     assert counted - weighed == {"egg"}  # only sold by count
 
 
+def test_spoon_measured_ingredients_sold_by_weight_have_a_teaspoon_weight():
+    recipes = json.loads((SEED.parent / "recipes.json").read_text(encoding="utf-8"))
+    spooned = {
+        i["slug"] for r in recipes for i in r["ingredients"] if i.get("unit") in ("tsp", "tbsp", "cup")
+    }
+    by_weight = {
+        i["slug"]
+        for i in json.loads(SEED.read_text(encoding="utf-8"))
+        if i["default_unit"] == "g" and not i.get("is_staple") and "tsp_grams" not in i
+    }
+    assert not spooned & by_weight
+
+
 # --- Package size ---
 
 

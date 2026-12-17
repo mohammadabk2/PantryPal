@@ -34,7 +34,10 @@ class Ingredient(Base):
     """One standard ingredient that recipes use and pantry items can link to, e.g. "egg"."""
 
     __tablename__ = "ingredients"
-    __table_args__ = (CheckConstraint("piece_grams > 0", name="ck_ingredients_piece_grams_positive"),)
+    __table_args__ = (
+        CheckConstraint("piece_grams > 0", name="ck_ingredients_piece_grams_positive"),
+        CheckConstraint("tsp_grams > 0", name="ck_ingredients_tsp_grams_positive"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     # Stable lowercase id used by seed files and imports, e.g. "olive_oil".
@@ -47,6 +50,9 @@ class Ingredient(Base):
     # sell by weight; this converts between them. A "piece" is what recipes count: a garlic clove, a
     # celery stalk. None if the ingredient isn't counted, or is only counted (eggs).
     piece_grams: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
+    # About how much a level teaspoon (5 ml) weighs, e.g. 7 for honey. For what recipes measure in
+    # spoons and shops sell by weight. None if recipes don't need it.
+    tsp_grams: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
     # Contains values, e.g. ["dairy"]. Empty for plain ingredients.
     contains: Mapped[list[str]] = mapped_column(ARRAY(String(16)), default=list, server_default="{}")
     # Basics most kitchens have (salt, oil, ...): assumed available, so never counted as missing.

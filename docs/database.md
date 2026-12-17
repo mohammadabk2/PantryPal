@@ -47,6 +47,7 @@ erDiagram
         jsonb name
         string default_unit
         numeric piece_grams "nullable"
+        numeric tsp_grams "nullable"
         string_array contains
         bool is_staple
     }
@@ -149,8 +150,9 @@ Most tables also have `created_at` and/or `updated_at`.
   `Feature`, `Contains`, `Chain`). Adding one needs no migration, only a translation in each
   client language if the app shows it.
 - **Units:** `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Mass, volume and count can't be
-  compared with each other (`backend/app/recipes/units.py`), except pieces and weights of an
-  ingredient with `piece_grams`, about what one weighs (an onion 150 g, a garlic clove 5 g).
+  compared with each other (`backend/app/recipes/units.py`), except through an ingredient's
+  approximate weights: `piece_grams`, one piece (an onion 150 g, a garlic clove 5 g), and
+  `tsp_grams`, a level teaspoon (honey 7 g).
 - **Slugs** on ingredients and recipes let the seed run again and update rows instead of
   duplicating them.
 - **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
@@ -201,5 +203,5 @@ Setup and running: [backend README](../backend/README.md#tests).
 ## Not here yet
 
 - **Recipe costs:** nothing uses the prices yet. To price a product in a recipe's unit, pass
-  `piece_grams` to `convert()`.
+  `piece_grams` and `tsp_grams` to `convert()`.
 - **Branches:** prices are per chain, not per store.
