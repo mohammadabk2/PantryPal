@@ -13,17 +13,25 @@ SHUFERSAL_BLOB_PATTERN = (
 
 # Define ONLY the tags you want to keep
 TAGS_TO_KEEP_RAMI_LEVI = {
+    "ManufactureItemDescription",
     "ItemCode",
     "ItemName",
     "ItemPrice",
-    # "Quantity",
+    # The package size
+    "Quantity",
+    "UnitQty",
+    "UnitOfMeasure",
 }
 
 TaGS_TO_KEEP_SHUFERSAL = {
+    "ManufactureItemDescription",
     "ItemCode",
     "ItemName",
     "ItemPrice",
-    # "Quantity",
+    # The package size
+    "Quantity",
+    "UnitQty",
+    "UnitOfMeasure",
 }
 
 # Structural container tags that are required to keep the XML hierarchy intact

@@ -1,0 +1,190 @@
+"""The package size the scraping bot adds to products (utils/scraping_bot/package_size.py)."""
+
+import json
+import sys
+from decimal import Decimal as D
+from types import ModuleType
+from unittest.mock import MagicMock
+
+import pytest
+
+from backend.utils.scraping_bot.constants import TAGS_TO_KEEP_RAMI_LEVI, TaGS_TO_KEEP_SHUFERSAL
+from backend.utils.scraping_bot.package_size import add_package_size, package_size, size_from_text
+
+
+def raw(name="", quantity="", unit="", per="", description=""):
+    return {
+        "ItemName": name,
+        "Quantity": quantity,
+        "UnitQty": unit,
+        "UnitOfMeasure": per,
+        "ManufactureItemDescription": description,
+    }
+
+
+# --- The chain's fields ---
+
+
+@pytest.mark.parametrize(
+    ("quantity", "unit", "per", "expected"),
+    [
+        ("439.00", "גרם", "100 גרם", (D(439), "g")),
+        ("1.43", "קילוגרם", "1קילוגרם", (D("1.43"), "kg")),
+        ("60.00", "מיליליטר", "100 מיליליטר", (D(60), "ml")),
+        ("1.00", "ליטר", "1ליטר", (D(1), "l")),
+        ("12.00", "יחידות", "יחידות", (D(12), "pcs")),
+        ("1.32", "לא ידוע", "ליטר", (D("1.32"), "l")),  # Rami Levy's liters
+        ("1.5", 'ק"ג', "", (D("1.5"), "kg")),
+        ("500", "Grams", "", (D(500), "g")),
+        ("750", "ML", "", (D(750), "ml")),
+        ("1,000", "גרם", "", (D(1000), "g")),
+        ("1.00", "לא ידוע", "100 קילוגרם", None),  # the price is per 100 kg, not the size
+        ("0.00", "ליטר", "1ליטר", None),
+        ("-1", "ליטר", "", None),
+        ("NaN", "ליטר", "", None),
+        ("", "גרם", "", None),
+        ("5", "לא ידוע", "1", None),
+    ],
+)
+def test_fields(quantity, unit, per, expected):
+    assert package_size(raw("מוצר", quantity, unit, per)) == expected
+
+
+def test_fields_come_before_the_name():
+    assert package_size(raw("יוגורט 20 גרם", "200.00", "גרם", "100 גרם", "יוגורט 20 גרם")) == (D(200), "g")
+
+
+# --- The name ---
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        # Hebrew
+        ("שעועית שחורה 439 גרם", (D(439), "g")),
+        ("עוגיות לקפה 350 גר ז", (D(350), "g")),
+        ("לחם מחמצת אגוז+צימוק550ג", (D(550), "g")),
+        ('אננס חתוך קפוא 1 ק"ג', (D(1), "kg")),
+        ("אורז 1.5 קילו", (D("1.5"), "kg")),
+        ('רוטב טבסקו 60 מ"ל', (D(60), "ml")),
+        ("רוטב 250 מ״ל", (D(250), "ml")),  # Hebrew quotation mark
+        ("קרם קוקוס 1000מל", (D(1000), "ml")),
+        ("חלב 3% טרה 2 ליטר", (D(2), "l")),
+        ("תפוזינה תפוזים 1.5 ל", (D("1.5"), "l")),
+        ("ביצים 12 יח גדול L", (D(12), "pcs")),
+        # English
+        ("Pasta 500g", (D(500), "g")),
+        ("Rice 1 KG", (D(1), "kg")),
+        ("Cola 330 ml", (D(330), "ml")),
+        ("Olive oil 0.75 Liter", (D("0.75"), "l")),
+        ("Tortillas 8 pcs", (D(8), "pcs")),
+        # Numbers
+        ("קמח 1,000 גרם", (D(1000), "g")),
+        ("מיץ 1,5 ליטר", (D("1.5"), "l")),
+        ("מיץ 0,750 ליטר", (D("0.750"), "l")),
+        # Several in a package: everything together
+        ('בירה הייניקן פח 6*330מ"ל', (D(1980), "ml")),
+        ("טונה במי מלח 140*4 גרם", (D(560), "g")),
+        ("Cola 6 x 330 ml", (D(1980), "ml")),
+        ("Cola 330ml x 6", (D(1980), "ml")),
+        ("טורטיה חיטה 8יח *40 גרם", (D(320), "g")),
+        ("חליטת קמומיל 20 שק*1.5ג", (D(30), "g")),
+        ("לחמניות 10 יחידות 500 גרם", (D(500), "g")),
+        ('חלב 1 ליטר (1000 מ"ל)', (D(1), "l")),  # the same size twice
+    ],
+)
+def test_name(name, expected):
+    assert size_from_text(name) == expected
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "",
+        "חלב תנובה",
+        "גבינה 5%",
+        "סרקל מרכך ליטר",  # no number
+        "ממרח פיסטוק 300",  # no unit
+        "ניילון נצמד 30 מטר",
+        "ויטמין C 500 מג",  # milligrams
+        "3 גלילים",  # a word that starts with a unit
+        "0 גרם",
+        "1/2 ליטר",
+        "100-150 גרם",
+        "500 + 100 גרם",
+        "2*3*100 גרם",
+        "1.3g x תה ירוק",  # cut in the middle
+        "תפוח עץ גאלה *16קג",
+        "פיתות עננים רכות 8יח*115",
+        "שישיית סודה 1.5 ליטר",  # one bottle or all six?
+        "חטיף 20 גרם חלבון",  # the protein in it
+        "מארז 200 גרם 300 גרם",
+        "שמן 1 ליטר 900 גרם",
+    ],
+)
+def test_unclear_name(name):
+    assert size_from_text(name) is None
+
+
+def test_name_then_description():
+    assert package_size(raw("קפה 200 גרם", description="קפה 250 גרם")) == (D(200), "g")
+    assert package_size(raw("קפה נמס", description="Coffee 250 g")) == (D(250), "g")
+
+
+def test_rolls_sold_by_length_are_not_grams():
+    assert package_size(raw("נ.טואלט תלת שכבתי32ג LU", "523.00", "מטרים", "מטרים")) is None
+
+
+# --- What is written to the file ---
+
+
+def test_item_keeps_its_fields():
+    item = raw("שעועית", "439.00", "גרם", "100 גרם")
+    assert add_package_size(item) == {**item, "PackageSize": "439", "PackageUnit": "g"}
+
+
+@pytest.mark.parametrize(("quantity", "expected"), [("1.50", "1.5"), ("100.00", "100"), ("100", "100")])
+def test_size_is_a_plain_number(quantity, expected):
+    assert add_package_size(raw(quantity=quantity, unit="גרם"))["PackageSize"] == expected
+
+
+def test_unknown_size_is_left_out():
+    item = {"ItemCode": "1", "ItemName": "חלב"}
+    assert add_package_size(item) == item
+
+
+@pytest.fixture
+def bot(monkeypatch):
+    """getPriceData without its download library, which isn't in the backend's requirements."""
+    library = ModuleType("il_supermarket_scarper")
+    library.FileTypesFilters = library.ScarpingTask = library.ScraperFactory = MagicMock()
+    monkeypatch.setitem(sys.modules, "il_supermarket_scarper", library)
+    monkeypatch.delitem(sys.modules, "backend.utils.scraping_bot.getPriceData", raising=False)
+    from backend.utils.scraping_bot import getPriceData
+
+    yield getPriceData
+    sys.modules.pop("backend.utils.scraping_bot.getPriceData", None)
+
+
+@pytest.mark.parametrize("tags", [TAGS_TO_KEEP_RAMI_LEVI, TaGS_TO_KEEP_SHUFERSAL])
+def test_price_file_to_json(bot, tmp_path, tags):
+    xml = tmp_path / "PriceFull.xml"
+    xml.write_text(
+        """<Root><Items>
+        <Item><ItemCode>1</ItemCode><ItemName>חלב</ItemName><ItemPrice>7.1</ItemPrice>
+          <UnitQty>לא ידוע</UnitQty><Quantity>1.50</Quantity><UnitOfMeasure>ליטר</UnitOfMeasure></Item>
+        <Item><ItemCode>2</ItemCode><ItemName>קפה</ItemName><ItemPrice>20</ItemPrice>
+          <ManufactureItemDescription>קפה 200 גרם</ManufactureItemDescription></Item>
+        <Item><ItemCode>3</ItemCode><ItemName>לחם</ItemName><ItemPrice>8</ItemPrice></Item>
+        </Items></Root>""",
+        encoding="utf-8",
+    )
+    bot.clean_xml_file_whitelist(str(xml), tags, "Shop")
+    bot.remove_non_food_items(str(xml))
+    output = tmp_path / "merged.json"
+    bot.merge_price_files([str(xml)], str(output))
+
+    items = json.loads(output.read_text(encoding="utf-8"))
+    sizes = [(i["ItemCode"], i.get("PackageSize"), i.get("PackageUnit")) for i in items]
+    assert sizes == [("1", "1.5", "l"), ("2", "200", "g"), ("3", None, None)]
+    assert items[0]["Quantity"] == "1.50"

@@ -17,6 +17,7 @@ from backend.utils.scraping_bot.constants import (
     TAGS_TO_KEEP_RAMI_LEVI,
     TaGS_TO_KEEP_SHUFERSAL,
 )
+from backend.utils.scraping_bot.package_size import add_package_size
 
 # Magic Values
 dump_dir = "dumps/Shufersal"
@@ -216,7 +217,7 @@ def load_items(file_path):
     Args:
     - file_path: Path to the XML or GZ price file.
     returns:
-    - A list of dicts, each representing an <Item> element.
+    - A list of dicts, each representing an <Item> element, with its package size if known.
     """
     open_func = gzip.open if file_path.endswith(".gz") else open
     with open_func(file_path, "rb") as f:
@@ -226,9 +227,8 @@ def load_items(file_path):
     for elem in root.iter():
         if elem.tag.split("}")[-1] != "Item":
             continue
-        items.append(
-            {child.tag.split("}")[-1]: (child.text or "").strip() for child in elem}
-        )
+        item = {child.tag.split("}")[-1]: (child.text or "").strip() for child in elem}
+        items.append(add_package_size(item))
     return items
 
 
