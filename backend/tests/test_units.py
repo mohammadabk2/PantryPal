@@ -37,3 +37,12 @@ def test_piece_weight_changes_nothing_else():
     assert convert(Decimal(500), Unit.G, Unit.KG, onion) == Decimal("0.5")
     assert convert(Decimal(3), Unit.PCS, Unit.PCS, onion) == Decimal(3)
     assert convert(Decimal(1), Unit.PCS, Unit.ML, onion) is None
+
+
+def test_convert_spoons_and_weight():
+    honey = Decimal(7)
+    assert convert(Decimal(2), Unit.TSP, Unit.G, tsp_grams=honey) == Decimal(14)
+    assert convert(Decimal(1), Unit.TBSP, Unit.G, tsp_grams=honey) == Decimal(21)
+    assert convert(Decimal("0.35"), Unit.KG, Unit.TSP, tsp_grams=honey) == Decimal(50)
+    assert convert(Decimal(1), Unit.PCS, Unit.TSP, tsp_grams=honey) is None
+    assert convert(Decimal(1), Unit.TBSP, Unit.TSP, tsp_grams=honey) == Decimal(3)

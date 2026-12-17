@@ -29,6 +29,7 @@ class IngredientSeed(Strict):
     name: dict[str, str]
     default_unit: Unit
     piece_grams: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None
+    tsp_grams: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None
     contains: list[Contains] = []
     is_staple: bool = False
 
