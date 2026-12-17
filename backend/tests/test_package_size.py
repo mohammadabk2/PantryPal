@@ -29,12 +29,12 @@ def raw(name="", quantity="", unit="", per="", description=""):
     ("quantity", "unit", "per", "expected"),
     [
         ("439.00", "גרם", "100 גרם", (D(439), "g")),
-        ("1.43", "קילוגרם", "1קילוגרם", (D("1.43"), "kg")),
+        ("1.43", "קילוגרם", "1קילוגרם", (D(1430), "g")),
         ("60.00", "מיליליטר", "100 מיליליטר", (D(60), "ml")),
-        ("1.00", "ליטר", "1ליטר", (D(1), "l")),
+        ("1.00", "ליטר", "1ליטר", (D(1000), "ml")),
         ("12.00", "יחידות", "יחידות", (D(12), "pcs")),
-        ("1.32", "לא ידוע", "ליטר", (D("1.32"), "l")),  # Rami Levy's liters
-        ("1.5", 'ק"ג', "", (D("1.5"), "kg")),
+        ("1.32", "לא ידוע", "ליטר", (D(1320), "ml")),  # Rami Levy's liters
+        ("1.5", 'ק"ג', "", (D(1500), "g")),
         ("500", "Grams", "", (D(500), "g")),
         ("750", "ML", "", (D(750), "ml")),
         ("1,000", "גרם", "", (D(1000), "g")),
@@ -48,6 +48,21 @@ def raw(name="", quantity="", unit="", per="", description=""):
 )
 def test_fields(quantity, unit, per, expected):
     assert package_size(raw("מוצר", quantity, unit, per)) == expected
+
+
+@pytest.mark.parametrize(
+    ("unit", "quantity", "expected"),
+    [
+        *[(unit, "1", (D(1000), "g")) for unit in ("kg", "KG", 'ק"ג', "ק״ג", "קג", "קילו", "קילוגרם")],
+        *[(unit, "500", (D(500), "g")) for unit in ("g", "gram", "grams", "גרם")],
+        *[(unit, "1.5", (D(1500), "ml")) for unit in ("L", "l", "liter", "litre", "ליטר")],
+        *[(unit, "250", (D(250), "ml")) for unit in ("ml", "ML", 'מ"ל', "מ״ל", "מיליליטר")],
+    ],
+)
+def test_units_are_normalized(unit, quantity, expected):
+    """The same in the chain's fields and in a name."""
+    assert package_size(raw(quantity=quantity, unit=unit)) == expected
+    assert package_size(raw(f"מוצר {quantity} {unit}")) == expected
 
 
 def test_fields_come_before_the_name():
@@ -64,24 +79,24 @@ def test_fields_come_before_the_name():
         ("שעועית שחורה 439 גרם", (D(439), "g")),
         ("עוגיות לקפה 350 גר ז", (D(350), "g")),
         ("לחם מחמצת אגוז+צימוק550ג", (D(550), "g")),
-        ('אננס חתוך קפוא 1 ק"ג', (D(1), "kg")),
-        ("אורז 1.5 קילו", (D("1.5"), "kg")),
+        ('אננס חתוך קפוא 1 ק"ג', (D(1000), "g")),
+        ("אורז 1.5 קילו", (D(1500), "g")),
         ('רוטב טבסקו 60 מ"ל', (D(60), "ml")),
         ("רוטב 250 מ״ל", (D(250), "ml")),  # Hebrew quotation mark
         ("קרם קוקוס 1000מל", (D(1000), "ml")),
-        ("חלב 3% טרה 2 ליטר", (D(2), "l")),
-        ("תפוזינה תפוזים 1.5 ל", (D("1.5"), "l")),
+        ("חלב 3% טרה 2 ליטר", (D(2000), "ml")),
+        ("תפוזינה תפוזים 1.5 ל", (D(1500), "ml")),
         ("ביצים 12 יח גדול L", (D(12), "pcs")),
         # English
         ("Pasta 500g", (D(500), "g")),
-        ("Rice 1 KG", (D(1), "kg")),
+        ("Rice 1 KG", (D(1000), "g")),
         ("Cola 330 ml", (D(330), "ml")),
-        ("Olive oil 0.75 Liter", (D("0.75"), "l")),
+        ("Olive oil 0.75 Liter", (D(750), "ml")),
         ("Tortillas 8 pcs", (D(8), "pcs")),
         # Numbers
         ("קמח 1,000 גרם", (D(1000), "g")),
-        ("מיץ 1,5 ליטר", (D("1.5"), "l")),
-        ("מיץ 0,750 ליטר", (D("0.750"), "l")),
+        ("מיץ 1,5 ליטר", (D(1500), "ml")),
+        ("מיץ 0,750 ליטר", (D(750), "ml")),
         # Several in a package: everything together
         ('בירה הייניקן פח 6*330מ"ל', (D(1980), "ml")),
         ("טונה במי מלח 140*4 גרם", (D(560), "g")),
@@ -90,7 +105,7 @@ def test_fields_come_before_the_name():
         ("טורטיה חיטה 8יח *40 גרם", (D(320), "g")),
         ("חליטת קמומיל 20 שק*1.5ג", (D(30), "g")),
         ("לחמניות 10 יחידות 500 גרם", (D(500), "g")),
-        ('חלב 1 ליטר (1000 מ"ל)', (D(1), "l")),  # the same size twice
+        ('חלב 1 ליטר (1000 מ"ל)', (D(1000), "ml")),  # the same size twice
     ],
 )
 def test_name(name, expected):
@@ -148,6 +163,12 @@ def test_size_is_a_plain_number(quantity, expected):
     assert add_package_size(raw(quantity=quantity, unit="גרם"))["PackageSize"] == expected
 
 
+def test_converted_size_is_a_plain_number():
+    item = add_package_size(raw(quantity="1.98", unit="ליטר"))
+    assert (item["PackageSize"], item["PackageUnit"]) == ("1980", "ml")
+    assert (item["Quantity"], item["UnitQty"]) == ("1.98", "ליטר")  # as the chain wrote it
+
+
 def test_unknown_size_is_left_out():
     item = {"ItemCode": "1", "ItemName": "חלב"}
     assert add_package_size(item) == item
@@ -186,5 +207,5 @@ def test_price_file_to_json(bot, tmp_path, tags):
 
     items = json.loads(output.read_text(encoding="utf-8"))
     sizes = [(i["ItemCode"], i.get("PackageSize"), i.get("PackageUnit")) for i in items]
-    assert sizes == [("1", "1.5", "l"), ("2", "200", "g"), ("3", None, None)]
+    assert sizes == [("1", "1500", "ml"), ("2", "200", "g"), ("3", None, None)]
     assert items[0]["Quantity"] == "1.50"

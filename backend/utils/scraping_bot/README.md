@@ -7,10 +7,10 @@ This bot is designed to fetch and process price data from various supermarket ch
 Each item in the JSON file also says how much one package holds, when that is known:
 
 ```json
-{"ItemName": "שוופס סודה לימון 4*1.5 ל", "PackageSize": "6", "PackageUnit": "l", ...}
+{"ItemName": "שוופס סודה לימון 4*1.5 ל", "PackageSize": "6000", "PackageUnit": "ml", ...}
 ```
 
-`PackageUnit` is one of the app's units (`g`, `kg`, `ml`, `l`, `pcs`; see `backend/app/recipes/units.py`). The size comes from the chain's own fields (`Quantity` with `UnitQty` or `UnitOfMeasure`). If they don't give one, it is read from the product's name or description, in Hebrew or English. If that isn't clear either, both fields are left out. The chain's original fields are always kept. The rules are in `package_size.py`.
+`PackageUnit` is always `g`, `ml` or `pcs`: kilograms are converted to grams and liters to milliliters, so sizes can be compared. The size comes from the chain's own fields (`Quantity` with `UnitQty` or `UnitOfMeasure`). If they don't give one, it is read from the product's name or description, in Hebrew or English. If that isn't clear either, both fields are left out. The chain's original fields are always kept. The rules are in `package_size.py`.
 
 ## Installation
 
