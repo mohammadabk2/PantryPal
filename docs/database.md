@@ -46,6 +46,7 @@ erDiagram
         string slug UK
         jsonb name
         string default_unit
+        numeric piece_grams "nullable"
         string_array contains
         bool is_staple
     }
@@ -148,7 +149,8 @@ Most tables also have `created_at` and/or `updated_at`.
   `Feature`, `Contains`, `Chain`). Adding one needs no migration, only a translation in each
   client language if the app shows it.
 - **Units:** `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Mass, volume and count can't be
-  compared with each other (`backend/app/recipes/units.py`).
+  compared with each other (`backend/app/recipes/units.py`), except pieces and weights of an
+  ingredient with `piece_grams`, about what one weighs (an onion 150 g, a garlic clove 5 g).
 - **Slugs** on ingredients and recipes let the seed run again and update rows instead of
   duplicating them.
 - **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
@@ -163,6 +165,9 @@ Most tables also have `created_at` and/or `updated_at`.
   (`backend/app/prices/ingredient_rules.json`), not by hand: every load links all products again, so
   fix a wrong link in the rules. Most products (snacks, cleaning, ...) aren't a recipe ingredient and
   stay unlinked.
+- **Package sizes of linked products are what's inside.** Chains list a dozen eggs and a bunch of
+  parsley as 1 piece; the linker stores 12 `pcs` and 80 `g`, from the name or from the usual weight
+  (`pack_grams` in the rules). `piece_grams` and `pack_grams` are approximate.
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
   See [scoring.md](scoring.md#before-scoring-diet).
 - **Ingredient swaps aren't a table:** the rules are a seed file
@@ -195,7 +200,6 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-- **Recipe costs:** nothing uses the prices yet. A product's size in `pcs` is often the package, not
-  what's in it: a dozen eggs and a bunch of parsley are both 1 `pcs`. Loose vegetables are priced per
-  kg, while recipes count them in pieces.
+- **Recipe costs:** nothing uses the prices yet. To price a product in a recipe's unit, pass
+  `piece_grams` to `convert()`.
 - **Branches:** prices are per chain, not per store.

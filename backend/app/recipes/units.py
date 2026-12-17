@@ -2,7 +2,8 @@
 
 Pantry items and recipe ingredients both use these, so their quantities can be compared
 (e.g. a recipe needs 4 eggs and the pantry has 2). Units of the same kind convert to
-each other; different kinds (grams vs pieces) can't be compared.
+each other; different kinds can't be compared, except grams and pieces of an ingredient whose
+piece weight is known.
 """
 
 from decimal import Decimal
@@ -55,10 +56,21 @@ def to_base(quantity: Decimal, unit: Unit) -> tuple[Decimal, UnitKind]:
     return quantity * factor, kind
 
 
-def convert(quantity: Decimal, from_unit: Unit, to_unit: Unit) -> Decimal | None:
-    """Quantity in another unit, or None if the two units are different kinds."""
+def convert(
+    quantity: Decimal, from_unit: Unit, to_unit: Unit, piece_grams: Decimal | None = None
+) -> Decimal | None:
+    """Quantity in another unit, or None if the two units are different kinds.
+
+    With `piece_grams` (Ingredient.piece_grams), pieces and weights convert too, approximately:
+    1 kg of onions at 150 g each is 6.67 pcs.
+    """
     base, kind = to_base(quantity, from_unit)
     to_kind, to_factor = _UNITS[to_unit]
+    if piece_grams is not None:
+        if (kind, to_kind) == (UnitKind.MASS, UnitKind.COUNT):
+            return base / piece_grams / to_factor
+        if (kind, to_kind) == (UnitKind.COUNT, UnitKind.MASS):
+            return base * piece_grams / to_factor
     if kind != to_kind:
         return None
     return base / to_factor
