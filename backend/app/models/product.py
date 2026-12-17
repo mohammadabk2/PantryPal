@@ -28,8 +28,8 @@ class Product(Base):
     # How much one package holds, e.g. 1 l of milk. Needed to turn a price into a recipe's cost.
     quantity: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
     unit: Mapped[str | None] = mapped_column(String(8), nullable=True)  # a Unit value (app/recipes/units.py)
-    # The standard ingredient this product is, if known. SET NULL: deleting an ingredient keeps
-    # the product and its prices, unlinked.
+    # The standard ingredient this product is, if known. Set from the name by app/prices/linker.py.
+    # SET NULL: deleting an ingredient keeps the product and its prices, unlinked.
     ingredient_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("ingredients.id", ondelete="SET NULL"), nullable=True, index=True
     )

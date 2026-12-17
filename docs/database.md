@@ -167,6 +167,10 @@ Most tables also have `created_at` and/or `updated_at`.
 - **Chains' own codes aren't barcodes:** codes `729000000xxxx` (mostly loose produce) mean
   different products in each chain, so they are stored with the chain,
   `rami_levy:7290000000107`, as a separate product per chain (`backend/app/prices/loader.py`).
+- **Products are linked to ingredients by rules on their name**
+  (`backend/app/prices/ingredient_rules.json`), not by hand: every load links all products again, so
+  fix a wrong link in the rules. Most products (snacks, cleaning, ...) aren't a recipe ingredient and
+  stay unlinked.
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
   See [scoring.md](scoring.md#before-scoring-diet).
 - **Ingredient swaps aren't a table:** the rules are a seed file
@@ -199,5 +203,7 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-- **Products linked to ingredients:** loading prices leaves `products.ingredient_id` empty.
+- **Recipe costs:** nothing uses the prices yet. A product's size in `pcs` is often the package, not
+  what's in it: a dozen eggs and a bunch of parsley are both 1 `pcs`. Loose vegetables are priced per
+  kg, while recipes count them in pieces.
 - **Branches:** prices are per chain, not per store.
