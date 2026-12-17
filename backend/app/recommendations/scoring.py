@@ -142,14 +142,18 @@ def item_buy_cost(
     return float(converted * price)
 
 
-def cost_value(items: Iterable[RecipeItem]) -> float:
-    """What the recipe's missing ingredients would cost to buy, from 0 to 1.
+def shopping_cost(items: Iterable[RecipeItem]) -> float:
+    """ILS to buy the recipe's missing ingredients (the priced, required ones).
 
-    The bill is the sum of each required ingredient's buy_cost; unpriced ingredients are left out,
-    so partial price coverage still gives a signal. MAX_COST or more maps to 1.
+    Unpriced ingredients are left out, so with partial price coverage this is a lower bound.
+    0 means nothing need be bought (or nothing missing could be priced).
     """
-    bill = sum(i.buy_cost for i in items if not i.optional and i.buy_cost is not None)
-    return min(1.0, bill / MAX_COST)
+    return sum(i.buy_cost for i in items if not i.optional and i.buy_cost is not None)
+
+
+def cost_value(items: Iterable[RecipeItem]) -> float:
+    """The shopping bill as a 0-to-1 value: MAX_COST or more maps to 1."""
+    return min(1.0, shopping_cost(items) / MAX_COST)
 
 
 def feature_values(

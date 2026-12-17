@@ -122,6 +122,16 @@ def test_a_cheaper_recipe_outranks_a_pricier_one():
     assert cheap.score.total > pricey.score.total
     # Cost is a negative factor, so the pricier recipe's cost contribution is more negative.
     assert cheap.score.contributions[Feature.COST] > pricey.score.contributions[Feature.COST]
+    # The estimated shopping cost is surfaced for the UI.
+    assert cheap.estimated_cost == 1.0
+    assert pricey.estimated_cost == 50.0
+
+
+def test_estimated_cost_is_zero_when_nothing_to_buy():
+    ing = ingredient("have")
+    prices = {ing.id: (D("5.00"), Unit.PCS)}
+    [rec] = rank([recipe("r", ing)], stock=[stock_for(ing)], prices=prices)
+    assert rec.estimated_cost == 0
 
 
 def test_cost_is_zero_without_prices():

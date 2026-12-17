@@ -18,7 +18,14 @@ from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, PantryStock, match
 from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
 from app.recipes.units import Unit
-from app.recommendations.scoring import Ratings, RecipeItem, feature_values, item_buy_cost, score
+from app.recommendations.scoring import (
+    Ratings,
+    RecipeItem,
+    feature_values,
+    item_buy_cost,
+    score,
+    shopping_cost,
+)
 from app.recommendations.weights import (
     get_dietary_restrictions,
     get_feature_weights,
@@ -147,15 +154,16 @@ def _rank(
             )
         values = feature_values(items, summary["tags"], ratings, tag_weights, today)
         result = score(values, feature_weights)
-        ranked.append((result, summary))
+        ranked.append((result, summary, shopping_cost(items)))
 
     ranked.sort(key=lambda r: r[0].total, reverse=True)
     return [
         RecipeRecommendation(
             **summary,
             score=RecipeScore(total=result.total, contributions=result.contributions),
+            estimated_cost=round(cost, 2),
         )
-        for result, summary in ranked[:limit]
+        for result, summary, cost in ranked[:limit]
     ]
 
 

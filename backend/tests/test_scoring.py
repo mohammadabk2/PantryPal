@@ -18,6 +18,7 @@ from app.recommendations.scoring import (
     pantry_value,
     rating_value,
     score,
+    shopping_cost,
 )
 from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, MAX_COST
 
@@ -151,6 +152,12 @@ def test_cost_adds_up_priced_items_and_is_capped():
 def test_cost_ignores_unpriced_and_optional_items():
     assert cost_value([item(buy_cost=None), item(buy_cost=5.0)]) == pytest.approx(5 / MAX_COST)
     assert cost_value([item(buy_cost=5.0, optional=True)]) == 0
+
+
+def test_shopping_cost_sums_the_priced_required_items():
+    assert shopping_cost([item(buy_cost=10.0), item(buy_cost=20.0)]) == pytest.approx(30.0)
+    assert shopping_cost([item(buy_cost=None), item(buy_cost=5.0, optional=True)]) == 0
+    assert shopping_cost([]) == 0
 
 
 def test_score_combines_values_and_weights():
