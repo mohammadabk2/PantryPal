@@ -162,7 +162,11 @@ Most tables also have `created_at` and/or `updated_at`.
 - **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
   Adding the same item again increases its quantity. Two items with no expiration date count as the same.
 - **One current price per product and chain:** a unique constraint on (product, chain). A new
-  price replaces the old one; there is no price history.
+  price replaces the old one; there is no price history. A product missing from a newer file keeps its last price, with an old
+  `updated_at`.
+- **Chains' own codes aren't barcodes:** codes `729000000xxxx` (mostly loose produce) mean
+  different products in each chain, so they are stored with the chain,
+  `rami_levy:7290000000107`, as a separate product per chain (`backend/app/prices/loader.py`).
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
   See [scoring.md](scoring.md#before-scoring-diet).
 - **Ingredient swaps aren't a table:** the rules are a seed file
@@ -195,6 +199,5 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-- **Loading prices:** nothing fills `products` and `prices` yet. The scraping bot
-  (`backend/utils/scraping_bot/`) writes a JSON file, not to the database.
+- **Products linked to ingredients:** loading prices leaves `products.ingredient_id` empty.
 - **Branches:** prices are per chain, not per store.

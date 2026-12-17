@@ -21,7 +21,8 @@ class Product(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    # Text, not a number: barcodes can start with 0.
+    # Text, not a number: barcodes can start with 0. A chain's own code for loose produce isn't a
+    # real barcode, so it's stored with the chain, "rami_levy:7290000000107" (app/prices/loader.py).
     barcode: Mapped[str] = mapped_column(String(64), unique=True)
     name: Mapped[str] = mapped_column(String(200))  # as the chain writes it, so usually Hebrew
     # How much one package holds, e.g. 1 l of milk. Needed to turn a price into a recipe's cost.
