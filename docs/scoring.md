@@ -1,8 +1,8 @@
 # Recipe scoring
 
 How PantryPal decides which recipes suit a user best. The code is in
-`backend/app/recommendations/` (`scoring.py` for the formulas, `weights.py` for the weights).
-No endpoint uses it yet; the recommendations endpoint (A4) will.
+`backend/app/recommendations/` (`scoring.py` for the formulas, `weights.py` for the user's stored
+weights, `tuning.py` for the fixed knobs). It is served by `GET /api/recipes/recommendations`.
 
 ## Before scoring: diet
 
@@ -86,7 +86,10 @@ Required ingredients that are missing or not enough, out of 5: `min(1, to_buy / 
 Five or more counts as fully missing.
 
 ### cost
-Always 0 until prices are linked to ingredients (B6).
+The ingredients the user must buy, priced and summed, as a 0–1 value: `min(1, bill / 60)`.
+A bill of 60 ILS or more counts as fully expensive. Prices are one curated value per ingredient
+(`ingredient_prices`, in ILS per unit); an ingredient with no price adds nothing, so partial
+coverage still gives a signal. The raw bill is also returned as `estimated_cost`, for the UI.
 
 ## Example
 
@@ -109,9 +112,10 @@ In `backend/app/recommendations/`:
 
 | Setting | Value | File |
 |---|---|---|
-| `EXPIRING_WINDOW_DAYS` | 7 | `scoring.py` |
-| `MAX_MISSING` | 5 | `scoring.py` |
-| `NEUTRAL_RATING`, `NEUTRAL_RATING_COUNT` | 3, 5 | `scoring.py` |
-| `DEFAULT_FEATURE_WEIGHTS` | see table above | `weights.py` |
+| `EXPIRING_WINDOW_DAYS` | 7 | `tuning.py` |
+| `MAX_MISSING` | 5 | `tuning.py` |
+| `MAX_COST` | 60 | `tuning.py` |
+| `NEUTRAL_RATING`, `NEUTRAL_RATING_COUNT` | 3, 5 | `tuning.py` |
+| `DEFAULT_FEATURE_WEIGHTS` | see table above | `tuning.py` |
 
 Tests: `backend/tests/test_scoring.py`.

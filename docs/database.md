@@ -20,6 +20,7 @@ erDiagram
     ingredients ||--o{ recipe_ingredients : "used in"
     ingredients |o--o{ pantry_items : "linked to"
     ingredients |o--o{ shopping_list_items : "linked to"
+    ingredients ||--o| ingredient_prices : "priced at"
 
     users {
         uuid id PK
@@ -46,6 +47,12 @@ erDiagram
         string default_unit
         string_array contains
         bool is_staple
+    }
+    ingredient_prices {
+        uuid ingredient_id PK,FK
+        numeric price
+        string unit
+        string source
     }
     recipes {
         uuid id PK
@@ -110,6 +117,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | `users` | Accounts. Emails are stored lowercase. |
 | `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
 | `ingredients` | Standard ingredients that recipes use, and substitutes for them (102 seeded). |
+| `ingredient_prices` | One representative price per ingredient (ILS per unit), for the recommender's cost factor. Curated seed (45 seeded); an ingredient with no row just has no price. |
 | `recipes` | Recipes (29 seeded, 3 of them vegan versions of other recipes). `source` is `pantrypal` for our seed file. |
 | `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
 | `recipe_tags` | Tags such as `italian` or `quick`. |
@@ -164,4 +172,6 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-Products, stores and prices (B3/B4) will add tables here.
+Per-product and per-store prices (B4) will add tables here. For now the cost factor uses a single
+curated price per ingredient (`ingredient_prices`, seeded from `app/seed/data/ingredient_prices.json`),
+not scraped product prices.

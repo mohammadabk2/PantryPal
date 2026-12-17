@@ -208,3 +208,9 @@
 - An ingredient with no price just adds no cost, so we can price more ingredients over time without anything breaking
 - Prices are stored per kg / litre / piece and converted to the recipe's unit when needed; if the units can't be compared (e.g. a price per kg against a recipe in millilitres) that ingredient is skipped, not guessed
 - Cost is a gentle tie-breaker, not the main factor: a full shopping bill of about 60 shekels counts as the most expensive
+
+## 17-12-26
+**Who** Mohammad
+
+- Showed the estimated shopping cost on each recommended recipe card.
+- Brought the docs up to date.
