@@ -46,6 +46,12 @@ Load the recipes and ingredients (safe to run again; it updates them from `app/s
 python -m app.seed
 ```
 
+Load supermarket prices from the [scraping bot](utils/scraping_bot/README.md)'s output (run again with a newer file to update them):
+
+```bash
+python -m app.prices ../dumps/merged_items.json
+```
+
 After changing a model:
 
 ```bash
