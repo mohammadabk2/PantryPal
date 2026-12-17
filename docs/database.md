@@ -21,6 +21,8 @@ erDiagram
     ingredients |o--o{ pantry_items : "linked to"
     ingredients |o--o{ shopping_list_items : "linked to"
     ingredients ||--o| ingredient_prices : "priced at"
+    ingredients |o--o{ products : "linked to"
+    products ||--o{ prices : "costs, per chain"
 
     users {
         uuid id PK
@@ -106,6 +108,21 @@ erDiagram
         bool purchased
         timestamp purchased_at "nullable"
     }
+    products {
+        uuid id PK
+        string barcode UK
+        string name
+        numeric quantity "nullable"
+        string unit "nullable"
+        uuid ingredient_id FK "nullable"
+    }
+    prices {
+        uuid id PK
+        uuid product_id FK "UK with chain"
+        string chain
+        numeric price
+        timestamp updated_at
+    }
 ```
 
 Most tables also have `created_at` and/or `updated_at`.
@@ -126,21 +143,26 @@ Most tables also have `created_at` and/or `updated_at`.
 | `user_tag_weights` | How much a user likes a tag, −1 to 1. |
 | `user_feature_weights` | A user's own scoring weights, only where they differ from the default (see [scoring.md](scoring.md)). |
 | `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](shopping-list.md)). |
+| `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null). Linking to an ingredient is optional, but only linked products can be used to price recipes. |
+| `prices` | What a product costs now in each chain (`rami_levy`, `shufersal`), in ILS per package. `updated_at` is how fresh the price is. |
 
 ## Design choices
 
 - **UUID ids**, so URLs don't reveal how many users or items exist.
 - **Translated text is JSONB** (`{"en": "Egg", "he": "ביצה", "ar": "بيضة"}`). `en` is always
   present and is the fallback. Adding a language needs no migration.
-- **Allowed values are checked in code, not the database:** units, diets, features and
-  `contains` values are Python enums (`Unit`, `DietaryRestriction`, `Feature`, `Contains`).
-  Adding one needs no migration, only a translation in each client language.
+- **Allowed values are checked in code, not the database:** units, diets, features,
+  `contains` values and supermarket chains are Python enums (`Unit`, `DietaryRestriction`,
+  `Feature`, `Contains`, `Chain`). Adding one needs no migration, only a translation in each
+  client language if the app shows it.
 - **Units:** `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Mass, volume and count can't be
   compared with each other (`backend/app/recipes/units.py`).
 - **Slugs** on ingredients and recipes let the seed run again and update rows instead of
   duplicating them.
 - **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
   Adding the same item again increases its quantity. Two items with no expiration date count as the same.
+- **One current price per product and chain:** a unique constraint on (product, chain). A new
+  price replaces the old one; there is no price history.
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
   See [scoring.md](scoring.md#before-scoring-diet).
 - **Ingredient swaps aren't a table:** the rules are a seed file
@@ -153,7 +175,8 @@ Most tables also have `created_at` and/or `updated_at`.
 |---|---|
 | a user | all their rows go too (cascade), including their shopping list |
 | a recipe | its ingredients, tags and ratings go too |
-| an ingredient | blocked if a recipe uses it; pantry items and shopping list items linked to it are unlinked, not deleted |
+| an ingredient | blocked if a recipe uses it; pantry items, shopping list items and products linked to it are unlinked, not deleted |
+| a product | its prices go too |
 
 Pantry items are also deleted when "I made this recipe" uses them up, since `quantity` must be
 above 0 (see [cooking.md](cooking.md)).
@@ -172,6 +195,6 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-Per-product and per-store prices (B4) will add tables here. For now the cost factor uses a single
-curated price per ingredient (`ingredient_prices`, seeded from `app/seed/data/ingredient_prices.json`),
-not scraped product prices.
+- **Loading prices:** nothing fills `products` and `prices` yet. The scraping bot
+  (`backend/utils/scraping_bot/`) writes a JSON file, not to the database.
+- **Branches:** prices are per chain, not per store.
