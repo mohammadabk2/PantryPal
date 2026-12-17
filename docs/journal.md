@@ -194,3 +194,13 @@
 
 **Problems / decisions**
 - The `pantrypal_test` database only exists on database volumes created after that branch; on older ones, make it and `backend/.env.test` (from the example) once
+
+## 17-12-26
+**Who** Raneen
+
+- Added the `products` and `prices` tables (B3), with one current price per product and chain
+- Added a script that loads Rami Levy and Shufersal prices and links products to ingredients
+
+**Problems / decisions**
+- A product we aren't sure about stays unlinked: no price is better than a wrong one
+- Recipe costs aren't calculated yet

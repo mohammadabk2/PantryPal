@@ -2,7 +2,8 @@
 
 Pantry items and recipe ingredients both use these, so their quantities can be compared
 (e.g. a recipe needs 4 eggs and the pantry has 2). Units of the same kind convert to
-each other; different kinds (grams vs pieces) can't be compared.
+each other; different kinds can't be compared, except by the weight of one piece or one
+teaspoon of the ingredient, where that is known.
 """
 
 from decimal import Decimal
@@ -55,10 +56,31 @@ def to_base(quantity: Decimal, unit: Unit) -> tuple[Decimal, UnitKind]:
     return quantity * factor, kind
 
 
-def convert(quantity: Decimal, from_unit: Unit, to_unit: Unit) -> Decimal | None:
-    """Quantity in another unit, or None if the two units are different kinds."""
+def convert(
+    quantity: Decimal,
+    from_unit: Unit,
+    to_unit: Unit,
+    piece_grams: Decimal | None = None,
+    *,
+    tsp_grams: Decimal | None = None,
+) -> Decimal | None:
+    """Quantity in another unit, or None if the two units are different kinds.
+
+    An ingredient's weights (Ingredient.piece_grams and tsp_grams) let pieces and volumes convert to
+    weight and back, approximately: 1 kg of onions at 150 g each is 6.67 pcs, and 1 tbsp of honey at
+    7 g a teaspoon is 21 g.
+    """
     base, kind = to_base(quantity, from_unit)
     to_kind, to_factor = _UNITS[to_unit]
-    if kind != to_kind:
+    if kind == to_kind:
+        return base / to_factor
+    # What one base unit of each kind weighs, in grams.
+    grams = {
+        UnitKind.MASS: Decimal(1),
+        UnitKind.COUNT: piece_grams,
+        UnitKind.VOLUME: None if tsp_grams is None else tsp_grams / _UNITS[Unit.TSP][1],
+    }
+    weight, to_weight = grams[kind], grams[to_kind]
+    if weight is None or to_weight is None:
         return None
-    return base / to_factor
+    return base * weight / to_weight / to_factor
