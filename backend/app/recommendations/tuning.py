@@ -1,0 +1,41 @@
+"""The knobs that decide how recipes are ranked, gathered in one place to tune.
+
+These are fixed product decisions, the same for every user (per-user feature weights live in the
+database and override DEFAULT_FEATURE_WEIGHTS). They are read by scoring.py and weights.py. For
+deployment settings that change per environment (database URL, secrets, ...) see app/config.py.
+"""
+
+from app.models import Feature
+
+# --- Feature weights ---------------------------------------------------------
+
+# These lower the score instead of raising it.
+NEGATIVE_FEATURES = frozenset({Feature.MISSING, Feature.COST})
+
+# Starting guesses for everyone (the rule-based baseline). Tune these as you test.
+# Expiring is highest because reducing food waste is the app's main goal.
+DEFAULT_FEATURE_WEIGHTS: dict[Feature, float] = {
+    Feature.PANTRY: 1.0,
+    Feature.EXPIRING: 1.5,
+    Feature.LIKES: 1.0,
+    Feature.RATING: 0.8,
+    Feature.MISSING: 0.5,
+    Feature.COST: 0.3,
+}
+
+# Allowed range for a user's tag weight (matches the database check).
+TAG_WEIGHT_MIN = -1.0
+TAG_WEIGHT_MAX = 1.0
+
+# --- Feature values ----------------------------------------------------------
+
+# Food expiring in this many days or more isn't urgent.
+EXPIRING_WINDOW_DAYS = 7
+# Needing this many ingredients or more counts as fully missing.
+MAX_MISSING = 5
+# A shopping bill (ILS) this large or more counts as fully expensive.
+MAX_COST = 60.0
+# Other users' ratings are averaged with this many imaginary ratings of 3, so that a single
+# 5-star rating doesn't beat many ratings of 4.5.
+NEUTRAL_RATING = 3
+NEUTRAL_RATING_COUNT = 5

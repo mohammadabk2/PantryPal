@@ -2,6 +2,33 @@
 
 FastAPI server for PantryPal.
 
+## Project layout
+
+Inside `backend/`:
+
+| Directory | What it holds |
+| --------- | ------------- |
+| `app/` | The FastAPI application (see below) |
+| `migrations/` | Alembic database migrations; `versions/` has one file per schema change |
+| `tests/` | The pytest suite (`conftest.py` plus `test_*.py`) |
+| `utils/` | Standalone scripts, not part of the served app (`scraping_bot/` collects supermarket prices) |
+
+Inside `app/`:
+
+| Path | What it holds |
+| ---- | ------------- |
+| `main.py` | Builds the FastAPI app and wires up the routers |
+| `config.py` | Settings loaded from `app/.env` |
+| `database.py` | The SQLAlchemy engine/session and the `get_db` dependency |
+| `dependencies.py` | Shared request dependencies, e.g. the logged-in user |
+| `security.py` | Password hashing and JWT login tokens |
+| `models/` | SQLAlchemy models — the database tables |
+| `schemas/` | Pydantic models — the request and response shapes |
+| `routers/` | API endpoints, one module per area (auth, recipes, pantry, ...) |
+| `recipes/` | Recipe and pantry logic: diet checks, pantry matching, units, swaps, cooking |
+| `recommendations/` | The recipe recommender: scoring, weights, tuning and tags |
+| `seed/` | Loads ingredients, recipes and prices from `seed/data/*.json` |
+
 ## Setup
 
 Run these from the `backend/` folder:
@@ -127,7 +154,7 @@ Pantry item endpoints require `Authorization: Bearer <token>` and only access it
 
 Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count. `leave_out` names optional ingredients removed from the recipe because the user is nut-, gluten- or dairy-free.
 
-`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. Cost is 0 until prices are linked to ingredients.
+`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses curated ingredient prices from `app/seed/data/ingredient_prices.json` (ILS per unit); an ingredient with no price just adds no cost, so coverage can grow over time. Each result also carries `estimated_cost`: the ILS to buy the ingredients the pantry is missing (priced ones only, so a lower bound), for the UI to show.
 
 ## Tests
 

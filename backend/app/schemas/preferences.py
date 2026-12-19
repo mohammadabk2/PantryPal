@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 from app.models import DietaryRestriction
-from app.recommendations.weights import TAG_WEIGHT_MAX, TAG_WEIGHT_MIN
+from app.recommendations.tuning import TAG_WEIGHT_MAX, TAG_WEIGHT_MIN
 
 
 class PreferencesRead(BaseModel):

@@ -12,7 +12,7 @@ import { useTagLabel } from '../i18n/useTagLabel'
 import '../styles/recipes.css'
 
 type Mode = 'all' | 'recommended'
-type Listed = RecipeSummary & { score?: RecipeScore }
+type Listed = RecipeSummary & { score?: RecipeScore; estimated_cost?: number }
 
 /** The score factors we have a user-facing reason for (the ones that raise a score). */
 type Reason = 'expiring' | 'pantry' | 'likes' | 'rating'
@@ -171,6 +171,11 @@ function Recipes() {
                           {t('recipe.servings', { servings: recipe.servings })}
                         </p>
                         <p className="recipe-card-tags">{recipe.tags.map(tagLabel).join(' · ')}</p>
+                        {recipe.estimated_cost != null && recipe.estimated_cost > 0 && (
+                          <p className="recipe-card-cost">
+                            {t('recipes.estimatedCost', { cost: Math.round(recipe.estimated_cost) })}
+                          </p>
+                        )}
                         {recipe.leave_out.length > 0 && (
                           <p className="recipe-card-left-out">
                             {t('recipe.leftOut', { names: recipe.leave_out.join(', ') })}

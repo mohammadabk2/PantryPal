@@ -3,13 +3,13 @@
 ## 13-10-26
 **Who** Mohammad, Raneen
 
-- Had a meeting to workshop ideas with the project supervisor to workshop ideas
+- Had a meeting to workshop ideas with the project supervisor
 - Chose the main features to focus on
 
 ## 20-10-26
 **Who:** Raneen
 
-- Initialized the frontend project with React + TypeScript using 
+- Initialized the frontend project with React + TypeScript 
 - Set up the folder structure and a basic home page; app runs locally
 
 **Problems / decisions**
@@ -186,7 +186,6 @@
 - Each test runs inside a transaction rolled back at the end, so tests don't depend on each other and leave no data behind. Routes still call `commit()`/`rollback()` as in production; in tests these only affect a savepoint
 - Test data is created by each test, not taken from the seed, so the tests don't break when the seed changes
 
-## 13-12-26
 **Who** Mohammad
 
 - Merged Raneen's branches for the day into main 
@@ -194,3 +193,24 @@
 
 **Problems / decisions**
 - The `pantrypal_test` database only exists on database volumes created after that branch; on older ones, make it and `backend/.env.test` (from the example) once
+
+## 15-12-26
+**Who** Mohammad
+
+- cleaned up mistakes in the Journal
+- merged recommendations into main
+- Linked prices to ingredients so the recommender's cost factor works (it was 0 before).
+- added tuning.py to make it easier to adjust the base values of the recommender's
+- made a macos run_all script
+
+**Problems / decisions**
+- Prices are curated by hand for now. Later a loader can fill the same table from the scraped supermarket prices.
+- An ingredient with no price just adds no cost, so we can price more ingredients over time without anything breaking
+- Prices are stored per kg / litre / piece and converted to the recipe's unit when needed; if the units can't be compared (e.g. a price per kg against a recipe in millilitres) that ingredient is skipped, not guessed
+- Cost is a gentle tie-breaker, not the main factor: a full shopping bill of about 60 shekels counts as the most expensive
+
+## 17-12-26
+**Who** Mohammad
+
+- Showed the estimated shopping cost on each recommended recipe card.
+- Brought the docs up to date.
