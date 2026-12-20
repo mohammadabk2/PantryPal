@@ -214,3 +214,13 @@
 
 - Showed the estimated shopping cost on each recommended recipe card.
 - Brought the docs up to date.
+
+## 17-12-26
+**Who** Raneen
+
+- Added the `products` and `prices` tables (B3), with one current price per product and chain
+- Added a script that loads Rami Levy and Shufersal prices and links products to ingredients
+
+**Problems / decisions**
+- A product we aren't sure about stays unlinked: no price is better than a wrong one
+- Recipe costs aren't calculated yet
