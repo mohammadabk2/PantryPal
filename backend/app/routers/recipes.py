@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date
 from decimal import Decimal
 from typing import Annotated
@@ -15,22 +15,19 @@ from app.models import Ingredient, PantryItem, Recipe, RecipeRating, RecipeTag
 from app.recipes.cook_recipe import PantryLot, Used, cook
 from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.language import get_language, pick
-from app.recipes.pantry_match import Needed, PantryStock, match
+from app.recipes.pantry_match import Needed, match
 from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
 from app.recipes.units import Unit
-from app.recommendations.scoring import (
-    Ratings,
-    RecipeItem,
-    feature_values,
-    item_buy_cost,
-    score,
-    shopping_cost,
-)
+from app.recommendations.features import NO_RATINGS, UserContext, recipe_items, recipe_values
+from app.recommendations.history import learn_from_cook, undo_last_cook
+from app.recommendations.scoring import Ratings, score, shopping_cost
+from app.recommendations.tuning import UNDO_RATING_MAX
 from app.recommendations.weights import (
     get_dietary_restrictions,
     get_feature_weights,
-    get_ingredient_prices,
-    get_tag_weights,
+    get_pantry_stock,
+    get_ratings,
+    load_user_context,
 )
 from app.schemas.recipe import (
     CookedPantryItem,
@@ -76,16 +73,6 @@ def _summary(recipe: Recipe, lang: str, restrictions) -> dict:
     }
 
 
-def _pantry_stock(db: Session, user_id: uuid.UUID) -> list[PantryStock]:
-    """The user's pantry items that are linked to an ingredient, ready for pantry matching."""
-    return [
-        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date)
-        for p in db.scalars(
-            select(PantryItem).where(PantryItem.user_id == user_id, PantryItem.ingredient_id.is_not(None))
-        )
-    ]
-
-
 def _get_recipe(db: Session, recipe_id: uuid.UUID) -> Recipe:
     recipe = db.scalar(
         select(Recipe)
@@ -117,42 +104,25 @@ def list_recipes(
 
 
 def _rank(
-    recipes_with_ratings: Iterable[tuple[Recipe, Ratings]],
-    stock: list[PantryStock],
-    restrictions,
-    tag_weights,
+    recipes: Iterable[Recipe],
+    ratings: Mapping[uuid.UUID, Ratings],
+    ctx: UserContext,
     feature_weights,
-    prices: dict[uuid.UUID, tuple[Decimal, Unit]],
     lang: str,
-    today: date,
     limit: int,
 ) -> list[RecipeRecommendation]:
     """Score each recipe for the user and return the best `limit`, highest score first.
 
-    Pure: all the data is loaded by the caller. Recipes that don't fit the user's diet are
-    dropped. Keep in step with the loading in recommend_recipes.
+    Pure: all the data is loaded by the caller. `ratings`: recipe id -> its ratings (unrated
+    recipes may be absent). Recipes that don't fit the user's diet are dropped.
     """
     ranked = []
-    for recipe, ratings in recipes_with_ratings:
-        summary = _summary(recipe, lang, restrictions)
+    for recipe in recipes:
+        summary = _summary(recipe, lang, ctx.restrictions)
         if summary["broken_restrictions"]:
             continue  # recommendations only include recipes the user can actually make
-        items = []
-        for ri in recipe.ingredients:
-            if leave_out(ri.ingredient.contains, ri.optional, restrictions):
-                continue
-            unit = Unit(ri.unit) if ri.unit else None
-            m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), stock, today)
-            price, price_unit = prices.get(ri.ingredient_id, (None, None))
-            items.append(
-                RecipeItem(
-                    ri.quantity,
-                    ri.optional,
-                    m,
-                    item_buy_cost(ri.quantity, unit, m, price, price_unit),
-                )
-            )
-        values = feature_values(items, summary["tags"], ratings, tag_weights, today)
+        items = recipe_items(recipe, ctx)
+        values = recipe_values(recipe, items, ratings.get(recipe.id, NO_RATINGS), ctx)
         result = score(values, feature_weights)
         ranked.append((result, summary, shopping_cost(items)))
 
@@ -179,48 +149,13 @@ def recommend_recipes(
     Each result carries the score and what every factor contributed, so the UI can show why it
     was suggested. See app/recommendations/scoring.py for how the score is worked out.
     """
-    today = date.today()
-    restrictions = get_dietary_restrictions(db, user.id)
-    feature_weights = get_feature_weights(db, user.id)
-    tag_weights = get_tag_weights(db, user.id)
-    prices = get_ingredient_prices(db)
-    stock = _pantry_stock(db, user.id)
-
-    # Ratings for every recipe at once, rather than a query per recipe.
-    averages = {
-        recipe_id: (average, count)
-        for recipe_id, average, count in db.execute(
-            select(RecipeRating.recipe_id, func.avg(RecipeRating.rating), func.count()).group_by(
-                RecipeRating.recipe_id
-            )
-        )
-    }
-    my_ratings = {
-        recipe_id: rating
-        for recipe_id, rating in db.execute(
-            select(RecipeRating.recipe_id, RecipeRating.rating).where(RecipeRating.user_id == user.id)
-        )
-    }
-
-    query = select(Recipe).options(selectinload(Recipe.ingredients), selectinload(Recipe.tags))
-
-    def with_ratings(recipe: Recipe) -> tuple[Recipe, Ratings]:
-        average, count = averages.get(recipe.id, (None, 0))
-        return recipe, Ratings(
-            average=float(average) if average is not None else None,
-            count=count,
-            mine=my_ratings.get(recipe.id),
-        )
-
+    recipes = db.scalars(select(Recipe).options(selectinload(Recipe.ingredients), selectinload(Recipe.tags)))
     return _rank(
-        (with_ratings(r) for r in db.scalars(query)),
-        stock,
-        restrictions,
-        tag_weights,
-        feature_weights,
-        prices,
+        recipes,
+        get_ratings(db, user.id),
+        load_user_context(db, user.id, date.today()),
+        get_feature_weights(db, user.id),
         lang,
-        today,
         limit,
     )
 
@@ -230,7 +165,7 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
     recipe = _get_recipe(db, recipe_id)
     restrictions = get_dietary_restrictions(db, user.id)
 
-    stock = _pantry_stock(db, user.id)
+    stock = get_pantry_stock(db, user.id)
     ingredients = []
     for ri in recipe.ingredients:
         if leave_out(ri.ingredient.contains, ri.optional, restrictions):
@@ -336,7 +271,11 @@ def get_recipe_swaps(
 
 @router.put("/me/recipes/{recipe_id}/rating", response_model=RatingUpdate)
 def rate_recipe(recipe_id: uuid.UUID, body: RatingUpdate, user: CurrentUser, db: DB):
-    """Set the user's 1–5 rating of a recipe, replacing any earlier one."""
+    """Set the user's 1–5 rating of a recipe, replacing any earlier one.
+
+    A low rating (UNDO_RATING_MAX stars or fewer) also undoes what the user's latest cook of the
+    recipe taught their feature weights (see undo_last_cook in app/recommendations/history.py).
+    """
     if db.get(Recipe, recipe_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
     stmt = insert(RecipeRating).values(user_id=user.id, recipe_id=recipe_id, rating=body.rating)
@@ -346,6 +285,8 @@ def rate_recipe(recipe_id: uuid.UUID, body: RatingUpdate, user: CurrentUser, db:
             set_={"rating": stmt.excluded.rating, "updated_at": func.now()},
         )
     )
+    if body.rating <= UNDO_RATING_MAX:
+        undo_last_cook(db, user.id, recipe_id)
     db.commit()
     return body
 
@@ -364,8 +305,13 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
 
     Uses the same ingredients the recipe page shows (left-out optional ones aren't taken).
     Whatever the pantry is short of is skipped; see app/recipes/cook_recipe.py.
+
+    Also records the cook and learns the user's feature weights from it (see
+    app/recommendations/history.py), saved together with the pantry change.
     """
     recipe = _get_recipe(db, recipe_id)
+    # Before the pantry changes: learning must see the pantry the user chose this recipe with.
+    history = learn_from_cook(db, user.id, recipe.id, body.servings, date.today())
     restrictions = get_dietary_restrictions(db, user.id)
     ingredients = [
         Used(ri.ingredient_id, ri.quantity, Unit(ri.unit) if ri.unit else None)
@@ -428,4 +374,5 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
         servings=body.servings,
         pantry_items=sorted(pantry_items, key=lambda c: c.name.lower()),
         not_taken=not_taken,
+        learned=history.weight_change,
     )

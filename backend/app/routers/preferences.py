@@ -7,12 +7,22 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import CurrentUser
-from app.models import DietaryRestriction, UserDietaryRestriction, UserFeatureWeight, UserTagWeight
+from app.models import DietaryRestriction, Feature, UserDietaryRestriction, UserFeatureWeight, UserTagWeight
 from app.recommendations.tags import SUGGESTED_TAGS
-from app.recommendations.weights import get_dietary_restrictions, get_feature_weights, get_tag_weights
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, FEATURE_WEIGHT_MAX, FEATURE_WEIGHT_MIN
+from app.recommendations.weights import (
+    get_dietary_restrictions,
+    get_feature_weights,
+    get_tag_weights,
+    lock_feature_weights,
+    save_feature_weights,
+)
 from app.schemas.preferences import (
     DietaryRestrictionsRead,
     DietaryRestrictionsUpdate,
+    FeatureWeightOptions,
+    FeatureWeightRead,
+    FeatureWeightUpdate,
     PreferenceOptions,
     PreferencesRead,
     TagGroup,
@@ -46,6 +56,9 @@ def preference_options():
     return PreferenceOptions(
         dietary_restrictions=list(DietaryRestriction),
         tag_groups=[TagGroup(name=name, tags=tags) for name, tags in SUGGESTED_TAGS.items()],
+        feature_weights=FeatureWeightOptions(
+            defaults=DEFAULT_FEATURE_WEIGHTS, min=FEATURE_WEIGHT_MIN, max=FEATURE_WEIGHT_MAX
+        ),
     )
 
 
@@ -106,5 +119,28 @@ def reset_tastes(user: CurrentUser, db: DB):
 def reset_feature_weights(user: CurrentUser, db: DB):
     """"Reset my recommendations": forget what was learned and go back to the defaults."""
     db.execute(delete(UserFeatureWeight).where(UserFeatureWeight.user_id == user.id))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/me/preferences/feature-weights/{feature}", response_model=FeatureWeightRead)
+def set_feature_weight(feature: Feature, body: FeatureWeightUpdate, user: CurrentUser, db: DB):
+    """Set how much one factor matters to the user, by hand (the Settings slider).
+
+    Learning carries on from this value. Setting it to the default removes the personal value.
+    """
+    lock_feature_weights(db, user.id)  # so a cook happening at the same time can't overwrite it
+    save_feature_weights(db, user.id, {feature: body.weight})
+    db.commit()
+    return FeatureWeightRead(feature=feature, weight=body.weight, default=DEFAULT_FEATURE_WEIGHTS[feature])
+
+
+@router.delete("/me/preferences/feature-weights/{feature}", status_code=status.HTTP_204_NO_CONTENT)
+def reset_feature_weight(feature: Feature, user: CurrentUser, db: DB):
+    """Put one factor back to its default. Succeeds even if it already was."""
+    lock_feature_weights(db, user.id)
+    db.execute(
+        delete(UserFeatureWeight).where(UserFeatureWeight.user_id == user.id, UserFeatureWeight.feature == feature.value)
+    )
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

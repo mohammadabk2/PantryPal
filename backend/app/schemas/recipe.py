@@ -127,6 +127,9 @@ class CookResult(BaseModel):
     pantry_items: list[CookedPantryItem]
     # Missing from the pantry, not enough of it, or in units that can't be compared.
     not_taken: list[NotTakenIngredient]
+    # How this cook moved the user's feature weights (see app/recommendations/learning.py).
+    # Only the factors that moved; empty if nothing was learned.
+    learned: dict[Feature, float] = {}
 
 
 class RecipeScore(BaseModel):
