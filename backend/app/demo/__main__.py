@@ -2,6 +2,7 @@
 
     python -m app.demo                       # 10 cooks by someone who cooks from what's at home
     python -m app.demo --persona expiring --cooks 15
+    python -m app.demo --pdf ~/demo.pdf      # where to write the report (default: docs/reports/)
 
 It uses the dev database (backend/app/.env) and only touches the demo user, demo@example.com,
 which it creates the first time (password: demo-pantrypal). Each run starts that user afresh:
@@ -11,7 +12,9 @@ Each round, the pantry is restocked and a different group of foods is about to e
 days go by). The persona picks the recipe that suits them best, and the script presses
 "I made this recipe" through the real endpoint code, so learning runs exactly as in the app.
 At the end it shows tomorrow's recommendations with the default weights and with the learned
-ones. Log in as the demo user afterwards to see the same in Settings and on the Recipes page.
+ones, and writes the same as a PDF report with a chart per factor (see report.py; needs
+matplotlib from requirements-dev.txt). Log in as the demo user afterwards to see the same in
+Settings and on the Recipes page.
 """
 
 import argparse
@@ -19,11 +22,13 @@ from collections import Counter
 from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import SessionLocal
+from app.demo.report import Report, Round, write_pdf
 from app.models import (
     CookHistory,
     Feature,
@@ -36,11 +41,14 @@ from app.models import (
 )
 from app.recommendations.features import NO_RATINGS, fits_diet, recipe_items, recipe_values
 from app.recommendations.scoring import score
-from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, FEATURE_WEIGHT_MAX
 from app.recommendations.weights import get_feature_weights, get_ratings, load_user_context
 from app.routers.recipes import _rank, cook_recipe
 from app.schemas.recipe import CookRequest
 from app.security import hash_password
+
+# Reports go to the repo's docs/reports/ by default, wherever the command is run from.
+REPORTS = Path(__file__).resolve().parents[3] / "docs" / "reports"
 
 DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo-pantrypal"
@@ -68,9 +76,9 @@ AMOUNT = {"pcs": Decimal(12), "g": Decimal(1000), "ml": Decimal(2000)}
 # "pantry" goes against the defaults (which favour expiring food), so it shows the biggest change.
 # "expiring" agrees with the defaults: its weights rise, but the top recipes barely move.
 PERSONAS: dict[str, tuple[str, Callable[[dict[Feature, float]], float]]] = {
-    "pantry": ("cooks from what's at home: the recipe the pantry covers best, even if food expires",
+    "pantry": ("cooks from what's at home, even when food is about to expire",
                lambda v: v[Feature.PANTRY]),
-    "expiring": ("hates wasting food: cooks whatever uses up the most food about to expire",
+    "expiring": ("hates wasting food and cooks whatever uses up the most of it",
                  lambda v: v[Feature.EXPIRING]),
 }
 
@@ -136,7 +144,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Simulate cooks to show feature-weight learning.")
     parser.add_argument("--persona", choices=PERSONAS, default="pantry")
     parser.add_argument("--cooks", type=int, default=10)
+    parser.add_argument("--pdf", type=Path, help="where to write the report "
+                        "(default: docs/reports/feature_weight_learning_<persona>.pdf)")
     args = parser.parse_args()
+    if args.cooks < 1:
+        parser.error("--cooks must be at least 1")
+    if args.pdf is None:
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        args.pdf = REPORTS / f"feature_weight_learning_{args.persona}.pdf"
     description, key = PERSONAS[args.persona]
     today = date.today()
 
@@ -151,26 +166,39 @@ def main() -> None:
         start_afresh(db, user)
         print(f"Demo user {DEMO_EMAIL} (password {DEMO_PASSWORD}), persona '{args.persona}': {description}.\n")
         print(f"{'start':>8}  {'':24}  {weights_line(DEFAULT_FEATURE_WEIGHTS)}")
+        as_json = lambda weights: {f.value: w for f, w in weights.items()}  # noqa: E731
+        rounds = [Round(0, None, [], as_json(DEFAULT_FEATURE_WEIGHTS))]
 
         cooked: Counter = Counter()
         for n in range(args.cooks):
-            restock(db, user, ingredients, EXPIRING_GROUPS[n % len(EXPIRING_GROUPS)], today)
+            expiring = EXPIRING_GROUPS[n % len(EXPIRING_GROUPS)]
+            restock(db, user, ingredients, expiring, today)
             recipe = pick(db, user, recipes, key, cooked, today)
             cooked[recipe.id] += 1
             cook_recipe(recipe.id, CookRequest(servings=1), user, db, "en")  # "I made this recipe"
-            print(f"{'cook ' + str(n + 1):>8}  {recipe.slug:24}  {weights_line(get_feature_weights(db, user.id))}")
+            weights = get_feature_weights(db, user.id)
+            rounds.append(Round(n + 1, recipe.slug, expiring, as_json(weights)))
+            print(f"{'cook ' + str(n + 1):>8}  {recipe.slug:24}  {weights_line(weights)}")
 
         # Tomorrow: the next group is about to expire. What would each set of weights suggest?
-        restock(db, user, ingredients, EXPIRING_GROUPS[args.cooks % len(EXPIRING_GROUPS)], today)
+        tomorrow = EXPIRING_GROUPS[args.cooks % len(EXPIRING_GROUPS)]
+        restock(db, user, ingredients, tomorrow, today)
         before = top(db, user, recipes, DEFAULT_FEATURE_WEIGHTS, today)
         after = top(db, user, recipes, get_feature_weights(db, user.id), today)
-        print(f"\nTomorrow, with {', '.join(EXPIRING_GROUPS[args.cooks % len(EXPIRING_GROUPS)])} about to expire:")
+        print(f"\nTomorrow, with {', '.join(tomorrow)} about to expire:")
         print(f"  {'default weights':28}learned weights")
         for i, (b, a) in enumerate(zip(before, after), 1):
             print(f"  {i}. {b:25}{a}")
         if before == after:
             print("  (Same top 5: the default weights already suit this persona.)")
-        print("\nLog in as the demo user to see this in Settings and on the Recipes page.")
+
+        write_pdf(args.pdf, Report(
+            persona=args.persona, description=description, email=DEMO_EMAIL, password=DEMO_PASSWORD,
+            defaults=as_json(DEFAULT_FEATURE_WEIGHTS), max_weight=FEATURE_WEIGHT_MAX, rounds=rounds,
+            tomorrow_expiring=tomorrow, top_default=before, top_learned=after,
+        ))
+        print(f"\nReport written to {args.pdf.resolve()}")
+        print("Log in as the demo user to see this in Settings and on the Recipes page.")
 
 
 if __name__ == "__main__":
