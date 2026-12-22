@@ -12,7 +12,7 @@ from decimal import Decimal
 
 from app.models import Feature
 from app.recipes.pantry_match import Match, Status
-from app.recipes.units import Unit, convert
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 from app.recommendations.tuning import (
     EXPIRING_WINDOW_DAYS,
     MAX_COST,
@@ -119,10 +119,12 @@ def item_buy_cost(
     item_match: Match,
     price: Decimal | None,
     price_unit: Unit | None,
+    weights: Weights = NO_WEIGHTS,
 ) -> float | None:
     """ILS to buy what the pantry is short of for one ingredient (see RecipeItem.buy_cost).
 
     `quantity`/`unit`: what the recipe needs. `price`: ILS per one `price_unit` of the ingredient.
+    `weights`: the ingredient's, so 1 tsp of cumin can be priced per kg.
     Returns 0 when nothing need be bought (have, staple, or amounts can't be compared), and None
     when the shortfall can't be priced.
     """
@@ -136,9 +138,9 @@ def item_buy_cost(
         return 0.0  # have, staple, unknown: nothing to buy, or can't tell
     if amount is None or unit is None:
         return None  # "to taste" with no amount: can't price
-    converted = convert(amount, unit, price_unit)
+    converted = weights.convert(amount, unit, price_unit)
     if converted is None:
-        return None  # the price is in a different kind of unit (e.g. price per kg, recipe in ml)
+        return None  # a different kind of unit, and the ingredient's weight for it is unknown
     return float(converted * price)
 
 

@@ -234,4 +234,12 @@
 **Problems / decisions**
 - A cook is compared only with recipes the pantry half covers. Compared with every recipe, everyone drifted toward "pantry matters more".
 - Learning is only from cooking, not ratings, because ratings already count in the score.
-- Found that pantry matching ignores teaspoon/piece weights (cumin in grams never matches a recipe in teaspoons). Not fixed yet.
+- Found that pantry matching ignored teaspoon/piece weights (cumin in grams never matched a recipe in teaspoons).
+
+## 22-12-26
+**Who** Mohammad
+
+- Fixed: ingredients' teaspoon and piece weights are now used everywhere amounts are compared (recipe page, cooking, shopping list, swaps, cost), so cumin in grams covers a recipe's teaspoons and a 1 kg bag of onions covers "2 onions".
+
+**Problems / decisions**
+- The weights are approximate, but an approximate match beats "unknown". Ingredients with no weight still can't be compared.

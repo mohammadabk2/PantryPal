@@ -17,7 +17,7 @@ from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, match
 from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
-from app.recipes.units import Unit
+from app.recipes.units import Unit, Weights
 from app.recommendations.features import NO_RATINGS, UserContext, recipe_items, recipe_values
 from app.recommendations.history import learn_from_cook, undo_last_cook
 from app.recommendations.scoring import Ratings, score, shopping_cost
@@ -171,7 +171,11 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
         if leave_out(ri.ingredient.contains, ri.optional, restrictions):
             continue  # named in the recipe's leave_out instead
         unit = Unit(ri.unit) if ri.unit else None
-        m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), stock, date.today())
+        m = match(
+            Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple, Weights.of(ri.ingredient)),
+            stock,
+            date.today(),
+        )
         ingredients.append(
             RecipeIngredientRead(
                 ingredient=IngredientRead(
@@ -233,6 +237,7 @@ def get_recipe_swaps(
             ri.quantity,
             Unit(ri.unit) if ri.unit else None,
             ri.optional,
+            Weights.of(ri.ingredient),
         )
         for ri in recipe.ingredients
     ]
@@ -314,7 +319,7 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
     history = learn_from_cook(db, user.id, recipe.id, body.servings, date.today())
     restrictions = get_dietary_restrictions(db, user.id)
     ingredients = [
-        Used(ri.ingredient_id, ri.quantity, Unit(ri.unit) if ri.unit else None)
+        Used(ri.ingredient_id, ri.quantity, Unit(ri.unit) if ri.unit else None, Weights.of(ri.ingredient))
         for ri in recipe.ingredients
         if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
     ]

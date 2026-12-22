@@ -5,7 +5,7 @@ import pytest
 
 from app.models import Feature
 from app.recipes.pantry_match import Match, Status
-from app.recipes.units import Unit
+from app.recipes.units import Unit, Weights
 from app.recommendations.scoring import (
     Ratings,
     RecipeItem,
@@ -190,3 +190,11 @@ def test_low_rating_lowers_the_score():
         return score(values, DEFAULT_FEATURE_WEIGHTS).total
 
     assert total(1) < total(None) < total(5)
+
+
+
+def test_item_buy_cost_uses_the_ingredients_weight():
+    # 1 tsp of cumin (2.1 g) at 80.00 per kg costs 0.168; without the weight it can't be priced.
+    m = Match(Status.MISSING)
+    assert item_buy_cost(D("1"), Unit.TSP, m, D("80"), Unit.KG, Weights(tsp_grams=D("2.1"))) == pytest.approx(0.168)
+    assert item_buy_cost(D("1"), Unit.TSP, m, D("80"), Unit.KG) is None

@@ -6,8 +6,10 @@ each other; different kinds can't be compared, except by the weight of one piece
 teaspoon of the ingredient, where that is known.
 """
 
+from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from typing import Protocol
 
 
 class Unit(StrEnum):
@@ -84,3 +86,34 @@ def convert(
     if weight is None or to_weight is None:
         return None
     return base * weight / to_weight / to_factor
+
+
+class _HasWeights(Protocol):
+    piece_grams: Decimal | None
+    tsp_grams: Decimal | None
+
+
+@dataclass(frozen=True)
+class Weights:
+    """What one piece and one level teaspoon of an ingredient weigh, in grams.
+
+    From Ingredient.piece_grams and tsp_grams; None where unknown. They let amounts of that one
+    ingredient be compared across kinds of unit: cumin in the pantry in grams against a recipe's
+    teaspoons, or onions bought by the kilo against a recipe's pieces. Approximate, but better than
+    not comparing at all. Pass them wherever two amounts of the same ingredient meet.
+    """
+
+    piece_grams: Decimal | None = None
+    tsp_grams: Decimal | None = None
+
+    @classmethod
+    def of(cls, ingredient: _HasWeights) -> "Weights":
+        return cls(ingredient.piece_grams, ingredient.tsp_grams)
+
+    def convert(self, quantity: Decimal, from_unit: Unit, to_unit: Unit) -> Decimal | None:
+        """convert(), with this ingredient's weights."""
+        return convert(quantity, from_unit, to_unit, self.piece_grams, tsp_grams=self.tsp_grams)
+
+
+# For amounts with no known ingredient, or callers that only compare units of one kind.
+NO_WEIGHTS = Weights()
