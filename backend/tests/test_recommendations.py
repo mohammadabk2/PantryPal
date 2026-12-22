@@ -11,6 +11,7 @@ from decimal import Decimal as D
 from app.models import DietaryRestriction, Feature, Ingredient, Recipe, RecipeIngredient, RecipeTag
 from app.recipes.pantry_match import PantryStock
 from app.recipes.units import Unit
+from app.recommendations.features import UserContext
 from app.recommendations.scoring import Ratings
 from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS
 from app.routers.recipes import _rank
@@ -55,9 +56,14 @@ def stock_for(ing, quantity="5", days=None):
 
 
 def rank(recipes, stock, *, ratings=UNRATED, restrictions=(), tag_weights=None, prices=None, limit=20):
-    pairs = [(r, ratings) for r in recipes]
-    diet = {DietaryRestriction(r) for r in restrictions}
-    return _rank(pairs, stock, diet, tag_weights or {}, DEFAULT_FEATURE_WEIGHTS, prices or {}, "en", TODAY, limit)
+    ctx = UserContext(
+        stock=stock,
+        restrictions={DietaryRestriction(r) for r in restrictions},
+        tag_weights=tag_weights or {},
+        prices=prices or {},
+        today=TODAY,
+    )
+    return _rank(recipes, {r.id: ratings for r in recipes}, ctx, DEFAULT_FEATURE_WEIGHTS, "en", limit)
 
 
 def test_higher_scoring_recipes_come_first():

@@ -14,6 +14,8 @@ erDiagram
     users ||--o{ user_feature_weights : has
     users ||--o{ recipe_ratings : gives
     users ||--o{ shopping_list_items : has
+    users ||--o{ cook_history : cooks
+    recipes ||--o{ cook_history : "cooked in"
     recipes ||--o{ recipe_ratings : receives
     recipes ||--o{ recipe_ingredients : uses
     recipes ||--o{ recipe_tags : has
@@ -100,6 +102,15 @@ erDiagram
         string feature PK
         float weight
     }
+    cook_history {
+        uuid id PK
+        uuid user_id FK
+        uuid recipe_id FK
+        int servings
+        timestamp cooked_at
+        jsonb weight_change
+        bool reverted
+    }
     shopping_list_items {
         uuid id PK
         uuid user_id FK
@@ -143,7 +154,8 @@ Most tables also have `created_at` and/or `updated_at`.
 | `recipe_ratings` | A user's 1–5 star rating of a recipe. |
 | `user_dietary_restrictions` | A user's diets (vegan, halal, nut-free, ...). |
 | `user_tag_weights` | How much a user likes a tag, −1 to 1. |
-| `user_feature_weights` | A user's own scoring weights, only where they differ from the default (see [scoring.md](scoring.md)). |
+| `user_feature_weights` | A user's own scoring weights, only where they differ from the default. Learned from cooking or set by hand (see [scoring.md](scoring.md#learning-the-weights)). |
+| `cook_history` | Every "I made this recipe": who, which recipe, how many servings, when, and how much it moved each weight (`weight_change`, e.g. `{"expiring": 0.07}`), so a 1–2 star rating can undo exactly that. `reverted` once undone. |
 | `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](shopping-list.md)). |
 | `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null). Linking to an ingredient is optional, but only linked products can be used to price recipes. |
 | `prices` | What a product costs now in each chain (`rami_levy`, `shufersal`), in ILS per package. `updated_at` is how fresh the price is. |
@@ -160,7 +172,9 @@ Most tables also have `created_at` and/or `updated_at`.
 - **Units:** `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Mass, volume and count can't be
   compared with each other (`backend/app/recipes/units.py`), except through an ingredient's
   approximate weights: `piece_grams`, one piece (an onion 150 g, a garlic clove 5 g), and
-  `tsp_grams`, a level teaspoon (honey 7 g).
+  `tsp_grams`, a level teaspoon (honey 7 g). Pantry matching, cooking, the shopping list, swaps
+  and the cost factor all use them (`Weights` in `units.py`), so cumin kept in grams covers a
+  recipe's teaspoons.
 - **Slugs** on ingredients and recipes let the seed run again and update rows instead of
   duplicating them.
 - **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
@@ -188,8 +202,8 @@ Most tables also have `created_at` and/or `updated_at`.
 
 | When this is deleted | Then |
 |---|---|
-| a user | all their rows go too (cascade), including their shopping list |
-| a recipe | its ingredients, tags and ratings go too |
+| a user | all their rows go too (cascade), including their shopping list and cook history |
+| a recipe | its ingredients, tags, ratings and cook history go too |
 | an ingredient | blocked if a recipe uses it; pantry items, shopping list items and products linked to it are unlinked, not deleted |
 | a product | its prices go too |
 
@@ -210,6 +224,6 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-- **Recipe costs:** nothing uses the prices yet. To price a product in a recipe's unit, pass
-  `piece_grams` and `tsp_grams` to `convert()`.
+- **Recipe costs:** nothing uses the supermarket prices yet. To price a product in a recipe's
+  unit, convert with the ingredient's weights: `Weights.of(ingredient).convert(...)`.
 - **Branches:** prices are per chain, not per store.

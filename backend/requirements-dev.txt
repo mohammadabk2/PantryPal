@@ -1,3 +1,5 @@
 # Tools for development and tests. Install with: pip install -r requirements-dev.txt
 -r requirements.txt
 pytest>=8.0
+# Charts for the demo report (python -m app.demo)
+matplotlib>=3.9

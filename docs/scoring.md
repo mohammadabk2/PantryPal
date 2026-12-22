@@ -2,7 +2,8 @@
 
 How PantryPal decides which recipes suit a user best. The code is in
 `backend/app/recommendations/` (`scoring.py` for the formulas, `weights.py` for the user's stored
-weights, `tuning.py` for the fixed knobs). It is served by `GET /api/recipes/recommendations`.
+weights, `tuning.py` for the fixed knobs, `learning.py` and `history.py` for learning the weights).
+It is served by `GET /api/recipes/recommendations`.
 
 ## Before scoring: diet
 
@@ -38,6 +39,8 @@ weighted value is subtracted).
 
 Expiring has the highest weight because reducing food waste is the app's main goal.
 Weights are stored per user in `user_feature_weights` only when they differ from the default.
+They are learned from what the user cooks (see [Learning the weights](#learning-the-weights)), and
+the user can also set them by hand in Settings.
 
 ## Each feature
 
@@ -50,7 +53,7 @@ Average coverage of the required ingredients. Each one counts as:
 |---|---|
 | have, staple | 1 |
 | not enough | the share the pantry has (e.g. 150 g of 200 g = 0.75) |
-| unknown (units can't be compared, e.g. pcs vs g) | 0.5 |
+| unknown (units can't be compared, e.g. pcs vs g with no piece weight) | 0.5 |
 | missing | 0 |
 
 No required ingredients → 1. Expired pantry items don't count (the expiration day itself still does).
@@ -106,6 +109,47 @@ No tag weights, no ratings, default weights:
 | cost | 0 | 0.3 | 0 |
 | **score** | | | **2.62** |
 
+## Learning the weights
+
+The defaults are a guess. Each user's weights move toward what they actually cook.
+
+**When:** every "I made this recipe" ([cooking.md](cooking.md)). The values are worked out
+**before** the pantry is updated, so they describe the pantry the user chose with.
+
+**Compared with what:** the other recipes the user could realistically have made: those that fit
+their diet and that their pantry covers at least half of (`MAKEABLE_PANTRY_MIN`). If none qualify,
+all recipes that fit the diet are used. For each feature:
+
+```
+gap    = cooked recipe's value − average value of the alternatives
+change = LEARNING_RATE × gap        (× −1 for missing and cost)
+```
+
+So someone who keeps cooking what uses up expiring food, when other recipes were ready to cook,
+gets a higher `expiring` weight and lower `pantry` and `missing` weights. A feature that every
+recipe scores the same on doesn't move. One cook moves a weight by about 0.05–0.1; a habit shows
+after 5–10 cooks. Weights stay between `FEATURE_WEIGHT_MIN` and `FEATURE_WEIGHT_MAX`.
+
+**Why only makeable recipes:** people nearly always cook something their pantry mostly covers.
+Compared with *every* recipe (on average only about a third at home), almost any cook looks like
+"loves using the pantry", and `pantry` and `missing` would creep up for everyone. A simulation in
+`test_learning.py` shows it: a user with no preference drifts about +1 on both against every
+recipe, and stays within 0.1 against makeable ones.
+
+**Undo:** each cook is saved in `cook_history` with the exact change it made. Rating the recipe
+1 or 2 stars (`UNDO_RATING_MAX`) undoes that recipe's latest cook, once. The cook stays in the
+history, marked `reverted`.
+
+**By hand:** Settings → "What we've learned from your cooking" shows each weight against its
+default, with a reset for each and for all, and sliders. Learning carries on from a value set by
+hand.
+
+**Only from cooking:** ratings already feed the `rating` feature, so learning weights from them
+would count them twice. Clicks and views are too noisy.
+
+**Demo:** `python -m app.demo` simulates a user cooking and writes a PDF report to `docs/reports/`
+(see `backend/app/demo/README.md`).
+
 ## Settings to tune
 
 In `backend/app/recommendations/`:
@@ -117,5 +161,11 @@ In `backend/app/recommendations/`:
 | `MAX_COST` | 60 | `tuning.py` |
 | `NEUTRAL_RATING`, `NEUTRAL_RATING_COUNT` | 3, 5 | `tuning.py` |
 | `DEFAULT_FEATURE_WEIGHTS` | see table above | `tuning.py` |
+| `LEARNING_RATE` | 0.2 | `tuning.py` |
+| `FEATURE_WEIGHT_MIN`, `FEATURE_WEIGHT_MAX` | 0.1, 3.0 | `tuning.py` |
+| `MAKEABLE_PANTRY_MIN` | 0.5 | `tuning.py` |
+| `UNDO_RATING_MAX` | 2 | `tuning.py` |
 
-Tests: `backend/tests/test_scoring.py`.
+Tests: `backend/tests/test_scoring.py` and `test_recommendations.py` (scoring),
+`test_learning.py` (the learning rules and simulations), `test_cook_learning_api.py` and
+`test_feature_weights_api.py` (learning and the weights through the API).

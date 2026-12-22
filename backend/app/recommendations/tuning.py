@@ -23,6 +23,22 @@ DEFAULT_FEATURE_WEIGHTS: dict[Feature, float] = {
     Feature.COST: 0.3,
 }
 
+# --- Learning the feature weights (see learning.py) ----------------------------
+
+# How far one "I made this" moves a weight: rate × (cooked recipe's value − average of the
+# alternatives). Typical gaps are 0.2–0.5, so a cook moves a weight by about 0.05–0.1 and a
+# habit shows after roughly 5–10 cooks.
+LEARNING_RATE = 0.2
+# Learned weights stay in this range: a factor never switches off, and none takes over.
+FEATURE_WEIGHT_MIN = 0.1
+FEATURE_WEIGHT_MAX = 3.0
+# A cooked recipe is compared only with recipes the pantry covers at least this much (pantry value):
+# the ones the user could realistically have made instead. Compared with every recipe, almost any
+# cook looks like "loves using the pantry", so pantry and missing would creep up for everyone.
+MAKEABLE_PANTRY_MIN = 0.5
+# A cooked recipe rated this many stars or fewer undoes what that cook taught.
+UNDO_RATING_MAX = 2
+
 # Allowed range for a user's tag weight (matches the database check).
 TAG_WEIGHT_MIN = -1.0
 TAG_WEIGHT_MAX = 1.0
