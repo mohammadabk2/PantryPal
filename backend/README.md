@@ -26,7 +26,8 @@ Inside `app/`:
 | `schemas/` | Pydantic models — the request and response shapes |
 | `routers/` | API endpoints, one module per area (auth, recipes, pantry, ...) |
 | `recipes/` | Recipe and pantry logic: diet checks, pantry matching, units, swaps, cooking |
-| `recommendations/` | The recipe recommender: scoring, weights, tuning and tags |
+| `recommendations/` | The recipe recommender: scoring, weights, tuning, tags, and learning the weights from cooks |
+| `demo/` | `python -m app.demo`: simulates a user cooking and writes a PDF report of the learning (see `demo/README.md`) |
 | `seed/` | Loads ingredients, recipes and prices from `seed/data/*.json` |
 
 ## Setup
@@ -130,12 +131,14 @@ sudo docker compose down
 | POST   | `/api/auth/register` | Create an account |
 | POST   | `/api/auth/login` | Log in, get a token |
 | GET    | `/api/auth/me` | The logged-in user |
-| GET    | `/api/preferences/options` | Allowed dietary restrictions |
+| GET    | `/api/preferences/options` | Allowed dietary restrictions, suggested tags, and each factor's default weight and allowed range |
 | GET    | `/api/me/preferences` | The user's restrictions, tag weights and factor weights |
 | PUT    | `/api/me/preferences/dietary-restrictions` | Replace the restriction list, `{"restrictions": [...]}`|
 | PUT    | `/api/me/preferences/tags/{tag}` | Set how much the user likes a tag, `{"weight": -1 to 1}`|
 | DELETE | `/api/me/preferences/tags/{tag}` | Remove a tag opinion |
-| DELETE | `/api/me/preferences/feature-weights` | Reset learned factor weights to defaults |
+| PUT    | `/api/me/preferences/feature-weights/{feature}` | Set one factor's weight by hand, `{"weight": 0.1 to 3}`. Learning carries on from it |
+| DELETE | `/api/me/preferences/feature-weights/{feature}` | Reset one factor's weight to its default |
+| DELETE | `/api/me/preferences/feature-weights` | Reset all learned factor weights to defaults |
 | DELETE | `/api/me/preferences/tastes` | Reset tastes: removes every tag opinion and learned factor weight. Keeps restrictions and ratings |
 | POST   | `/api/me/pantry-items` | Add a pantry item, or increase the quantity of a matching item |
 | GET    | `/api/me/pantry-items` | List the logged-in user's pantry items |
@@ -146,9 +149,9 @@ sudo docker compose down
 | GET    | `/api/recipes/recommendations` | Recipes that fit the user's diet, ranked by their personalized score (highest first). `limit=` caps how many (default 20, 1–100) |
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
 | GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu` |
-| PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}` |
+| PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}`. 1 or 2 stars also undoes what the latest cook of it taught |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
-| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of |
+| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of. Also records the cook and learns the user's factor weights from it (`learned`) |
 | GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) |
 | GET    | `/api/me/shopping-list-items` | List the shopping list: items still to buy first, then bought ones |
 | POST   | `/api/me/shopping-list-items` | Add an item, merging into a matching item already on the list (not yet bought) |
@@ -162,7 +165,7 @@ Pantry item endpoints require `Authorization: Bearer <token>` and only access it
 
 Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count. `leave_out` names optional ingredients removed from the recipe because the user is nut-, gluten- or dairy-free.
 
-`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses curated ingredient prices from `app/seed/data/ingredient_prices.json` (ILS per unit); an ingredient with no price just adds no cost, so coverage can grow over time. Each result also carries `estimated_cost`: the ILS to buy the ingredients the pantry is missing (priced ones only, so a lower bound), for the UI to show.
+`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses curated ingredient prices from `app/seed/data/ingredient_prices.json` (ILS per unit); an ingredient with no price just adds no cost, so coverage can grow over time. Each result also carries `estimated_cost`: the ILS to buy the ingredients the pantry is missing (priced ones only, so a lower bound), for the UI to show. The factor weights start at defaults and are learned from what the user cooks; see [docs/scoring.md](../docs/scoring.md#learning-the-weights).
 
 ## Tests
 

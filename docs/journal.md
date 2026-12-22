@@ -224,3 +224,14 @@
 **Problems / decisions**
 - A product we aren't sure about stays unlinked: no price is better than a wrong one
 - Recipe costs aren't calculated yet
+
+## 22-12-26
+**Who** Mohammad
+
+- Feature-weight learning: "I made this recipe" now moves the user's factor weights toward what they cook, and a 1–2 star rating undoes it.
+- Added a `cook_history` table, a "What we've learned" panel in Settings (reset and sliders), and a demo that writes a PDF report to `docs/reports/`.
+
+**Problems / decisions**
+- A cook is compared only with recipes the pantry half covers. Compared with every recipe, everyone drifted toward "pantry matters more".
+- Learning is only from cooking, not ratings, because ratings already count in the score.
+- Found that pantry matching ignores teaspoon/piece weights (cumin in grams never matches a recipe in teaspoons). Not fixed yet.

@@ -1,9 +1,12 @@
 """The pure weight-learning rules in app/recommendations/learning.py."""
 
+import random
+
 import pytest
 
 from app.models import Feature
 from app.recommendations.learning import apply_change, makeable, negate, weight_change
+from app.recommendations.scoring import score
 from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, FEATURE_WEIGHT_MAX, FEATURE_WEIGHT_MIN
 
 AVERAGE = {f: 0.5 for f in Feature}
@@ -103,3 +106,74 @@ def test_comparing_with_makeable_recipes_removes_the_pantry_drift():
     alternatives = [values(pantry=1.0, expiring=0.0)] * 3 + [values(pantry=0.0, expiring=0.0)] * 9
     assert weight_change(cooked, alternatives)[Feature.PANTRY] > 0
     assert weight_change(cooked, makeable(alternatives))[Feature.PANTRY] < 0
+
+
+# --- Simulation: many cooks by a made-up user --------------------------------
+# Each "day" offers random recipes; the persona picks one and the weights learn from it, exactly as
+# learn_from_cook does (makeable alternatives, weight_change, apply_change). Seeded, so repeatable.
+
+
+def random_day(rng: random.Random, recipes: int = 15) -> list[dict[Feature, float]]:
+    days = []
+    for _ in range(recipes):
+        pantry = rng.random()
+        days.append({
+            Feature.PANTRY: pantry,
+            # Most recipes use nothing that's about to expire; some use a lot.
+            Feature.EXPIRING: rng.random() if rng.random() < 0.3 else 0.0,
+            Feature.LIKES: 0.5,
+            Feature.RATING: 0.5,
+            # The less the pantry covers, the more there is to buy.
+            Feature.MISSING: min(1.0, (1 - pantry) * rng.uniform(0.8, 1.2)),
+            Feature.COST: min(1.0, (1 - pantry) * rng.uniform(0.3, 0.9)),
+        })
+    return days
+
+
+def simulate(pick, cooks: int = 20, seed: int = 0, compare=makeable) -> dict[Feature, float]:
+    """The persona's weights after `cooks` days. `compare` picks the alternatives from the others."""
+    rng = random.Random(seed)
+    weights = dict(DEFAULT_FEATURE_WEIGHTS)
+    for _ in range(cooks):
+        day = random_day(rng)
+        cooked = pick(day, rng)
+        alternatives = compare([r for r in day if r is not cooked])
+        weights, _ = apply_change(weights, weight_change(cooked, alternatives))
+    return weights
+
+
+def test_simulated_waste_hater_learns_expiring_matters_most():
+    weights = simulate(lambda day, rng: max(day, key=lambda r: r[Feature.EXPIRING]))
+    assert weights[Feature.EXPIRING] > DEFAULT_FEATURE_WEIGHTS[Feature.EXPIRING] + 0.5
+    assert max(weights, key=weights.get) == Feature.EXPIRING
+
+
+def test_simulated_pantry_cook_flips_the_ranking():
+    weights = simulate(lambda day, rng: max(day, key=lambda r: r[Feature.PANTRY]))
+    assert weights[Feature.PANTRY] > DEFAULT_FEATURE_WEIGHTS[Feature.PANTRY] + 0.5
+    assert weights[Feature.EXPIRING] < DEFAULT_FEATURE_WEIGHTS[Feature.EXPIRING]
+
+    # Fully at home, vs half at home but using up food that expires tomorrow.
+    at_home = values(pantry=1.0, expiring=0.0, missing=0.0, cost=0.0)
+    uses_expiring = values(pantry=0.5, expiring=1.0, missing=0.4, cost=0.2)
+    assert score(uses_expiring, DEFAULT_FEATURE_WEIGHTS).total > score(at_home, DEFAULT_FEATURE_WEIGHTS).total
+    assert score(at_home, weights).total > score(uses_expiring, weights).total
+
+
+def test_simulated_cook_without_preferences_does_not_drift():
+    """Cooking at random among what they could make teaches nothing in particular: averaged over
+    many runs, no weight moves. (A single run wanders by chance, like any random walk.) Comparing
+    with every recipe instead of the makeable ones would push pantry and missing up for everyone."""
+    def anything_makeable(day, rng):
+        return rng.choice(makeable(day))
+
+    def average_change(compare):
+        runs = [simulate(anything_makeable, seed=seed, compare=compare) for seed in range(60)]
+        return {f: sum(w[f] for w in runs) / len(runs) - DEFAULT_FEATURE_WEIGHTS[f] for f in Feature}
+
+    with_makeable = average_change(makeable)
+    assert all(abs(d) < 0.1 for d in with_makeable.values()), with_makeable
+
+    with_every_recipe = average_change(list)
+    assert with_every_recipe[Feature.PANTRY] > 0.3
+    assert with_every_recipe[Feature.MISSING] > 0.3
