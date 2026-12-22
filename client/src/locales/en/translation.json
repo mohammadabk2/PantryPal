@@ -238,6 +238,36 @@
       "resetConfirm": "Yes, reset",
       "resetDone": "Your tastes were reset.",
       "resetFailed": "Couldn't reset your tastes. Please try again."
+    },
+    "learned": {
+      "title": "What we've learned from your cooking",
+      "intro": "Each time you press “I made this recipe”, we compare that recipe with the others you could have made and adjust what matters most in your recommendations. Rating it 1 or 2 stars undoes that.",
+      "nothingYet": "Nothing learned yet. Cook a few recipes and press “I made this recipe”.",
+      "feature": {
+        "pantry": "Using what you have",
+        "expiring": "Using up food that expires soon",
+        "likes": "Matching your tastes",
+        "rating": "Good ratings",
+        "missing": "Few things to buy",
+        "cost": "Low shopping cost"
+      },
+      "more": "Matters more to you",
+      "less": "Matters less to you",
+      "same": "Default",
+      "value": "{{weight}} (default {{default}})",
+      "resetOne": "Reset",
+      "resetOneLabel": "Reset “{{feature}}” to the default",
+      "resetAll": "Reset what we've learned",
+      "resetAllQuestion": "Put every factor back to its default? Your cooking history, ratings, tags and pantry stay as they are.",
+      "resetAllConfirm": "Yes, reset",
+      "resetDone": "Back to the default.",
+      "resetFailed": "Couldn't reset. Please try again.",
+      "adjust": "Adjust manually",
+      "adjustHint": "Drag to set how much each factor counts. We'll keep learning from your cooking, starting from these values.",
+      "save": "Save changes",
+      "saved": "Your changes were saved.",
+      "saveFailed": "Couldn't save all your changes. Please try again.",
+      "loadFailed": "Couldn't load what we've learned. Please try again."
     }
   },
   "notFound": {

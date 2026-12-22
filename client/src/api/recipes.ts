@@ -39,7 +39,8 @@ export interface Recipe extends RecipeSummary {
 }
 
 /** The factors a recipe is scored on, mirroring Feature in backend/app/models/user_feature_weight.py. */
-export type Feature = 'pantry' | 'expiring' | 'likes' | 'rating' | 'missing' | 'cost'
+export const FEATURES = ['pantry', 'expiring', 'likes', 'rating', 'missing', 'cost'] as const
+export type Feature = (typeof FEATURES)[number]
 
 export interface RecipeScore {
   total: number
