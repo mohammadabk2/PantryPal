@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models import CookHistory, Feature, Recipe
 from app.recommendations.features import NO_RATINGS, fits_diet, recipe_items, recipe_values
-from app.recommendations.learning import apply_change, negate, weight_change
+from app.recommendations.learning import apply_change, makeable, negate, weight_change
 from app.recommendations.weights import (
     get_feature_weights,
     get_ratings,
@@ -28,7 +28,8 @@ def learn_from_cook(db: Session, user_id: uuid.UUID, recipe_id: uuid.UUID, servi
 
     Call it BEFORE taking the ingredients out of the pantry: the feature values must describe the
     pantry the user chose with (afterwards, the food they just used is gone). The cooked recipe is
-    compared with every other recipe that fits the user's diet (see learning.py).
+    compared with the other recipes that fit the user's diet and that they could have made (see
+    makeable in learning.py).
     """
     lock_feature_weights(db, user_id)
     ctx = load_user_context(db, user_id, today)
@@ -39,7 +40,7 @@ def learn_from_cook(db: Session, user_id: uuid.UUID, recipe_id: uuid.UUID, servi
         return recipe_values(recipe, recipe_items(recipe, ctx), ratings.get(recipe.id, NO_RATINGS), ctx)
 
     cooked = next(r for r in recipes if r.id == recipe_id)
-    alternatives = [values(r) for r in recipes if r.id != recipe_id and fits_diet(r, ctx.restrictions)]
+    alternatives = makeable([values(r) for r in recipes if r.id != recipe_id and fits_diet(r, ctx.restrictions)])
     weights, applied = apply_change(get_feature_weights(db, user_id), weight_change(values(cooked), alternatives))
     save_feature_weights(db, user_id, {feature: weights[feature] for feature in applied})
 

@@ -1,7 +1,8 @@
 """Learning a user's feature weights from what they cook.
 
 When a user presses "I made this", the cooked recipe is compared with the other recipes they
-could have made (every recipe that fits their diet). For each factor:
+could realistically have made: those that fit their diet and that the pantry covers at least
+MAKEABLE_PANTRY_MIN (see makeable). For each factor:
 
     gap    = cooked recipe's value − average value of the alternatives
     change = LEARNING_RATE × gap        (× −1 for NEGATIVE_FEATURES, which lower the score)
@@ -24,6 +25,7 @@ from app.recommendations.tuning import (
     FEATURE_WEIGHT_MAX,
     FEATURE_WEIGHT_MIN,
     LEARNING_RATE,
+    MAKEABLE_PANTRY_MIN,
     NEGATIVE_FEATURES,
 )
 
@@ -31,6 +33,18 @@ from app.recommendations.tuning import (
 _EPSILON = 1e-9
 # Weights are rounded to this many decimals, to keep stored values and changes tidy.
 _DECIMALS = 6
+
+
+def makeable(
+    alternatives: Sequence[Mapping[Feature, float]], pantry_min: float = MAKEABLE_PANTRY_MIN
+) -> list[Mapping[Feature, float]]:
+    """The alternatives the user could realistically have made: the pantry covers at least `pantry_min`.
+
+    If none qualify (e.g. a nearly empty pantry), all are kept, so the cook still teaches something.
+    The cooked recipe itself isn't filtered: cooking something you had to shop for is a choice too.
+    """
+    kept = [a for a in alternatives if a[Feature.PANTRY] >= pantry_min]
+    return kept or list(alternatives)
 
 
 def weight_change(

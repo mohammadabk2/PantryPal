@@ -142,6 +142,26 @@ def test_learning_uses_the_pantry_from_before_cooking(client, db, user, ingredie
     assert learned[Feature.EXPIRING] > 0
 
 
+def test_choosing_expiring_food_over_a_ready_meal_lowers_pantry(client, db, user, ingredients):
+    # Rice and beans are at home: rice_and_beans is ready to cook and cheesy_rice half covered.
+    # The user cooks the omelette instead, to use up eggs expiring tomorrow, though it needs shopping.
+    stock(db, user, "rice", "1000", 300)
+    stock(db, user, "beans", "1000", 300)
+    stock(db, user, "egg", "12", 1)
+    learned = cook(client, db, "omelette")["learned"]
+
+    assert learned[Feature.EXPIRING] > 0
+    assert learned[Feature.PANTRY] < 0  # compared with what they could have made, not every recipe
+    assert learned[Feature.MISSING] < 0  # they were willing to shop
+
+
+def test_with_nothing_makeable_the_cook_still_teaches(client, db, user, ingredients):
+    # Only eggs at home: no other recipe is half covered, so all of them are compared with.
+    stock(db, user, "egg", "12", 1)
+    learned = cook(client, db, "omelette")["learned"]
+    assert learned[Feature.EXPIRING] > 0
+
+
 def test_repeated_cooks_keep_moving_the_weight(client, db, user, omelette_pantry):
     first = cook(client, db, "omelette")["learned"][Feature.EXPIRING]
     after_one = get_feature_weights(db, user.id)[Feature.EXPIRING]

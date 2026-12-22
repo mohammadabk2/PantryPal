@@ -3,7 +3,7 @@
 import pytest
 
 from app.models import Feature
-from app.recommendations.learning import apply_change, negate, weight_change
+from app.recommendations.learning import apply_change, makeable, negate, weight_change
 from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, FEATURE_WEIGHT_MAX, FEATURE_WEIGHT_MIN
 
 AVERAGE = {f: 0.5 for f in Feature}
@@ -84,3 +84,22 @@ def test_repeated_cooks_push_the_weight_steadily():
         change = weight_change(values(expiring=0.8), [values(expiring=0.3)] * 5)
         weights, _ = apply_change(weights, change)
     assert weights[Feature.EXPIRING] == pytest.approx(DEFAULT_FEATURE_WEIGHTS[Feature.EXPIRING] + 10 * 0.2 * 0.5)
+
+
+def test_makeable_keeps_recipes_the_pantry_mostly_covers():
+    covered, half, barely = values(pantry=1.0), values(pantry=0.5), values(pantry=0.2)
+    assert makeable([covered, half, barely], pantry_min=0.5) == [covered, half]
+
+
+def test_makeable_falls_back_to_all_when_none_qualify():
+    alternatives = [values(pantry=0.1), values(pantry=0.3)]
+    assert makeable(alternatives, pantry_min=0.5) == alternatives
+
+
+def test_comparing_with_makeable_recipes_removes_the_pantry_drift():
+    """Cooking something half-covered that uses up expiring food: compared with every recipe it
+    looks like a pantry lover; compared with what they could have made, it isn't one."""
+    cooked = values(pantry=0.5, expiring=1.0)
+    alternatives = [values(pantry=1.0, expiring=0.0)] * 3 + [values(pantry=0.0, expiring=0.0)] * 9
+    assert weight_change(cooked, alternatives)[Feature.PANTRY] > 0
+    assert weight_change(cooked, makeable(alternatives))[Feature.PANTRY] < 0
