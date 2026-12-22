@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from app.recipes.pantry_match import PantryStock
 from app.recipes.shopping_list import ListLine, Merge, RecipeLine, ToBuy, find_merge, missing_ingredients, scale
-from app.recipes.units import Unit
+from app.recipes.units import Unit, Weights
 from app.schemas.shopping_list_item import ShoppingListItemCreate, ShoppingListItemUpdate
 
 EGG = uuid.uuid4()
@@ -185,3 +185,26 @@ def test_update_cant_null_name_or_purchased():
 def test_update_can_clear_the_amount():
     update = ShoppingListItemUpdate(quantity=None, unit=None)
     assert update.model_dump(exclude_unset=True) == {"quantity": None, "unit": None}
+
+
+
+# ---------- Across kinds of unit, with the ingredient's weights ----------
+
+ONION = Weights(piece_grams=D("150"))
+
+
+def test_missing_uses_the_ingredients_weight():
+    onions = RecipeLine(EGG, D("4"), Unit.PCS, False, False, ONION)  # 4 onions = 600 g
+    assert missing([onions], [stock(quantity="0.3", unit=Unit.KG)]) == [ToBuy(EGG, D("2"), Unit.PCS)]
+
+
+def test_pieces_merge_into_a_line_in_kilos_with_the_weight():
+    lines = [ListLine(uuid.uuid4(), EGG, "onion", D("1"), Unit.KG)]
+    merge = find_merge(lines, EGG, "onion", D("2"), Unit.PCS, ONION)
+    assert merge == Merge(lines[0].id, D("1.300"), Unit.KG)
+    assert find_merge(lines, EGG, "onion", D("2"), Unit.PCS) is None  # no weight: a separate line
+
+
+def test_items_matched_by_name_ignore_weights():
+    lines = [ListLine(uuid.uuid4(), None, "onion", D("1"), Unit.KG)]
+    assert find_merge(lines, None, "onion", D("2"), Unit.PCS, ONION) is None

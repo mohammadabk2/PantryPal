@@ -8,7 +8,8 @@ Same rules as pantry_match:
 - Only pantry items linked to an ingredient count (the router passes the logged-in
   user's linked items only).
 - Expired items are never used. An item can still be used on its expiration date.
-- Quantities in different units are compared through units.py (250 g out of 1 kg).
+- Quantities in different units are compared through units.py (250 g out of 1 kg), and
+  across kinds with the ingredient's weights (1 tsp of cumin out of a 50 g jar).
 
 What the pantry is short of is not an error: cooking takes what there is, and the
 result says what couldn't be taken, so it can be shown or added to a shopping list.
@@ -21,7 +22,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.recipes.units import Unit, convert
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 
 # pantry_items.quantity is Numeric(10, 3).
 _STEP = Decimal("0.001")
@@ -46,6 +47,8 @@ class Used:
     ingredient_id: uuid.UUID
     quantity: Decimal | None  # None: "to taste", nothing to take
     unit: Unit | None
+    # The ingredient's weights, so teaspoons or pieces can be taken from an item kept in grams.
+    weights: Weights = NO_WEIGHTS
 
 
 @dataclass(frozen=True)
@@ -103,15 +106,15 @@ def cook(
         for lot in fefo_order(usable):
             if needed <= 0:
                 break
-            have = convert(left[lot.id], lot.unit, used.unit)
+            have = used.weights.convert(left[lot.id], lot.unit, used.unit)
             if have is None or have <= 0:
-                continue  # can't compare (grams vs pieces), or already used up
+                continue  # can't compare (grams vs pieces, weight unknown), or already used up
             take = min(have, needed)  # never more than the item has
             needed -= take
             # Back to the item's unit. Converting there and back can leave a tiny negative
             # rest (e.g. through tsp = 5 ml), so stop at zero.
-            taken = convert(take, used.unit, lot.unit)
-            assert taken is not None  # same kind of unit, checked above
+            taken = used.weights.convert(take, used.unit, lot.unit)
+            assert taken is not None  # converts back, since it converted the other way above
             left[lot.id] = max(left[lot.id] - taken, _ZERO)
 
         if needed > 0:

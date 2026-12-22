@@ -11,7 +11,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from app.recipes.units import Unit, convert
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 
 
 class Status(StrEnum):
@@ -36,6 +36,8 @@ class Needed:
     quantity: Decimal | None  # None: "to taste", any amount will do
     unit: Unit | None
     is_staple: bool
+    # The ingredient's weights, so grams in the pantry compare with a recipe's teaspoons or pieces.
+    weights: Weights = NO_WEIGHTS
 
 
 @dataclass(frozen=True)
@@ -65,15 +67,15 @@ def match(needed: Needed, stock: list[PantryStock], today: date) -> Match:
         return Match(Status.HAVE, expires_on=expires_on)
 
     # Add up everything we can express in the recipe's unit.
-    converted = [convert(s.quantity, s.unit, needed.unit) for s in items]
+    converted = [needed.weights.convert(s.quantity, s.unit, needed.unit) for s in items]
     comparable = [q for q in converted if q is not None]
     have = sum(comparable, Decimal(0))
     if have >= needed.quantity:
         return Match(Status.HAVE, expires_on=expires_on)
     if needed.is_staple:
         return Match(Status.STAPLE, expires_on=expires_on)
-    # Some items can't be compared (pantry has "500 g", the recipe wants "2 tbsp"), so there
-    # may or may not be enough.
+    # Some items can't be compared (pantry has "500 g", the recipe wants "2 tbsp", and we don't
+    # know what a teaspoon of it weighs), so there may or may not be enough.
     if len(comparable) < len(converted):
         return Match(Status.UNKNOWN, expires_on=expires_on)
     return Match(Status.NOT_ENOUGH, missing_quantity=needed.quantity - have, expires_on=expires_on)

@@ -25,7 +25,7 @@ from pydantic import TypeAdapter
 
 from app.models import Contains, DietaryRestriction
 from app.recipes.diet import broken_restrictions, leave_out, recipe_broken_restrictions, recipe_contains
-from app.recipes.units import Unit, convert
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 from app.seed.schema import IngredientSwapsSeed, SwapSeed
 
 SWAPS_FILE = Path(__file__).resolve().parent.parent / "seed" / "data" / "ingredient_swaps.json"
@@ -55,6 +55,7 @@ class RecipeLine:
     quantity: Decimal | None  # None: "to taste"
     unit: Unit | None
     optional: bool = False
+    weights: Weights = NO_WEIGHTS  # the ingredient's, so a rule "per 1 pcs" works for grams too
 
 
 @dataclass(frozen=True)
@@ -145,7 +146,7 @@ def swap_amount(line: RecipeLine, rule: SwapSeed) -> tuple[Decimal | None, Unit 
     if line.quantity is None or line.unit is None:
         return None, None
     if rule.per is not None and rule.use is not None:
-        in_per_unit = convert(line.quantity, line.unit, rule.per.unit)
+        in_per_unit = line.weights.convert(line.quantity, line.unit, rule.per.unit)
         if in_per_unit is None:
             return None
         return _round(in_per_unit / rule.per.quantity * rule.use.quantity), rule.use.unit

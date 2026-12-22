@@ -5,7 +5,7 @@ from decimal import Decimal as D
 import pytest
 
 from app.recipes.cook_recipe import NotTaken, PantryChanges, PantryLot, Used, cook, fefo_order, scale
-from app.recipes.units import Unit
+from app.recipes.units import Unit, Weights
 
 EGG = uuid.uuid4()
 FLOUR = uuid.uuid4()
@@ -151,3 +151,27 @@ def test_tiny_rest_is_removed():
 def test_servings_must_be_positive():
     with pytest.raises(ValueError):
         run([used()], [lot()], servings=0)
+
+
+# ---------- Across kinds of unit, with the ingredient's weights ----------
+
+
+def test_teaspoons_are_taken_from_an_item_kept_in_grams():
+    cumin = Used(EGG, D("2"), Unit.TSP, Weights(tsp_grams=D("2.1")))  # 2 tsp = 4.2 g
+    jar = lot(quantity="50", unit=Unit.G)
+    changes = run([cumin], [jar])
+    assert changes.updated == {jar.id: D("45.800")}
+    assert changes.not_taken == []
+
+
+def test_pieces_are_taken_from_an_item_kept_in_kilos():
+    onions = Used(EGG, D("2"), Unit.PCS, Weights(piece_grams=D("150")))  # 2 onions = 300 g
+    bag = lot(quantity="1", unit=Unit.KG)
+    assert run([onions], [bag]).updated == {bag.id: D("0.700")}
+
+
+def test_without_the_weight_nothing_is_taken():
+    bag = lot(quantity="1", unit=Unit.KG)
+    changes = run([used(quantity="2", unit=Unit.PCS)], [bag])
+    assert changes.updated == {}
+    assert [n.quantity for n in changes.not_taken] == [D("2")]

@@ -55,8 +55,10 @@ The same rules as the recipe page (`pantry_match.py`):
   *carrot* ingredient isn't seen. The pantry card shows "Matched to: …" when an item is linked.
 - **Expired items are never used.** An item can still be used on its expiration date.
 - **Units are converted** through `units.py` (250 g out of a 1 kg bag leaves 0.75 kg). Mass,
-  volume and count can't be compared: olive oil stored as "6 pcs" can't give "2 tbsp", so
-  nothing is taken from it.
+  volume and count are compared through the ingredient's weights where it has them: 1 tsp of
+  cumin (2.1 g) comes out of a 50 g jar, 2 onions (150 g each) out of a 1 kg bag. Without a
+  weight they can't be compared: olive oil stored as "6 pcs" can't give "2 tbsp", so nothing is
+  taken from it.
 
 ### Quantities
 

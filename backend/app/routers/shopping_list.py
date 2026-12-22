@@ -19,7 +19,7 @@ from app.recipes.diet import leave_out
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import PantryStock
 from app.recipes.shopping_list import ListLine, RecipeLine, ToBuy, find_merge, missing_ingredients
-from app.recipes.units import Unit
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 from app.recommendations.weights import get_dietary_restrictions
 from app.routers.pantry_item import _find_matching_item, _merge_into
 from app.schemas.pantry_item import PantryItemCreate
@@ -127,6 +127,7 @@ def _missing_for_recipe(
             Unit(ri.unit) if ri.unit else None,
             ri.optional,
             ri.ingredient.is_staple,
+            Weights.of(ri.ingredient),
         )
         for ri in recipe.ingredients
         if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
@@ -247,7 +248,10 @@ def _add(
     lines = [
         ListLine(i.id, i.ingredient_id, i.name, i.quantity, Unit(i.unit) if i.unit else None) for i in open_items
     ]
-    merge = find_merge(lines, ingredient_id, name, quantity, unit)
+    # The ingredient's weights let "2 pcs" of onion merge into a line of "1 kg".
+    ingredient = db.get(Ingredient, ingredient_id) if ingredient_id is not None else None
+    weights = Weights.of(ingredient) if ingredient is not None else NO_WEIGHTS
+    merge = find_merge(lines, ingredient_id, name, quantity, unit, weights)
     if merge is None:
         item = ShoppingListItem(
             user_id=user_id, name=name, quantity=quantity, unit=unit, ingredient_id=ingredient_id

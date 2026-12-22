@@ -53,7 +53,7 @@ Average coverage of the required ingredients. Each one counts as:
 |---|---|
 | have, staple | 1 |
 | not enough | the share the pantry has (e.g. 150 g of 200 g = 0.75) |
-| unknown (units can't be compared, e.g. pcs vs g) | 0.5 |
+| unknown (units can't be compared, e.g. pcs vs g with no piece weight) | 0.5 |
 | missing | 0 |
 
 No required ingredients → 1. Expired pantry items don't count (the expiration day itself still does).

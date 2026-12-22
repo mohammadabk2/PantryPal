@@ -14,7 +14,7 @@ from decimal import Decimal
 from app.models import DietaryRestriction, Feature, Recipe
 from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.pantry_match import Needed, PantryStock, match
-from app.recipes.units import Unit
+from app.recipes.units import Unit, Weights
 from app.recommendations.scoring import Ratings, RecipeItem, feature_values, item_buy_cost
 
 NO_RATINGS = Ratings(average=None, count=0, mine=None)
@@ -48,9 +48,11 @@ def recipe_items(recipe: Recipe, ctx: UserContext) -> list[RecipeItem]:
         if leave_out(ri.ingredient.contains, ri.optional, ctx.restrictions):
             continue
         unit = Unit(ri.unit) if ri.unit else None
-        m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple), ctx.stock, ctx.today)
+        weights = Weights.of(ri.ingredient)
+        m = match(Needed(ri.ingredient_id, ri.quantity, unit, ri.ingredient.is_staple, weights), ctx.stock, ctx.today)
         price, price_unit = ctx.prices.get(ri.ingredient_id, (None, None))
-        items.append(RecipeItem(ri.quantity, ri.optional, m, item_buy_cost(ri.quantity, unit, m, price, price_unit)))
+        cost = item_buy_cost(ri.quantity, unit, m, price, price_unit, weights)
+        items.append(RecipeItem(ri.quantity, ri.optional, m, cost))
     return items
 
 

@@ -172,7 +172,9 @@ Most tables also have `created_at` and/or `updated_at`.
 - **Units:** `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Mass, volume and count can't be
   compared with each other (`backend/app/recipes/units.py`), except through an ingredient's
   approximate weights: `piece_grams`, one piece (an onion 150 g, a garlic clove 5 g), and
-  `tsp_grams`, a level teaspoon (honey 7 g).
+  `tsp_grams`, a level teaspoon (honey 7 g). Pantry matching, cooking, the shopping list, swaps
+  and the cost factor all use them (`Weights` in `units.py`), so cumin kept in grams covers a
+  recipe's teaspoons.
 - **Slugs** on ingredients and recipes let the seed run again and update rows instead of
   duplicating them.
 - **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
@@ -222,6 +224,6 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-- **Recipe costs:** nothing uses the prices yet. To price a product in a recipe's unit, pass
-  `piece_grams` and `tsp_grams` to `convert()`.
+- **Recipe costs:** nothing uses the supermarket prices yet. To price a product in a recipe's
+  unit, convert with the ingredient's weights: `Weights.of(ingredient).convert(...)`.
 - **Branches:** prices are per chain, not per store.
