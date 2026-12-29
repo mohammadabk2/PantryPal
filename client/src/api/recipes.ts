@@ -52,8 +52,9 @@ export interface RecipeScore {
 /** A recipe from /recipes/recommendations: a summary plus why it was ranked where it is. */
 export interface RecipeRecommendation extends RecipeSummary {
   score: RecipeScore
-  /** ILS to buy the ingredients the pantry is missing (priced ones only). 0 if nothing to buy. */
-  estimated_cost: number
+  /** ILS to buy the ingredients the pantry is missing, at supermarket prices. 0 if nothing to buy;
+   * null if any of them has no known price. */
+  estimated_cost: number | null
 }
 
 /** Recipes that fit the user's diet (the server leaves out the others by default). */

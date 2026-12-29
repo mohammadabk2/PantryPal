@@ -20,7 +20,7 @@ from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
 from app.recipes.units import Unit, Weights
 from app.recommendations.features import NO_RATINGS, UserContext, recipe_items, recipe_values
 from app.recommendations.history import learn_from_cook, undo_last_cook
-from app.recommendations.scoring import Ratings, score, shopping_cost
+from app.recommendations.scoring import Ratings, score, full_shopping_cost
 from app.recommendations.tuning import UNDO_RATING_MAX
 from app.recommendations.weights import (
     get_dietary_restrictions,
@@ -124,14 +124,14 @@ def _rank(
         items = recipe_items(recipe, ctx)
         values = recipe_values(recipe, items, ratings.get(recipe.id, NO_RATINGS), ctx)
         result = score(values, feature_weights)
-        ranked.append((result, summary, shopping_cost(items)))
+        ranked.append((result, summary, full_shopping_cost(items)))
 
     ranked.sort(key=lambda r: r[0].total, reverse=True)
     return [
         RecipeRecommendation(
             **summary,
             score=RecipeScore(total=result.total, contributions=result.contributions),
-            estimated_cost=round(cost, 2),
+            estimated_cost=None if cost is None else round(cost, 2),
         )
         for result, summary, cost in ranked[:limit]
     ]

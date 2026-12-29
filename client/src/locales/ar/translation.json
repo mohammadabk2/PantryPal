@@ -174,6 +174,7 @@
     "recommended": "موصى بها لك",
     "all": "كل الوصفات",
     "estimatedCost": "≈ {{cost}} ₪ للتسوق",
+    "costUnavailable": "تكلفة التسوق: غير متوفرة",
     "reason": {
       "expiring": "يستخدم مكوّنات قرب انتهاء صلاحيتها",
       "pantry": "يستخدم ما لديك",

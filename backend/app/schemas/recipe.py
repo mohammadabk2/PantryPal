@@ -144,5 +144,6 @@ class RecipeRecommendation(RecipeSummary):
     """One recipe in GET /api/recipes/recommendations, ranked by the user's personalized score."""
 
     score: RecipeScore
-    # ILS to buy the ingredients the pantry is missing (priced ones only). 0 if nothing to buy.
-    estimated_cost: float
+    # ILS to buy the ingredients the pantry is missing, at supermarket prices. 0 if nothing to buy;
+    # null if any of them has no known price.
+    estimated_cost: float | None

@@ -174,6 +174,7 @@
     "recommended": "Recommended for you",
     "all": "All recipes",
     "estimatedCost": "≈ ₪{{cost}} to shop",
+    "costUnavailable": "Cost to shop: N/A",
     "reason": {
       "expiring": "Uses food expiring soon",
       "pantry": "Uses what you have",

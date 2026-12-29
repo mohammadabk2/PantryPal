@@ -10,6 +10,7 @@ from app.recommendations.scoring import (
     Ratings,
     RecipeItem,
     cost_value,
+    full_shopping_cost,
     expiring_value,
     feature_values,
     item_buy_cost,
@@ -126,7 +127,7 @@ def test_missing_counts_what_to_buy_and_is_capped():
         (Status.UNKNOWN, "2", None, Unit.PCS, Unit.PCS, 0.0),
         (Status.MISSING, "500", None, Unit.G, Unit.KG, 1.5),  # 500 g at 3.00/kg
         (Status.MISSING, "2", None, Unit.PCS, Unit.L, None),  # price per volume, recipe counts pieces
-        (Status.MISSING, None, None, Unit.PCS, Unit.PCS, None),  # "to taste": no amount to price
+        (Status.MISSING, None, None, Unit.PCS, Unit.PCS, 0.0),  # "to taste": too little to matter
     ],
 )
 def test_item_buy_cost(status, quantity, missing, recipe_unit, price_unit, expected):
@@ -158,6 +159,18 @@ def test_shopping_cost_sums_the_priced_required_items():
     assert shopping_cost([item(buy_cost=10.0), item(buy_cost=20.0)]) == pytest.approx(30.0)
     assert shopping_cost([item(buy_cost=None), item(buy_cost=5.0, optional=True)]) == 0
     assert shopping_cost([]) == 0
+
+
+def test_full_shopping_cost_is_unknown_if_any_required_price_is():
+    assert full_shopping_cost([item(buy_cost=10.0), item(buy_cost=0.0)]) == 10.0
+    assert full_shopping_cost([item(buy_cost=10.0), item(buy_cost=None)]) is None
+    assert full_shopping_cost([item(buy_cost=10.0), item(buy_cost=None, optional=True)]) == 10.0
+    assert full_shopping_cost([]) == 0
+
+
+@pytest.mark.parametrize("status", [Status.HAVE, Status.STAPLE, Status.UNKNOWN])
+def test_no_price_is_needed_for_what_is_not_bought(status):
+    assert item_buy_cost(D(1), Unit.PCS, Match(status), None, None) == 0
 
 
 def test_score_combines_values_and_weights():
