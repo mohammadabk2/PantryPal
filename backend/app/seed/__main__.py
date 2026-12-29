@@ -32,6 +32,8 @@ def seed_ingredients(db: Session, seeds: list[IngredientSeed]) -> dict[str, Ingr
         ingredient.default_unit = seed.default_unit.value
         ingredient.piece_grams = seed.piece_grams
         ingredient.tsp_grams = seed.tsp_grams
+        ingredient.shelf_life_days = seed.shelf_life_days
+        ingredient.weekly_use = seed.weekly_use
         ingredient.contains = [c.value for c in seed.contains]
         ingredient.is_staple = seed.is_staple
     db.flush()
