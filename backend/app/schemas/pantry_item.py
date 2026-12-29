@@ -5,6 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.recipes.shelf_life import Review
 from app.recipes.units import Unit
 
 
@@ -47,6 +48,10 @@ class PantryItemUpdate(BaseModel):
         return self
 
 
+class PantryItemProlong(BaseModel):
+    days: Annotated[int, Field(ge=1, le=365)]
+
+
 class LinkedIngredient(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -62,3 +67,8 @@ class PantryItemRead(PantryItemCreate):
     id: uuid.UUID
     user_id: uuid.UUID
     ingredient: LinkedIngredient | None
+    # Estimates for fresh food with no expiration_date, else null (app/recipes/shelf_life.py).
+    spoils_on: date | None
+    clear_by: date | None
+    # Set once clear_by has passed: probably "expired" or "finished", for the user to confirm.
+    review: Review | None

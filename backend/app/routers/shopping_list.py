@@ -21,7 +21,7 @@ from app.recipes.pantry_match import PantryStock
 from app.recipes.shopping_list import ListLine, RecipeLine, ToBuy, find_merge, missing_ingredients
 from app.recipes.units import NO_WEIGHTS, Unit, Weights
 from app.recommendations.weights import get_dietary_restrictions
-from app.routers.pantry_item import _find_matching_item, _merge_into
+from app.routers.pantry_item import _estimate, _find_matching_item, _merge_into, _new_item
 from app.schemas.pantry_item import PantryItemCreate
 from app.schemas.recipe import IngredientRead
 from app.schemas.shopping_list_item import (
@@ -133,7 +133,7 @@ def _missing_for_recipe(
         if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
     ]
     stock = [
-        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date)
+        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.use_by)
         for p in db.scalars(
             select(PantryItem).where(PantryItem.user_id == user_id, PantryItem.ingredient_id.is_not(None))
         )
@@ -272,11 +272,12 @@ def _add_to_pantry(db: Session, user_id: uuid.UUID, item: ShoppingListItem) -> P
     body = PantryItemCreate(
         name=item.name, quantity=item.quantity, unit=Unit(item.unit), ingredient_id=item.ingredient_id
     )
-    pantry_item = _find_matching_item(db, user_id, body)
+    guess = _estimate(db, body)
+    pantry_item = _find_matching_item(db, user_id, body, guess)
     if pantry_item is None:
-        pantry_item = PantryItem(user_id=user_id, **body.model_dump())
+        pantry_item = _new_item(user_id, body, guess)
         db.add(pantry_item)
     else:
-        _merge_into(pantry_item, body)
+        _merge_into(db, pantry_item, body)
     db.flush()
     return pantry_item
