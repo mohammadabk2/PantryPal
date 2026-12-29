@@ -75,6 +75,12 @@ Load the recipes and ingredients (safe to run again; it updates them from `app/s
 python -m app.seed
 ```
 
+To do both steps at once (it uses `.venv` itself, so no need to activate it), from the repo root:
+
+```bash
+bash scripts/update_db.sh
+```
+
 Download today's supermarket prices with the [scraping bot](utils/scraping_bot/README.md) and load them (run it again to update them). Until you do, every recipe that needs shopping shows its cost as N/A:
 
 ```bash
@@ -82,7 +88,7 @@ pip install -r utils/scraping_bot/requirements.txt    # once
 python -m app.prices --download
 ```
 
-To load a file the bot already wrote: `python -m app.prices ../dumps/merged_items.json`. How prices are worked out: [docs/prices.md](../docs/prices.md).
+To load a file the bot already wrote: `python -m app.prices ../dumps/merged_items.json`. How prices are worked out: [docs/features/prices.md](../docs/features/prices.md).
 
 This also links each product to the ingredient it is, so run `python -m app.seed` first. The links come from rules on the product's name in `app/prices/ingredient_rules.json`. To fix a wrong or missing link, change the rules and run `python -m app.prices` without a file.
 
@@ -176,11 +182,11 @@ Fresh food (milk, eggs, vegetables, meat, ...) linked to an ingredient and added
 | `clear_by` | The day it's probably gone, spoiled or used up |
 | `review` | `null` until `clear_by` has passed, then `expired` or `finished`. The item doesn't count in recipes until the user keeps it (`/prolong`) or deletes it |
 
-With `PATCH`, setting an `expiration_date` or unlinking the ingredient removes the estimate, and changing the quantity or unit works out `clear_by` again. See [docs/shelf-life.md](../docs/shelf-life.md).
+With `PATCH`, setting an `expiration_date` or unlinking the ingredient removes the estimate, and changing the quantity or unit works out `clear_by` again. See [docs/features/shelf-life.md](../docs/features/shelf-life.md).
 
 Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared: e.g. grams against pieces for an ingredient with no known piece weight), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count. `expires_on` is the soonest date among the matching pantry items, and `expires_on_estimated` is `true` when that date is an estimate rather than one the user entered. `leave_out` names optional ingredients removed from the recipe because the user is nut-, gluten- or dairy-free.
 
-`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses each ingredient's median supermarket price. Each result also carries `estimated_cost`: the ILS to buy what the pantry is missing, `0` if there is nothing to buy, or `null` if any of it has no known price (shown as N/A). The factor weights start at defaults and are learned from what the user cooks; see [docs/scoring.md](../docs/scoring.md#learning-the-weights).
+`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses each ingredient's median supermarket price. Each result also carries `estimated_cost`: the ILS to buy what the pantry is missing, `0` if there is nothing to buy, or `null` if any of it has no known price (shown as N/A). The factor weights start at defaults and are learned from what the user cooks; see [docs/features/scoring.md](../docs/features/scoring.md#learning-the-weights).
 
 ## Tests
 

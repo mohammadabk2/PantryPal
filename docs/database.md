@@ -151,16 +151,16 @@ Most tables also have `created_at` and/or `updated_at`.
 | `users` | Accounts. Emails are stored lowercase. |
 | `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
 | `ingredients` | Standard ingredients that recipes use, and substitutes for them (145 seeded). |
-| `ingredient_prices` | What each ingredient costs, in ILS per kg, litre or piece: the median of its supermarket products. Replaced on every price load, never set by hand. An ingredient with no row has no known price (see [prices.md](prices.md)). |
+| `ingredient_prices` | What each ingredient costs, in ILS per kg, litre or piece: the median of its supermarket products. Replaced on every price load, never set by hand. An ingredient with no row has no known price (see [prices.md](features/prices.md)). |
 | `recipes` | Recipes (78 seeded, 3 of them vegan versions of other recipes). `source` is `pantrypal` for our seed file. |
 | `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
 | `recipe_tags` | Tags such as `italian` or `quick`. |
 | `recipe_ratings` | A user's 1–5 star rating of a recipe. |
 | `user_dietary_restrictions` | A user's diets (vegan, halal, nut-free, ...). |
 | `user_tag_weights` | How much a user likes a tag, −1 to 1. |
-| `user_feature_weights` | A user's own scoring weights, only where they differ from the default. Learned from cooking or set by hand (see [scoring.md](scoring.md#learning-the-weights)). |
+| `user_feature_weights` | A user's own scoring weights, only where they differ from the default. Learned from cooking or set by hand (see [scoring.md](features/scoring.md#learning-the-weights)). |
 | `cook_history` | Every "I made this recipe": who, which recipe, how many servings, when, and how much it moved each weight (`weight_change`, e.g. `{"expiring": 0.07}`), so a 1–2 star rating can undo exactly that. `reverted` once undone. |
-| `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](shopping-list.md)). |
+| `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](features/shopping-list.md)). |
 | `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null). Linking to an ingredient is optional, but only linked products can be used to price recipes. |
 | `prices` | What a product costs now in each chain (`rami_levy`, `shufersal`), in ILS per package. `updated_at` is how fresh the price is. |
 
@@ -185,7 +185,7 @@ Most tables also have `created_at` and/or `updated_at`.
   Adding the same item again increases its quantity. Two items with no expiration date count as the
   same, unless they are fresh food bought on different days: each batch keeps its own estimate.
 - **Estimated dates are separate columns** (`spoils_on`, `clear_by`), so a guess is never mistaken for
-  a date the user entered. See [shelf-life.md](shelf-life.md).
+  a date the user entered. See [shelf-life.md](features/shelf-life.md).
 - **One current price per product and chain:** a unique constraint on (product, chain). A new
   price replaces the old one; there is no price history. A product missing from a newer file keeps its last price, with an old
   `updated_at`.
@@ -200,10 +200,10 @@ Most tables also have `created_at` and/or `updated_at`.
   parsley as 1 piece; the linker stores 12 `pcs` and 80 `g`, from the name or from the usual weight
   (`pack_grams` in the rules). `piece_grams` and `pack_grams` are approximate.
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
-  See [scoring.md](scoring.md#before-scoring-diet).
+  See [scoring.md](features/scoring.md#before-scoring-diet).
 - **Ingredient swaps aren't a table:** the rules are a seed file
   (`app/seed/data/ingredient_swaps.json`) that the backend reads, and which diets a substitute
-  fits comes from its `contains`, like recipes. See [swaps.md](swaps.md).
+  fits comes from its `contains`, like recipes. See [swaps.md](features/swaps.md).
 
 ## Deleting
 
@@ -215,7 +215,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | a product | its prices go too |
 
 Pantry items are also deleted when "I made this recipe" uses them up, since `quantity` must be
-above 0 (see [cooking.md](cooking.md)).
+above 0 (see [cooking.md](features/cooking.md)).
 
 ## Test database
 

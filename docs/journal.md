@@ -162,7 +162,7 @@
 - Ingredient swaps: when a recipe doesn't fit the user's diet, suggest substitutes that do, with the amount to use. `swaps.py` finds what breaks the diet, picks substitutes that fit every restriction, works out the amount, and re-checks the whole recipe with `diet.py`. Rules in the seed file `ingredient_swaps.json` (38 substitutes for 24 ingredients); 18 new substitute ingredients. `GET /api/recipes/{id}/swaps` (picks re-checked with `choose=egg:tofu`), "Make it fit your diet" on the recipe page; 51 tests
 - Vegan versions of recipes (A1c): vegan malabi, vegan overnight oats and a chickpea flour omelette, with titles and steps in all three languages; 26 tests in `test_vegan_recipes.py`. After seeding, a vegan user sees 11 of 29 recipes instead of 8
 - Designed and translated everything to English, Hebrew and Arabic (green/cream, phone and desktop, RTL and dark mode)
-- Wrote [cooking.md](cooking.md), [shopping-list.md](shopping-list.md) and [swaps.md](swaps.md)
+- Wrote [cooking.md](features/cooking.md), [shopping-list.md](features/shopping-list.md) and [swaps.md](features/swaps.md)
 
 **Problems / decisions**
 - FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
