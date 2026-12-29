@@ -159,7 +159,7 @@ sudo docker compose down
 | GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=false` (include recipes that don't fit the user's diet, hidden by default) |
 | GET    | `/api/recipes/recommendations` | Recipes that fit the user's diet, ranked by their personalized score (highest first). `limit=` caps how many (default 20, 1–100) |
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
-| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu`. Each substitute also shows if the pantry has it |
+| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu` (`egg:egg` keeps the egg). Each substitute also shows if the pantry has it |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}`. 1 or 2 stars also undoes what the latest cook of it taught |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
 | POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of. Also records the cook and learns the user's factor weights from it (`learned`). Optional `{"swaps": {"egg": "tofu"}}`: the diet swaps used |

@@ -12,7 +12,7 @@ These are suggestions only: the recipe itself never changes.
    (`client/src/pages/RecipeDetail.tsx`).
 2. **Make it fit your diet** lists each ingredient that is a problem, with its substitutes
    (`client/src/components/SwapSuggestions.tsx`). The first, best one is already picked.
-3. The user can pick another. The whole recipe is checked again, and the page says whether it fits.
+3. The user can pick another, or keep the original (say, when cooking for a guest). The whole recipe is checked again, and the page says whether it fits.
 4. The ingredient list shows the pick too: "Use instead: …", and whether the pantry has it.
 5. **Add missing to shopping list** and **I made this recipe** use the picks as well.
 
@@ -38,7 +38,7 @@ Every ingredient that breaks one of the user's restrictions, with two special ca
 - **Optional ingredients** that a nut-, gluten- or dairy-free diet simply leaves out need no swap
   (see [scoring.md](scoring.md#before-scoring-diet)).
 - **Kosher** forbids meat or poultry together with dairy, though each is fine alone. Both are listed,
-  because swapping either one fixes the recipe.
+  because swapping either one fixes the recipe. Both are swapped at first, and the user can keep one.
 
 ### Which substitutes are offered
 
@@ -74,7 +74,7 @@ The [shopping list](shopping-list.md) and [cooking](cooking.md) use the substitu
 original ingredients. Both get them from `backend/app/recipes/recipe_lines.py`, so they always agree:
 
 - The user's pick is used. If they didn't pick, it's the first substitute, the one shown as selected.
-- An ingredient with no substitute stays as it is.
+- An ingredient with no substitute, or that the user keeps, stays as it is.
 - If the recipe already has the substitute, the amounts are added up: 100 g of tofu in the recipe plus
   150 g instead of eggs is 250 g.
 
@@ -82,8 +82,8 @@ original ingredients. Both get them from `backend/app/recipes/recipe_lines.py`, 
 
 `GET /api/recipes/{recipe_id}/swaps?lang=en&choose=egg:tofu` (login required)
 
-`choose` is the user's pick, as `original:substitute` slugs. Repeat it for more than one. A pick that
-isn't one of the offered substitutes is ignored.
+`choose` is the user's pick, as `original:substitute` slugs. Repeat it for more than one.
+`choose=egg:egg` keeps the egg. Any other pick that isn't offered is ignored.
 
 Response (`RecipeSwaps`), shortened:
 
@@ -141,7 +141,5 @@ that shopping and cooking use the swaps.
 ## Not done yet
 
 - **Picks aren't saved:** they are forgotten when the user leaves the page.
-- **No way to keep the original:** every ingredient that breaks the diet and has a substitute is swapped. For
-  a kosher user, a dish with meat and dairy gets both swapped, though one would be enough.
 - **Ranking and costs ignore them:** recipe cards use the original ingredients.
 - **The pantry isn't considered:** the best substitute comes first, even if the user has another one at home.
