@@ -249,9 +249,12 @@
 
 - Fresh food (milk, eggs, fruit, vegetables, meat, ...) added without an expiration date now gets an estimated "clear by" date, from its shelf life and how fast a household normally uses it.
 - After that date it's tagged "Probably expired" or "Probably finished", and the user removes it or keeps it longer.
+- Added 49 recipes (now 78): 13 Arab, 12 Jewish, 12 Japanese and 12 Mediterranean, each in all three languages.
+- Added the 43 ingredients they need, with prices, shelf lives for the fresh ones, and diet swaps.
 
 **Problems / decisions**
 - Nothing is removed on a guess alone, and a date the user enters always wins.
 - Tagged items don't count in recipes until the user answers.
 - The shelf lives and weekly amounts are approximate, set by hand in `ingredients.json`. Run the seed after migrating to load them.
 - Fresh food bought on different days is now kept as separate pantry items.
+- Prices are representative guesses, like the earlier ones. The new ingredients have no rules for linking supermarket products yet.

@@ -150,9 +150,9 @@ Most tables also have `created_at` and/or `updated_at`.
 |---|---|
 | `users` | Accounts. Emails are stored lowercase. |
 | `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
-| `ingredients` | Standard ingredients that recipes use, and substitutes for them (102 seeded). |
-| `ingredient_prices` | One representative price per ingredient (ILS per unit), for the recommender's cost factor. Curated seed (45 seeded); an ingredient with no row just has no price. |
-| `recipes` | Recipes (29 seeded, 3 of them vegan versions of other recipes). `source` is `pantrypal` for our seed file. |
+| `ingredients` | Standard ingredients that recipes use, and substitutes for them (145 seeded). |
+| `ingredient_prices` | One representative price per ingredient (ILS per unit), for the recommender's cost factor. Curated seed (88 seeded); an ingredient with no row just has no price. |
+| `recipes` | Recipes (78 seeded, 3 of them vegan versions of other recipes). `source` is `pantrypal` for our seed file. |
 | `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
 | `recipe_tags` | Tags such as `italian` or `quick`. |
 | `recipe_ratings` | A user's 1–5 star rating of a recipe. |
