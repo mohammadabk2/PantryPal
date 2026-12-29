@@ -23,7 +23,7 @@ New to the project? Read the [main README](../README.md) for what PantryPal is, 
 | [reports/](reports/) | Generated reports, such as the test of how the app learns a user's taste |
 
 Setting up and using the API is covered next to the code: [backend](../backend/README.md) and
-[scraping bot](../backend/utils/scraping_bot/README.md).
+[scraping bot](../backend/utils/scraping_bot/README.md). Scripts for everyday tasks are in [scripts/](../scripts/README.md).
 
 ## Adding a doc
 

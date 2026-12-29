@@ -78,7 +78,7 @@ python -m app.seed
 To do both steps at once (it uses `.venv` itself, so no need to activate it), from the repo root:
 
 ```bash
-bash scripts/update_db.sh
+bash scripts/db/update.sh
 ```
 
 Download today's supermarket prices with the [scraping bot](utils/scraping_bot/README.md) and load them (run it again to update them). Until you do, every recipe that needs shopping shows its cost as N/A:
@@ -107,7 +107,9 @@ docker compose down -v && docker compose up -d
 
 ## Running the server
 
-From `backend/`, with the virtual environment active:
+To start the database, backend and frontend together, run `bash scripts/start.sh` from the repo root (see [scripts](../scripts/README.md)).
+
+To start only the backend, from `backend/` with the virtual environment active:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
