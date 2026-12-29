@@ -9,11 +9,11 @@ from app.models.base import Base
 
 
 class IngredientPrice(Base):
-    """A representative price for one ingredient, used by the recommender's cost factor.
+    """What one ingredient costs in the supermarkets, for a recipe's cost and the cost factor.
 
     One row per ingredient: `price` is in ILS for one `unit` of it (e.g. 6.00 per "l" of milk).
-    Curated for now (source "curated"); later a loader can derive these from scraped product
-    prices. An ingredient with no row here contributes no cost, so coverage can grow over time.
+    Worked out from the scraped product prices by app/prices/ingredient_prices.py, never by hand.
+    An ingredient with no row has no known price, and the app shows it as not available.
     """
 
     __tablename__ = "ingredient_prices"
@@ -25,7 +25,8 @@ class IngredientPrice(Base):
     )
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))  # ILS, per one `unit`
     unit: Mapped[str] = mapped_column(String(8))  # a Unit value; `price` is the cost of one of these
-    source: Mapped[str] = mapped_column(String(100), default="curated", server_default="curated")
+    source: Mapped[str] = mapped_column(String(100), default="supermarkets", server_default="supermarkets")
+    # When the newest product price behind it was seen.
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

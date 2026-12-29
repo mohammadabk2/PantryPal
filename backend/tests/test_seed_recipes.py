@@ -8,7 +8,7 @@ import pytest
 
 from app.recommendations.tags import SUGGESTED_TAGS
 from app.seed.__main__ import load
-from app.seed.schema import LANGUAGES, IngredientPriceSeed, IngredientSeed, RecipeSeed
+from app.seed.schema import LANGUAGES, IngredientSeed, RecipeSeed
 
 LOCALES = Path(__file__).resolve().parents[2] / "client" / "src" / "locales"
 RECIPES = load("recipes.json", RecipeSeed)
@@ -40,16 +40,16 @@ def test_every_tag_is_translated(lang):
     assert SUGGESTED <= set(tags)
 
 
-def test_prices_convert_to_the_units_recipes_use():
-    """A price per kg can't be used for a recipe in millilitres, so it would silently cost nothing."""
+def test_supermarket_prices_convert_to_the_units_recipes_use():
+    """A price per kg can't be used for a recipe in millilitres, so its cost would show as N/A."""
+    from app.prices.ingredient_prices import price_unit
     from app.recipes.units import Weights
 
-    prices = {p.ingredient: p.unit for p in load("ingredient_prices.json", IngredientPriceSeed)}
     bad = {
         (r.slug, i.slug)
         for r in RECIPES
         for i in r.ingredients
-        if i.unit and i.slug in prices and not INGREDIENTS[i.slug].is_staple
-        and Weights.of(INGREDIENTS[i.slug]).convert(i.quantity, i.unit, prices[i.slug]) is None
+        if i.unit and not INGREDIENTS[i.slug].is_staple
+        and Weights.of(INGREDIENTS[i.slug]).convert(i.quantity, i.unit, price_unit(INGREDIENTS[i.slug])) is None
     }
     assert bad == set()
