@@ -268,6 +268,7 @@
 - Added name rules for the newer ingredients, so their products are linked too.
 - Fixed: the shopping list and "I made this recipe" now use the diet swaps shown on the recipe page. They used the original ingredients before, so a vegan was told to buy eggs.
 - Diet swaps: added "Keep" for each ingredient, for cooking for a guest or swapping only the meat or the dairy in a kosher dish.
+- Receipt scanning: small photos are now enlarged before reading, which finds more of the prices. See [receipts.md](features/receipts.md).
 
 **Problems / decisions**
 - Nothing is removed on a guess alone, and a date the user enters always wins.
@@ -278,3 +279,4 @@
 - An ingredient's price is the median of its products, so organic items and wrong package sizes don't skew it.
 - If something a recipe needs has no price, its cost shows as N/A instead of a total that is too low.
 - Prices come from one store per chain, without promotions.
+- Photos aren't turned gray before reading: on generated receipts it made no clear difference.

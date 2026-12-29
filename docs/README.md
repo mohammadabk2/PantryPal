@@ -12,6 +12,7 @@ New to the project? Read the [main README](../README.md) for what PantryPal is, 
 | [swaps.md](features/swaps.md) | "Make it fit your diet": substitutes for ingredients the user can't eat |
 | [shopping-list.md](features/shopping-list.md) | A recipe's missing ingredients, merging items, and buying into the pantry |
 | [shelf-life.md](features/shelf-life.md) | Estimated dates for fresh food that has none |
+| [receipts.md](features/receipts.md) | Scanning a receipt: reading its text on the user's device |
 | [prices.md](features/prices.md) | Supermarket prices, and what a recipe costs |
 
 ## The whole project
