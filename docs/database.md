@@ -42,6 +42,8 @@ erDiagram
         numeric quantity
         string unit
         date expiration_date "nullable"
+        date spoils_on "nullable"
+        date clear_by "nullable"
         string barcode "nullable"
     }
     ingredients {
@@ -51,6 +53,8 @@ erDiagram
         string default_unit
         numeric piece_grams "nullable"
         numeric tsp_grams "nullable"
+        int shelf_life_days "nullable"
+        numeric weekly_use "nullable"
         string_array contains
         bool is_staple
     }
@@ -177,8 +181,11 @@ Most tables also have `created_at` and/or `updated_at`.
   recipe's teaspoons.
 - **Slugs** on ingredients and recipes let the seed run again and update rows instead of
   duplicating them.
-- **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date).
-  Adding the same item again increases its quantity. Two items with no expiration date count as the same.
+- **One pantry row per item:** a unique index on (user, lowercase name, unit, expiration date, `spoils_on`).
+  Adding the same item again increases its quantity. Two items with no expiration date count as the
+  same, unless they are fresh food bought on different days: each batch keeps its own estimate.
+- **Estimated dates are separate columns** (`spoils_on`, `clear_by`), so a guess is never mistaken for
+  a date the user entered. See [shelf-life.md](shelf-life.md).
 - **One current price per product and chain:** a unique constraint on (product, chain). A new
   price replaces the old one; there is no price history. A product missing from a newer file keeps its last price, with an old
   `updated_at`.

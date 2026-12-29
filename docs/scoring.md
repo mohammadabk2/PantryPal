@@ -59,7 +59,8 @@ Average coverage of the required ingredients. Each one counts as:
 No required ingredients → 1. Expired pantry items don't count (the expiration day itself still does).
 
 ### expiring
-Each ingredient the pantry has with an expiration date gets an urgency:
+Each ingredient the pantry has with an expiration date (the user's own, or [estimated](shelf-life.md)
+for fresh food) gets an urgency:
 
 ```
 urgency = max(0, 1 − days_left / 7)

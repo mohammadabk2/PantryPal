@@ -243,3 +243,15 @@
 
 **Problems / decisions**
 - The weights are approximate, but an approximate match beats "unknown". Ingredients with no weight still can't be compared.
+
+## 29-12-26
+**Who** Mohammad
+
+- Fresh food (milk, eggs, fruit, vegetables, meat, ...) added without an expiration date now gets an estimated "clear by" date, from its shelf life and how fast a household normally uses it.
+- After that date it's tagged "Probably expired" or "Probably finished", and the user removes it or keeps it longer.
+
+**Problems / decisions**
+- Nothing is removed on a guess alone, and a date the user enters always wins.
+- Tagged items don't count in recipes until the user answers.
+- The shelf lives and weekly amounts are approximate, set by hand in `ingredients.json`. Run the seed after migrating to load them.
+- Fresh food bought on different days is now kept as separate pantry items.

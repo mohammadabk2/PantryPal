@@ -53,7 +53,8 @@ The same rules as the recipe page (`pantry_match.py`):
 
 - **Only items linked to an ingredient.** An item called "carrot" that isn't linked to the
   *carrot* ingredient isn't seen. The pantry card shows "Matched to: …" when an item is linked.
-- **Expired items are never used.** An item can still be used on its expiration date.
+- **Expired items are never used.** An item can still be used on its expiration date. Fresh food
+  without a date goes by its [estimate](shelf-life.md), and isn't used while it waits to be checked.
 - **Units are converted** through `units.py` (250 g out of a 1 kg bag leaves 0.75 kg). Mass,
   volume and count are compared through the ingredient's weights where it has them: 1 tsp of
   cumin (2.1 g) comes out of a 50 g jar, 2 onions (150 g each) out of a 1 kg bag. Without a
