@@ -5,27 +5,32 @@ import pytest
 
 from app.models import Feature
 from app.recipes.pantry_match import Match, Status
+from app.recipes.units import Unit, Weights
 from app.recommendations.scoring import (
     Ratings,
     RecipeItem,
+    cost_value,
+    full_shopping_cost,
     expiring_value,
     feature_values,
+    item_buy_cost,
     likes_value,
     missing_value,
     pantry_value,
     rating_value,
     score,
+    shopping_cost,
 )
-from app.recommendations.weights import DEFAULT_FEATURE_WEIGHTS
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, MAX_COST
 
 TODAY = date(2026, 11, 30)
 UNRATED = Ratings(average=None, count=0, mine=None)
 
 
-def item(status=Status.HAVE, quantity="4", missing=None, days=None, optional=False):
+def item(status=Status.HAVE, quantity="4", missing=None, days=None, optional=False, buy_cost=None):
     expires_on = None if days is None else TODAY + timedelta(days=days)
     missing = None if missing is None else D(missing)
-    return RecipeItem(D(quantity) if quantity else None, optional, Match(status, missing, expires_on))
+    return RecipeItem(D(quantity) if quantity else None, optional, Match(status, missing, expires_on), buy_cost)
 
 
 @pytest.mark.parametrize(
@@ -112,6 +117,62 @@ def test_missing_counts_what_to_buy_and_is_capped():
     assert missing_value([item(Status.MISSING)] * 8) == 1
 
 
+@pytest.mark.parametrize(
+    "status, quantity, missing, recipe_unit, price_unit, expected",
+    [
+        (Status.MISSING, "2", None, Unit.PCS, Unit.PCS, 6.0),  # buy all 2, at 3.00 each
+        (Status.NOT_ENOUGH, "4", "1", Unit.PCS, Unit.PCS, 3.0),  # buy only the 1 short
+        (Status.HAVE, "2", None, Unit.PCS, Unit.PCS, 0.0),  # nothing to buy
+        (Status.STAPLE, "2", None, Unit.PCS, Unit.PCS, 0.0),
+        (Status.UNKNOWN, "2", None, Unit.PCS, Unit.PCS, 0.0),
+        (Status.MISSING, "500", None, Unit.G, Unit.KG, 1.5),  # 500 g at 3.00/kg
+        (Status.MISSING, "2", None, Unit.PCS, Unit.L, None),  # price per volume, recipe counts pieces
+        (Status.MISSING, None, None, Unit.PCS, Unit.PCS, 0.0),  # "to taste": too little to matter
+    ],
+)
+def test_item_buy_cost(status, quantity, missing, recipe_unit, price_unit, expected):
+    quantity = D(quantity) if quantity else None
+    m = Match(status, D(missing) if missing else None)
+    cost = item_buy_cost(quantity, recipe_unit, m, D("3.00"), price_unit)
+    if expected is None:
+        assert cost is None
+    else:
+        assert cost == pytest.approx(expected)
+
+
+def test_item_buy_cost_is_none_without_a_price():
+    assert item_buy_cost(D(1), Unit.PCS, Match(Status.MISSING), None, None) is None
+
+
+def test_cost_adds_up_priced_items_and_is_capped():
+    assert cost_value([item(buy_cost=10.0), item(buy_cost=20.0)]) == pytest.approx(30 / MAX_COST)
+    assert cost_value([item(buy_cost=MAX_COST + 100)]) == 1.0
+    assert cost_value([]) == 0
+
+
+def test_cost_ignores_unpriced_and_optional_items():
+    assert cost_value([item(buy_cost=None), item(buy_cost=5.0)]) == pytest.approx(5 / MAX_COST)
+    assert cost_value([item(buy_cost=5.0, optional=True)]) == 0
+
+
+def test_shopping_cost_sums_the_priced_required_items():
+    assert shopping_cost([item(buy_cost=10.0), item(buy_cost=20.0)]) == pytest.approx(30.0)
+    assert shopping_cost([item(buy_cost=None), item(buy_cost=5.0, optional=True)]) == 0
+    assert shopping_cost([]) == 0
+
+
+def test_full_shopping_cost_is_unknown_if_any_required_price_is():
+    assert full_shopping_cost([item(buy_cost=10.0), item(buy_cost=0.0)]) == 10.0
+    assert full_shopping_cost([item(buy_cost=10.0), item(buy_cost=None)]) is None
+    assert full_shopping_cost([item(buy_cost=10.0), item(buy_cost=None, optional=True)]) == 10.0
+    assert full_shopping_cost([]) == 0
+
+
+@pytest.mark.parametrize("status", [Status.HAVE, Status.STAPLE, Status.UNKNOWN])
+def test_no_price_is_needed_for_what_is_not_bought(status):
+    assert item_buy_cost(D(1), Unit.PCS, Match(status), None, None) == 0
+
+
 def test_score_combines_values_and_weights():
     values = dict.fromkeys(Feature, 1.0)
     result = score(values, DEFAULT_FEATURE_WEIGHTS)
@@ -142,3 +203,11 @@ def test_low_rating_lowers_the_score():
         return score(values, DEFAULT_FEATURE_WEIGHTS).total
 
     assert total(1) < total(None) < total(5)
+
+
+
+def test_item_buy_cost_uses_the_ingredients_weight():
+    # 1 tsp of cumin (2.1 g) at 80.00 per kg costs 0.168; without the weight it can't be priced.
+    m = Match(Status.MISSING)
+    assert item_buy_cost(D("1"), Unit.TSP, m, D("80"), Unit.KG, Weights(tsp_grams=D("2.1"))) == pytest.approx(0.168)
+    assert item_buy_cost(D("1"), Unit.TSP, m, D("80"), Unit.KG) is None

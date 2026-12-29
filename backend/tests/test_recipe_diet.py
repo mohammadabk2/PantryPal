@@ -67,6 +67,8 @@ WORDS = {
     "parmesan": ("parmesan", "פרמזן", "بارميزان"),
     "cheddar": ("chees", "גבינ", "جبن"),
     "pita": ("pita", "פית", "بيتا"),
+    "almonds": ("almond", "שקד", "لوز"),
+    "pine_nuts": ("pine nut", "צנובר", "صنوبر"),
 }
 
 
@@ -84,4 +86,4 @@ def test_seed_recipes_dont_name_left_out_ingredients_in_their_steps():
             for lang, word in zip(("en", "he", "ar"), words):
                 assert word not in " ".join(r.steps[lang]).lower(), (r.slug, lang)
             checked += 1
-    assert checked == 8
+    assert checked == 15

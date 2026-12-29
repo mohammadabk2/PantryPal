@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models import Ingredient, Recipe, RecipeIngredient, RecipeTag
 from app.recommendations.tags import SUGGESTED_TAGS
-from app.seed.schema import IngredientSeed, RecipeSeed
+from app.seed.schema import IngredientSeed, IngredientSwapsSeed, RecipeSeed
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -30,6 +30,10 @@ def seed_ingredients(db: Session, seeds: list[IngredientSeed]) -> dict[str, Ingr
             db.add(ingredient)
         ingredient.name = seed.name
         ingredient.default_unit = seed.default_unit.value
+        ingredient.piece_grams = seed.piece_grams
+        ingredient.tsp_grams = seed.tsp_grams
+        ingredient.shelf_life_days = seed.shelf_life_days
+        ingredient.weekly_use = seed.weekly_use
         ingredient.contains = [c.value for c in seed.contains]
         ingredient.is_staple = seed.is_staple
     db.flush()
@@ -75,6 +79,9 @@ def seed_recipes(db: Session, seeds: list[RecipeSeed], ingredients: dict[str, In
 def main() -> None:
     ingredient_seeds = load("ingredients.json", IngredientSeed)
     recipe_seeds = load("recipes.json", RecipeSeed)
+    # Not stored in the database: app/recipes/swaps.py reads the file. Checked here so a typo
+    # fails now, not when a user opens a recipe.
+    swap_seeds = load("ingredient_swaps.json", IngredientSwapsSeed)
 
     # Cross-file checks, before touching the database.
     problems = []
@@ -88,6 +95,13 @@ def main() -> None:
         for item in r.ingredients:
             if item.slug not in known:
                 problems.append(f"{r.slug}: unknown ingredient {item.slug!r}")
+    swapped = [s.ingredient for s in swap_seeds]
+    for dup in {s for s in swapped if swapped.count(s) > 1}:
+        problems.append(f"ingredient_swaps.json: {dup} listed twice")
+    for entry in swap_seeds:
+        for slug in [entry.ingredient, *(s.with_ for s in entry.swaps)]:
+            if slug not in known:
+                problems.append(f"ingredient_swaps.json: unknown ingredient {slug!r}")
     if problems:
         sys.exit("Seed files have problems:\n  " + "\n  ".join(sorted(problems)))
 
@@ -99,6 +113,7 @@ def main() -> None:
     suggested = {t for tags in SUGGESTED_TAGS.values() for t in tags}
     used = {t for r in recipe_seeds for t in r.tags}
     print(f"Seeded {len(ingredient_seeds)} ingredients and {len(recipe_seeds)} recipes.")
+    print("Prices come from the supermarkets: run python -m app.prices --download to load them.")
     if suggested - used:
         print("Suggested tags no recipe uses yet:", ", ".join(sorted(suggested - used)))
     if used - suggested:

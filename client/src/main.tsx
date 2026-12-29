@@ -14,6 +14,7 @@ import Recipes from './pages/Recipes.tsx'
 import RecipeDetail from './pages/RecipeDetail.tsx'
 import Settings from './pages/Settings.tsx'
 import ScanReceipt from './pages/ScanReceipt.tsx'
+import ShoppingList from './pages/ShoppingList.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
 import RequireAuth from './auth/RequireAuth.tsx'
 
@@ -33,6 +34,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/settings" element={<Settings />} />
             <Route path="/pantry" element={<Pantry />} />
             <Route path="/pantry/scan-receipt" element={<ScanReceipt />} />
+            <Route path="/shopping-list" element={<ShoppingList />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

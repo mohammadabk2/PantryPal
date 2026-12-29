@@ -381,9 +381,16 @@ code {
 
 .pantry-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.pantry-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
 .pantry-title {
@@ -468,6 +475,40 @@ code {
 
 .pantry-item-actions {
   flex-shrink: 0;
+}
+
+/* An item that's probably gone: wide enough for its two answers, so they go under the details. */
+.pantry-item-review {
+  flex-direction: column;
+  align-items: stretch;
+  border-color: var(--accent-border);
+}
+
+.pantry-tag {
+  display: inline-block;
+  margin-inline-start: 10px;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pantry-tag-expired {
+  color: var(--error);
+}
+
+.pantry-tag-finished {
+  color: var(--text);
+}
+
+.pantry-review-keep {
+  display: flex;
+  gap: 10px;
+}
+
+.pantry-review-keep .input {
+  width: auto;
 }
 
 @media (max-width: 640px) {

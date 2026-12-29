@@ -5,8 +5,11 @@ import TagPicker from './TagPicker'
 
 type Status = 'idle' | 'saving' | 'saved' | 'saveFailed' | 'resetting' | 'reset' | 'resetFailed'
 
-/** Change the tags the user likes, or clear everything the app knows about their taste. */
-function TasteSettings({ labelledBy }: { labelledBy: string }) {
+/**
+ * Change the tags the user likes, or clear everything the app knows about their taste.
+ * `onReset` runs after a reset, which also clears the learned feature weights.
+ */
+function TasteSettings({ labelledBy, onReset }: { labelledBy: string; onReset?: () => void }) {
   const { t } = useTranslation()
   // What the server has; null until loaded.
   const [saved, setSaved] = useState<Set<string> | null>(null)
@@ -78,6 +81,7 @@ function TasteSettings({ labelledBy }: { labelledBy: string }) {
       setSelected(new Set())
       setStatus('reset')
       setConfirming(false)
+      onReset?.()
     } catch {
       setStatus('resetFailed')
     }

@@ -2,7 +2,7 @@
 
 SHUFERSAL_URL = (
     "https://prices.shufersal.co.il/FileObject/UpdateCategory"
-    "?catID=2&storeId=0&sort=Time&order=Desc"
+    "?catID=2&storeId=0&sort=Time&sortdir=DESC"
 )
 
 # Container name differs between partial (/price/) and full (/pricefull/) files,
@@ -16,14 +16,20 @@ TAGS_TO_KEEP_RAMI_LEVI = {
     "ItemCode",
     "ItemName",
     "ItemPrice",
-    # "Quantity",
+    # The package size
+    "Quantity",
+    "UnitQty",
+    "UnitOfMeasure",
 }
 
 TaGS_TO_KEEP_SHUFERSAL = {
     "ItemCode",
     "ItemName",
     "ItemPrice",
-    # "Quantity",
+    # The package size
+    "Quantity",
+    "UnitQty",
+    "UnitOfMeasure",
 }
 
 # Structural container tags that are required to keep the XML hierarchy intact

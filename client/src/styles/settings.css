@@ -115,6 +115,106 @@
   color: var(--bg);
 }
 
+/* "What we've learned": one row per factor, with a bar and a mark at the default. */
+.learned-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learned-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.learned-head,
+.learned-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.learned-name {
+  color: var(--text-h);
+}
+
+.learned-level {
+  font-size: 15px;
+}
+
+.learned-bar {
+  position: relative;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.learned-bar-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.learned-bar-default {
+  position: absolute;
+  inset-block: -4px;
+  inline-size: 2px;
+  background: var(--text-h);
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 15px;
+}
+
+.learned-adjust {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.learned-adjust summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.learned-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.learned-slider {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 1.2fr) 3ch;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-h);
+}
+
+.learned-slider input {
+  accent-color: var(--accent);
+  min-height: 44px;
+}
+
+.learned-slider output {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 640px) {
   .settings-page {
     padding: 20px 16px;
@@ -122,5 +222,14 @@
 
   .settings-section {
     padding: 16px;
+  }
+
+  .learned-slider {
+    grid-template-columns: 1fr 3ch;
+  }
+
+  .learned-slider input {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
