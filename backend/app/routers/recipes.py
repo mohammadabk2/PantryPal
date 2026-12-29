@@ -191,6 +191,7 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
                 status=m.status,
                 missing_quantity=m.missing_quantity,
                 expires_on=m.expires_on,
+                expires_on_estimated=m.expires_on_estimated,
             )
         )
 
@@ -340,7 +341,7 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
     }
     changes = cook(
         ingredients,
-        [PantryLot(p.id, p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date) for p in items.values()],
+        [PantryLot(p.id, p.ingredient_id, p.quantity, Unit(p.unit), p.use_by) for p in items.values()],
         body.servings,
         recipe.servings,
         date.today(),

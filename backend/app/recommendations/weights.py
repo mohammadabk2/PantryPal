@@ -108,7 +108,7 @@ def get_dietary_restrictions(db: Session, user_id: uuid.UUID) -> set[DietaryRest
 def get_pantry_stock(db: Session, user_id: uuid.UUID) -> list[PantryStock]:
     """The user's pantry items that are linked to an ingredient, ready for pantry matching."""
     return [
-        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date)
+        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.use_by, p.expiration_date is None)
         for p in db.scalars(
             select(PantryItem).where(PantryItem.user_id == user_id, PantryItem.ingredient_id.is_not(None))
         )

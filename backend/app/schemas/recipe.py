@@ -43,6 +43,7 @@ class RecipeIngredientRead(BaseModel):
     status: Status
     missing_quantity: Decimal | None  # for not_enough: how much more is needed, in `unit`
     expires_on: date | None  # soonest expiry of the matching pantry items
+    expires_on_estimated: bool  # expires_on is our guess, not a date the user entered
 
 
 class RecipeRating(BaseModel):
