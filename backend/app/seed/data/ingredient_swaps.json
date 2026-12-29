@@ -156,5 +156,117 @@
     "swaps": [
       {"with": "vegetable_stock", "note": {"en": "Add a squeeze of lemon juice for the acidity.", "he": "מוסיפים מעט מיץ לימון בשביל החמיצות.", "ar": "أضف قليلاً من عصير الليمون للحموضة."}}
     ]
+  },
+  {
+    "ingredient": "lamb_shoulder",
+    "swaps": [
+      {"with": "mushrooms"},
+      {"with": "canned_chickpeas", "note": {"en": "Add near the end: they only need warming.", "he": "מוסיפים לקראת הסוף: הם רק צריכים להתחמם.", "ar": "أضفه قرب النهاية: يحتاج إلى التسخين فقط."}}
+    ]
+  },
+  {
+    "ingredient": "beef_strips",
+    "swaps": [
+      {"with": "tofu"},
+      {"with": "mushrooms"}
+    ]
+  },
+  {
+    "ingredient": "white_fish_fillet",
+    "swaps": [
+      {"with": "tofu"}
+    ]
+  },
+  {
+    "ingredient": "canned_tuna",
+    "swaps": [
+      {"with": "canned_chickpeas", "note": {"en": "Mash them roughly.", "he": "מועכים אותם גס.", "ar": "اهرسه هرسًا خشنًا."}}
+    ]
+  },
+  {
+    "ingredient": "shrimp",
+    "swaps": [
+      {"with": "white_fish_fillet", "note": {"en": "Cut into bite-sized pieces.", "he": "חותכים לחתיכות קטנות.", "ar": "قطّعه قطعًا صغيرة."}},
+      {"with": "tofu"}
+    ]
+  },
+  {
+    "ingredient": "dashi",
+    "swaps": [
+      {"with": "vegetable_stock"}
+    ]
+  },
+  {
+    "ingredient": "mayonnaise",
+    "swaps": [
+      {"with": "plant_yogurt"}
+    ]
+  },
+  {
+    "ingredient": "mirin",
+    "swaps": [
+      {"with": "rice_vinegar", "ratio": "0.5", "note": {"en": "Add a teaspoon of sugar.", "he": "מוסיפים כפית סוכר.", "ar": "أضف ملعقة صغيرة من السكر."}}
+    ]
+  },
+  {
+    "ingredient": "miso",
+    "swaps": [
+      {"with": "tamari", "ratio": "0.5", "note": {"en": "Saltier than miso, so less is needed. Taste as you go.", "he": "מלוח יותר ממיסו, ולכן צריך פחות. טועמים תוך כדי.", "ar": "أكثر ملوحة من الميسو، لذا تكفي كمية أقل. تذوّق أثناء الإضافة."}}
+    ]
+  },
+  {
+    "ingredient": "japanese_curry_roux",
+    "swaps": [
+      {"with": "garam_masala", "ratio": "0.1", "note": {"en": "For flavour only: thicken the sauce with cornstarch and add salt.", "he": "לטעם בלבד: מסמיכים את הרוטב בקורנפלור ומוסיפים מלח.", "ar": "للنكهة فقط: كثّف الصلصة بالنشا وأضف الملح."}}
+    ]
+  },
+  {
+    "ingredient": "udon_noodles",
+    "swaps": [
+      {"with": "gluten_free_pasta", "ratio": "0.5", "note": {"en": "Weight of dry pasta; cook it first.", "he": "משקל פסטה יבשה; מבשלים אותה קודם.", "ar": "الوزن للمعكرونة الجافة؛ اسلقها أولًا."}}
+    ]
+  },
+  {
+    "ingredient": "short_pasta",
+    "swaps": [
+      {"with": "gluten_free_pasta"}
+    ]
+  },
+  {
+    "ingredient": "ptitim",
+    "swaps": [
+      {"with": "quinoa"}
+    ]
+  },
+  {
+    "ingredient": "semolina",
+    "swaps": [
+      {"with": "gluten_free_flour", "note": {"en": "The texture will be softer.", "he": "המרקם יהיה רך יותר.", "ar": "سيكون القوام أكثر طراوة."}}
+    ]
+  },
+  {
+    "ingredient": "breadcrumbs",
+    "swaps": [
+      {"with": "gluten_free_oats", "note": {"en": "Grind them coarsely first.", "he": "טוחנים אותם גס קודם.", "ar": "اطحنه طحنًا خشنًا أولًا."}}
+    ]
+  },
+  {
+    "ingredient": "puff_pastry",
+    "swaps": [
+      {"with": "gluten_free_flour", "ratio": "0.6", "note": {"en": "Make a simple dough with oil and water. It won't puff up.", "he": "מכינים בצק פשוט עם שמן ומים. הוא לא יתפח.", "ar": "حضّر عجينة بسيطة بالزيت والماء. لن تنتفخ."}}
+    ]
+  },
+  {
+    "ingredient": "phyllo_dough",
+    "swaps": [
+      {"with": "gluten_free_flour", "ratio": "0.6", "note": {"en": "Make a simple dough with oil and water and roll it thin.", "he": "מכינים בצק פשוט עם שמן ומים ומרדדים דק.", "ar": "حضّر عجينة بسيطة بالزيت والماء وافردها رقيقة."}}
+    ]
+  },
+  {
+    "ingredient": "almonds",
+    "swaps": [
+      {"with": "sunflower_seeds"},
+      {"with": "pumpkin_seeds"}
+    ]
   }
 ]

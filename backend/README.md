@@ -28,7 +28,8 @@ Inside `app/`:
 | `recipes/` | Recipe and pantry logic: diet checks, pantry matching, units, swaps, cooking |
 | `recommendations/` | The recipe recommender: scoring, weights, tuning, tags, and learning the weights from cooks |
 | `demo/` | `python -m app.demo`: simulates a user cooking and writes a PDF report of the learning (see `demo/README.md`) |
-| `seed/` | Loads ingredients, recipes and prices from `seed/data/*.json` |
+| `seed/` | Loads ingredients and recipes from `seed/data/*.json` |
+| `prices/` | Loads supermarket prices, links products to ingredients and prices each ingredient |
 
 ## Setup
 
@@ -68,17 +69,26 @@ Models live in `app/models/`; migrations live in `migrations/versions/`. With th
 alembic upgrade head    # create/update all tables (run after every pull)
 ```
 
-Load the recipes and ingredients (safe to run again; it updates them from `app/seed/data/`):
+Load the recipes and ingredients (safe to run again; it updates them from `app/seed/data/`). Run it after a pull that changes the seed data too: without the ingredients' shelf lives, fresh food gets no estimated dates.
 
 ```bash
 python -m app.seed
 ```
 
-Load supermarket prices from the [scraping bot](utils/scraping_bot/README.md)'s output (run again with a newer file to update them):
+To do both steps at once (it uses `.venv` itself, so no need to activate it), from the repo root:
 
 ```bash
-python -m app.prices ../dumps/merged_items.json
+bash scripts/db/update.sh
 ```
+
+Download today's supermarket prices with the [scraping bot](utils/scraping_bot/README.md) and load them (run it again to update them). Until you do, every recipe that needs shopping shows its cost as N/A:
+
+```bash
+pip install -r utils/scraping_bot/requirements.txt    # once
+python -m app.prices --download
+```
+
+To load a file the bot already wrote: `python -m app.prices ../dumps/merged_items.json`. How prices are worked out: [docs/features/prices.md](../docs/features/prices.md).
 
 This also links each product to the ingredient it is, so run `python -m app.seed` first. The links come from rules on the product's name in `app/prices/ingredient_rules.json`. To fix a wrong or missing link, change the rules and run `python -m app.prices` without a file.
 
@@ -97,7 +107,9 @@ docker compose down -v && docker compose up -d
 
 ## Running the server
 
-From `backend/`, with the virtual environment active:
+To start the database, backend and frontend together, run `bash scripts/start.sh` from the repo root (see [scripts](../scripts/README.md)).
+
+To start only the backend, from `backend/` with the virtual environment active:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
@@ -140,22 +152,23 @@ sudo docker compose down
 | DELETE | `/api/me/preferences/feature-weights/{feature}` | Reset one factor's weight to its default |
 | DELETE | `/api/me/preferences/feature-weights` | Reset all learned factor weights to defaults |
 | DELETE | `/api/me/preferences/tastes` | Reset tastes: removes every tag opinion and learned factor weight. Keeps restrictions and ratings |
-| POST   | `/api/me/pantry-items` | Add a pantry item, or increase the quantity of a matching item |
-| GET    | `/api/me/pantry-items` | List the logged-in user's pantry items |
-| PATCH  | `/api/me/pantry-items/{item_id}` | Partially update a pantry item |
-| DELETE | `/api/me/pantry-items/{item_id}` | Delete a pantry item |
+| POST   | `/api/me/pantry-items` | Add a pantry item, or increase the quantity of a matching item (same name, unit, expiration date and, for fresh food, estimated spoil date) |
+| GET    | `/api/me/pantry-items` | List the logged-in user's pantry items, with their estimated dates and `review` tag |
+| PATCH  | `/api/me/pantry-items/{item_id}` | Partially update a pantry item. Also updates its estimated dates |
+| POST   | `/api/me/pantry-items/{item_id}/prolong` | Keep an item with an estimated date longer, `{"days": 1 to 365}`: counted from today, or from `clear_by` if that is later. Returns the item; 409 if it has no estimated date |
+| DELETE | `/api/me/pantry-items/{item_id}` | Delete a pantry item (also the "yes, it's gone" answer for a tagged one) |
 | GET    | `/api/ingredients?q=egg` | Search ingredients by name in any language (for autocomplete) |
 | GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=false` (include recipes that don't fit the user's diet, hidden by default) |
 | GET    | `/api/recipes/recommendations` | Recipes that fit the user's diet, ranked by their personalized score (highest first). `limit=` caps how many (default 20, 1–100) |
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
-| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu` |
+| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu` (`egg:egg` keeps the egg). Each substitute also shows if the pantry has it |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}`. 1 or 2 stars also undoes what the latest cook of it taught |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
-| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of. Also records the cook and learns the user's factor weights from it (`learned`) |
-| GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) |
+| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of. Also records the cook and learns the user's factor weights from it (`learned`). Optional `{"swaps": {"egg": "tofu"}}`: the diet swaps used |
+| GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) and `choose=` (diet swaps, as for `/swaps`) |
 | GET    | `/api/me/shopping-list-items` | List the shopping list: items still to buy first, then bought ones |
 | POST   | `/api/me/shopping-list-items` | Add an item, merging into a matching item already on the list (not yet bought) |
-| POST   | `/api/me/shopping-list-items/from-recipe/{recipe_id}` | Add what the pantry is missing for a recipe. Optional `servings=`; `{"ingredient_ids": [...]}` limits which are added |
+| POST   | `/api/me/shopping-list-items/from-recipe/{recipe_id}` | Add what the pantry is missing for a recipe. All optional: `{"servings": 6}` sets the servings; `{"ingredient_ids": [...]}` limits which are added. `{"swaps": {"egg": "tofu"}}` gives the user's diet swaps (default: the first substitute) |
 | POST   | `/api/me/shopping-list-items/purchase` | Mark ticked-off items as bought, `{"item_ids": [...], "add_to_pantry": true}`. Bought items also go into the pantry |
 | PATCH  | `/api/me/shopping-list-items/{item_id}` | Partially update an item (`purchased` only ticks it; use `/purchase` to also fill the pantry) |
 | DELETE | `/api/me/shopping-list-items/{item_id}` | Delete an item |
@@ -163,9 +176,19 @@ sudo docker compose down
 
 Pantry item endpoints require `Authorization: Bearer <token>` and only access items belonging to the logged-in user. For `PATCH`, omitted fields remain unchanged; `expiration_date`, `barcode` and `ingredient_id` can be set to `null` to clear them. `unit` is one of `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`, `cup`, `pcs`. Only pantry items with an `ingredient_id` count when recipes are compared with the pantry.
 
-Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared: e.g. grams against pieces for an ingredient with no known piece weight), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count. `leave_out` names optional ingredients removed from the recipe because the user is nut-, gluten- or dairy-free.
+Fresh food (milk, eggs, vegetables, meat, ...) linked to an ingredient and added without an `expiration_date`, here or by `/purchase`, gets estimated dates. Every pantry item in a response has these read-only fields, `null` when there is no estimate:
 
-`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses curated ingredient prices from `app/seed/data/ingredient_prices.json` (ILS per unit); an ingredient with no price just adds no cost, so coverage can grow over time. Each result also carries `estimated_cost`: the ILS to buy the ingredients the pantry is missing (priced ones only, so a lower bound), for the UI to show. The factor weights start at defaults and are learned from what the user cooks; see [docs/scoring.md](../docs/scoring.md#learning-the-weights).
+| Field | Meaning |
+| ----- | ------- |
+| `spoils_on` | The last day it's probably still good |
+| `clear_by` | The day it's probably gone, spoiled or used up |
+| `review` | `null` until `clear_by` has passed, then `expired` or `finished`. The item doesn't count in recipes until the user keeps it (`/prolong`) or deletes it |
+
+With `PATCH`, setting an `expiration_date` or unlinking the ingredient removes the estimate, and changing the quantity or unit works out `clear_by` again. See [docs/features/shelf-life.md](../docs/features/shelf-life.md).
+
+Ingredient and recipe endpoints also require login. They return text in the user's preferred language; add `?lang=en|he|ar` to choose another. In a recipe, each ingredient's `status` is `have`, `not_enough` (with `missing_quantity`), `unknown` (in the pantry, but the amounts can't be compared: e.g. grams against pieces for an ingredient with no known piece weight), `missing`, or `staple` (salt, oil and other basics, assumed available). Expired pantry items don't count. `expires_on` is the soonest date among the matching pantry items, and `expires_on_estimated` is `true` when that date is an estimate rather than one the user entered. `leave_out` names optional ingredients removed from the recipe because the user is nut-, gluten- or dairy-free.
+
+`/api/recipes/recommendations` ranks recipes by the sum of six factors (pantry, expiring, likes, rating, missing, cost) times the user's weights; see `app/recommendations/scoring.py`. Each result carries a `score` object with the `total` and a `contributions` map showing what each factor added (negative if it lowered the score), so the frontend can explain why a recipe was suggested. The cost factor uses each ingredient's median supermarket price. Each result also carries `estimated_cost`: the ILS to buy what the pantry is missing, `0` if there is nothing to buy, or `null` if any of it has no known price (shown as N/A). The factor weights start at defaults and are learned from what the user cooks; see [docs/features/scoring.md](../docs/features/scoring.md#learning-the-weights).
 
 ## Tests
 

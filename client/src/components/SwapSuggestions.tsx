@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import type { Unit } from '../api/pantryItems'
 import type { RecipeSwaps, Restriction } from '../api/recipes'
-import { chosenOption, formatAmount } from '../utils/swaps'
+import { chosenOption, formatAmount, keepsOriginal } from '../utils/swaps'
 
 interface SwapSuggestionsProps {
   /** null while the first load is running. */
   swaps: RecipeSwaps | null
-  /** Original ingredient slug -> the substitute the user picked. The rest use their first option. */
+  /** Original ingredient slug -> the substitute the user picked, or the original to keep it. The rest
+   * use their first option. */
   choices: Record<string, string>
   onChoose: (original: string, substitute: string) => void
   /** A new check (after a choice) is running: the old result stays on screen meanwhile. */
@@ -88,6 +89,23 @@ function SwapSuggestions({ swaps, choices, onChoose, checking, failed, onRetry }
                           </label>
                         )
                       })}
+                      <label className="swaps-option" htmlFor={`${groupName}-keep`}>
+                        <input
+                          id={`${groupName}-keep`}
+                          type="radio"
+                          name={groupName}
+                          checked={keepsOriginal(found, choices)}
+                          onChange={() => onChoose(found.ingredient.slug, found.ingredient.slug)}
+                        />
+                        <span className="swaps-option-text">
+                          <span className="swaps-option-main">
+                            <span className="swaps-option-name">
+                              {t('swaps.keep', { name: found.ingredient.name })}
+                            </span>
+                            <span className="swaps-amount">{amount(found.quantity, found.unit)}</span>
+                          </span>
+                        </span>
+                      </label>
                     </div>
                   )}
                 </fieldset>

@@ -11,16 +11,17 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.dependencies import CurrentUser
-from app.models import Ingredient, PantryItem, Recipe, RecipeRating, RecipeTag
+from app.models import Ingredient, PantryItem, Recipe, RecipeIngredient, RecipeRating, RecipeTag
 from app.recipes.cook_recipe import PantryLot, Used, cook
 from app.recipes.diet import leave_out, recipe_broken_restrictions
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import Needed, match
-from app.recipes.swaps import IngredientInfo, RecipeLine, suggest_swaps
+from app.recipes.recipe_lines import apply_swaps, merge_lines, needed_lines, parse_choices, plan_swaps, swap_line
+from app.recipes.swaps import SwapOption
 from app.recipes.units import Unit, Weights
 from app.recommendations.features import NO_RATINGS, UserContext, recipe_items, recipe_values
 from app.recommendations.history import learn_from_cook, undo_last_cook
-from app.recommendations.scoring import Ratings, score, shopping_cost
+from app.recommendations.scoring import Ratings, score, full_shopping_cost
 from app.recommendations.tuning import UNDO_RATING_MAX
 from app.recommendations.weights import (
     get_dietary_restrictions,
@@ -124,14 +125,14 @@ def _rank(
         items = recipe_items(recipe, ctx)
         values = recipe_values(recipe, items, ratings.get(recipe.id, NO_RATINGS), ctx)
         result = score(values, feature_weights)
-        ranked.append((result, summary, shopping_cost(items)))
+        ranked.append((result, summary, full_shopping_cost(items)))
 
     ranked.sort(key=lambda r: r[0].total, reverse=True)
     return [
         RecipeRecommendation(
             **summary,
             score=RecipeScore(total=result.total, contributions=result.contributions),
-            estimated_cost=round(cost, 2),
+            estimated_cost=None if cost is None else round(cost, 2),
         )
         for result, summary, cost in ranked[:limit]
     ]
@@ -191,6 +192,7 @@ def get_recipe(recipe_id: uuid.UUID, user: CurrentUser, db: DB, lang: Lang):
                 status=m.status,
                 missing_quantity=m.missing_quantity,
                 expires_on=m.expires_on,
+                expires_on_estimated=m.expires_on_estimated,
             )
         )
 
@@ -216,56 +218,53 @@ def get_recipe_swaps(
     lang: Lang,
     choose: Annotated[
         list[str] | None,
-        Query(description="The user's picks, as original:substitute slugs, e.g. egg:tofu"),
+        Query(description="The user's picks, as original:substitute slugs, e.g. egg:tofu. egg:egg keeps the egg"),
     ] = None,
 ):
     """Substitutes for the ingredients that break the user's diet. Changes nothing.
 
-    The logic is in app/recipes/swaps.py; the rules in app/seed/data/ingredient_swaps.json.
+    Each substitute is also compared with the user's pantry. The shopping list and cooking use the
+    same picks. The logic is in app/recipes/swaps.py; the rules in app/seed/data/ingredient_swaps.json.
     """
     recipe = _get_recipe(db, recipe_id)
     restrictions = get_dietary_restrictions(db, user.id)
-    # Every ingredient, since any of them can be a substitute. Fine for hundreds of rows.
-    by_slug = {i.slug: i for i in db.scalars(select(Ingredient))}
-    infos = {
-        slug: IngredientInfo(slug, frozenset(i.contains), Unit(i.default_unit)) for slug, i in by_slug.items()
-    }
-    lines = [
-        RecipeLine(
-            ri.ingredient.slug,
-            frozenset(ri.ingredient.contains),
-            ri.quantity,
-            Unit(ri.unit) if ri.unit else None,
-            ri.optional,
-            Weights.of(ri.ingredient),
-        )
-        for ri in recipe.ingredients
-    ]
-    choices = dict(c.split(":", 1) for c in choose or [] if ":" in c)
-    plan = suggest_swaps(lines, restrictions, infos, choices=choices)
+    swaps = plan_swaps(db, recipe, restrictions, parse_choices(choose))
+    plan, by_slug = swaps.plan, swaps.by_slug
+    to_use = apply_swaps(recipe, restrictions, swaps)
+    stock = get_pantry_stock(db, user.id)
 
     def read(i: Ingredient) -> IngredientRead:
         return IngredientRead(id=i.id, slug=i.slug, name=pick(i.name, lang), default_unit=i.default_unit)
 
-    amounts = {line.slug: (line.quantity, line.unit) for line in lines}
+    def option(original: RecipeIngredient, o: SwapOption) -> SwapOptionRead:
+        # Counted together with the rest of the recipe, like the shopping list does.
+        line = swap_line(o, swaps, original.optional)
+        rest = [n for ingredient_id, n in to_use.items() if ingredient_id != original.ingredient_id]
+        total = merge_lines([line, *rest])[0]
+        i = line.ingredient
+        m = match(Needed(i.id, total.quantity, total.unit, i.is_staple, Weights.of(i)), stock, date.today())
+        return SwapOptionRead(
+            ingredient=read(i),
+            quantity=o.quantity,
+            unit=o.unit,
+            note=pick(dict(o.note), lang) if o.note else None,
+            status=m.status,
+            missing_quantity=m.missing_quantity,
+            expires_on=m.expires_on,
+            expires_on_estimated=m.expires_on_estimated,
+        )
+
+    originals = {ri.ingredient.slug: ri for ri in recipe.ingredients}
     return RecipeSwaps(
         recipe_id=recipe.id,
         restrictions=sorted(restrictions, key=lambda r: r.value),
         ingredients=[
             IngredientSwapsRead(
                 ingredient=read(by_slug[found.slug]),
-                quantity=amounts[found.slug][0],
-                unit=amounts[found.slug][1],
+                quantity=originals[found.slug].quantity,
+                unit=originals[found.slug].unit,
                 breaks=sorted(found.breaks, key=lambda r: r.value),
-                options=[
-                    SwapOptionRead(
-                        ingredient=read(by_slug[o.slug]),
-                        quantity=o.quantity,
-                        unit=o.unit,
-                        note=pick(dict(o.note), lang) if o.note else None,
-                    )
-                    for o in found.options
-                ],
+                options=[option(originals[found.slug], o) for o in found.options],
             )
             for found in plan.ingredients
         ],
@@ -308,7 +307,8 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
     """"I made this recipe": take the ingredients for `servings` servings out of the user's pantry,
     and say what was taken and what the pantry didn't have.
 
-    Uses the same ingredients the recipe page shows (left-out optional ones aren't taken).
+    Uses the same ingredients the recipe page shows: left-out optional ones aren't taken, and
+    substitutes are taken instead of what breaks the user's diet (app/recipes/recipe_lines.py).
     Whatever the pantry is short of is skipped; see app/recipes/cook_recipe.py.
 
     Also records the cook and learns the user's feature weights from it (see
@@ -318,11 +318,8 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
     # Before the pantry changes: learning must see the pantry the user chose this recipe with.
     history = learn_from_cook(db, user.id, recipe.id, body.servings, date.today())
     restrictions = get_dietary_restrictions(db, user.id)
-    ingredients = [
-        Used(ri.ingredient_id, ri.quantity, Unit(ri.unit) if ri.unit else None, Weights.of(ri.ingredient))
-        for ri in recipe.ingredients
-        if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
-    ]
+    lines = needed_lines(db, recipe, restrictions, body.swaps)
+    ingredients = [Used(n.ingredient.id, n.quantity, n.unit, Weights.of(n.ingredient)) for n in lines]
 
     # Lock the user's items, so two "I made this" at once can't both take the same food.
     items = {
@@ -340,7 +337,7 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
     }
     changes = cook(
         ingredients,
-        [PantryLot(p.id, p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date) for p in items.values()],
+        [PantryLot(p.id, p.ingredient_id, p.quantity, Unit(p.unit), p.use_by) for p in items.values()],
         body.servings,
         recipe.servings,
         date.today(),
@@ -360,7 +357,7 @@ def cook_recipe(recipe_id: uuid.UUID, body: CookRequest, user: CurrentUser, db: 
         db.delete(items[item_id])
     db.commit()
 
-    by_id = {ri.ingredient_id: ri.ingredient for ri in recipe.ingredients}
+    by_id = {n.ingredient.id: n.ingredient for n in lines}
     not_taken = [
         NotTakenIngredient(
             ingredient=IngredientRead(

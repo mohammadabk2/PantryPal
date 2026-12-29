@@ -16,7 +16,7 @@ is a separate, read-only description of the swaps.
 
 import json
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
 from pathlib import Path
@@ -80,8 +80,11 @@ class IngredientSwaps:
 @dataclass(frozen=True)
 class SwapPlan:
     ingredients: tuple[IngredientSwaps, ...]  # in recipe order
-    # The recipe checked again with the first option of each ingredient (diet.py).
+    # What the recipe still breaks with the `picked` substitutes (diet.py).
     still_broken: frozenset[DietaryRestriction]
+    # Original slug -> the substitute to use: the user's pick, else the first option. An
+    # ingredient with no options, or that the user keeps, isn't here.
+    picked: Mapping[str, SwapOption] = field(default_factory=dict)
 
     @property
     def fits_with_swaps(self) -> bool:
@@ -165,8 +168,8 @@ def suggest_swaps(
     `ingredients` must hold every substitute the rules name (in practice: all ingredients).
     Optional ingredients the diet already leaves out (nut-, gluten-, dairy-free) need no swap.
     `choices` (original slug -> substitute slug) is what the user picked; the recipe is checked
-    again with those, and with the first option for the rest. A choice that isn't one of the
-    options is ignored.
+    again with those, and with the first option for the rest. Choosing the original itself
+    ("egg" -> "egg") keeps it. Any other choice that isn't one of the options is ignored.
     """
     recipe = tuple(recipe)
     restrictions = frozenset(restrictions)
@@ -190,26 +193,28 @@ def suggest_swaps(
             options.append(SwapOption(substitute.slug, amount[0], amount[1], rule.note))
         found.append(IngredientSwaps(line.slug, breaks, tuple(options)))
 
-    return SwapPlan(tuple(found), _check_again(recipe, found, restrictions, ingredients, choices or {}))
+    picked = _pick(found, choices or {})
+    return SwapPlan(tuple(found), _check_again(recipe, picked, restrictions, ingredients), picked)
+
+
+def _pick(found: list[IngredientSwaps], choices: Mapping[str, str]) -> dict[str, SwapOption]:
+    """The option the user chose for each ingredient, else its first one. Left out if they keep the original."""
+    return {
+        f.slug: next((o for o in f.options if o.slug == choices.get(f.slug)), f.options[0])
+        for f in found
+        if f.options and choices.get(f.slug) != f.slug
+    }
 
 
 def _check_again(
     recipe: tuple[RecipeLine, ...],
-    found: list[IngredientSwaps],
+    picked: Mapping[str, SwapOption],
     restrictions: frozenset[DietaryRestriction],
     ingredients: Mapping[str, IngredientInfo],
-    choices: Mapping[str, str],
 ) -> frozenset[DietaryRestriction]:
-    """What the recipe still breaks with the chosen (else first) option of each ingredient, by diet.py."""
-    picked = {}
-    for f in found:
-        offered = [o.slug for o in f.options]
-        if choices.get(f.slug) in offered:
-            picked[f.slug] = choices[f.slug]
-        elif offered:
-            picked[f.slug] = offered[0]
+    """What the recipe still breaks with the picked substitutes, by diet.py."""
     swapped = [
-        (ingredients[picked[line.slug]].contains if line.slug in picked else line.contains, line.optional)
+        (ingredients[picked[line.slug].slug].contains if line.slug in picked else line.contains, line.optional)
         for line in recipe
     ]
     return frozenset(recipe_broken_restrictions(swapped, restrictions))

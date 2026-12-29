@@ -624,3 +624,10 @@
   color: var(--text);
   font-size: 0.9em;
 }
+
+/* While the diet swaps load. */
+.recipe-shop-btn:disabled,
+.recipe-cook-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

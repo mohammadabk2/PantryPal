@@ -27,7 +27,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import Ingredient, Product
-from app.recipes.units import Unit
+from app.recipes.units import Unit, convert
 
 RULES_FILE = Path(__file__).resolve().parent / "ingredient_rules.json"
 
@@ -49,6 +49,8 @@ class Rule(BaseModel):
     without: list[str] = []
     # About how much a bunch or pack weighs, for products listed as 1 piece with no weight.
     pack_grams: Annotated[Decimal, Field(gt=0)] | None = None
+    # For stock powder and concentrate: how much stock 1 g makes. Recipes count the stock itself.
+    ml_per_gram: Annotated[Decimal, Field(gt=0)] | None = None
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,7 @@ class _Matcher:
     with_: tuple[str, ...]
     without: tuple[str, ...]
     pack_grams: Decimal | None
+    ml_per_gram: Decimal | None
 
     def fits(self, name: str) -> bool:
         return (
@@ -94,6 +97,7 @@ def _matchers() -> tuple[_Matcher, ...]:
             tuple(normalize(text).rstrip() for text in rule.with_),
             tuple(normalize(text).rstrip() for text in rule.without),
             rule.pack_grams,
+            rule.ml_per_gram,
         )
         for rule in rules
     )
@@ -132,12 +136,25 @@ def package_contents(
     return (pack_grams, Unit.G.value) if pack_grams else (None, None)
 
 
+def _contents(
+    matcher: _Matcher, name: str, quantity: Decimal | None, unit: str | None
+) -> tuple[Decimal, str] | tuple[None, None]:
+    """package_contents, with powder counted as the stock it makes (400 g -> 20 l)."""
+    quantity, unit = package_contents(name, quantity, unit, matcher.pack_grams)
+    if quantity is not None and unit is not None and matcher.ml_per_gram:
+        grams = convert(quantity, Unit(unit), Unit.G)
+        if grams is not None:  # already in litres: a ready stock, or powder from an earlier run
+            return grams * matcher.ml_per_gram / 1000, Unit.L.value
+    return quantity, unit
+
+
 def link_products(db: Session) -> LinkResult:
     """Set every product's ingredient from the rules, and the real size of linked ones. Doesn't commit.
 
     All products, not only new ones, so fixing a rule also fixes the products it got wrong.
     Correct a link in the rules, not in the database: the next run would undo it.
-    The exception is `pack_grams`: changing it doesn't change products that already got a weight.
+    The exceptions are `pack_grams` and `ml_per_gram`: changing them doesn't change products that
+    already got a size from them.
     """
     ids: dict[str, uuid.UUID] = {slug: id_ for slug, id_ in db.execute(select(Ingredient.slug, Ingredient.id))}
     linked = total = 0
@@ -148,7 +165,7 @@ def link_products(db: Session) -> LinkResult:
         ingredient_id = ids.get(matcher.ingredient) if matcher else None
         _, quantity, unit = current
         if ingredient_id is not None:
-            quantity, unit = package_contents(name, quantity, unit, matcher.pack_grams)
+            quantity, unit = _contents(matcher, name, quantity, unit)
         total += 1
         linked += ingredient_id is not None
         if [ingredient_id, quantity, unit] != current:

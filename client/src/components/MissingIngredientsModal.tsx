@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Recipe } from '../api/recipes'
+import type { Recipe, SwapChoices } from '../api/recipes'
 import {
   addMissingToList,
   getMissingIngredients,
@@ -15,6 +15,8 @@ const MAX_SERVINGS = 50
 
 interface MissingIngredientsModalProps {
   recipe: Pick<Recipe, 'id' | 'title' | 'servings'>
+  /** The user's picked swaps: substitutes are listed instead of what breaks their diet. */
+  swaps: SwapChoices
   /** Called after the items were added, with the items added or increased. */
   onAdded: (items: ShoppingListItem[]) => void
   /** Closes the modal. Not called while adding. */
@@ -26,7 +28,7 @@ interface MissingIngredientsModalProps {
  * what the pantry lacks for them, and untick what the user doesn't want to buy.
  * Render it only while it is open.
  */
-function MissingIngredientsModal({ recipe, onAdded, onClose }: MissingIngredientsModalProps) {
+function MissingIngredientsModal({ recipe, swaps, onAdded, onClose }: MissingIngredientsModalProps) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage ?? 'en'
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -49,7 +51,7 @@ function MissingIngredientsModal({ recipe, onAdded, onClose }: MissingIngredient
   // The amounts depend on the servings and the pantry, so the server works them out.
   useEffect(() => {
     let cancelled = false
-    getMissingIngredients(recipe.id, servings, lang)
+    getMissingIngredients(recipe.id, servings, lang, swaps)
       .then((found) => {
         if (cancelled) return
         setMissing(found)
@@ -61,7 +63,7 @@ function MissingIngredientsModal({ recipe, onAdded, onClose }: MissingIngredient
     return () => {
       cancelled = true
     }
-  }, [recipe.id, servings, lang, attempt])
+  }, [recipe.id, servings, lang, swaps, attempt])
 
   const chosen = (missing ?? []).filter((m) => !unticked.has(m.ingredient.id))
   const busy = submitting || missing === null
@@ -94,6 +96,7 @@ function MissingIngredientsModal({ recipe, onAdded, onClose }: MissingIngredient
         servings,
         chosen.map((m) => m.ingredient.id),
         lang,
+        swaps,
       )
       onAdded(added)
     } catch {

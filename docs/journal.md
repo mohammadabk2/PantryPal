@@ -162,7 +162,7 @@
 - Ingredient swaps: when a recipe doesn't fit the user's diet, suggest substitutes that do, with the amount to use. `swaps.py` finds what breaks the diet, picks substitutes that fit every restriction, works out the amount, and re-checks the whole recipe with `diet.py`. Rules in the seed file `ingredient_swaps.json` (38 substitutes for 24 ingredients); 18 new substitute ingredients. `GET /api/recipes/{id}/swaps` (picks re-checked with `choose=egg:tofu`), "Make it fit your diet" on the recipe page; 51 tests
 - Vegan versions of recipes (A1c): vegan malabi, vegan overnight oats and a chickpea flour omelette, with titles and steps in all three languages; 26 tests in `test_vegan_recipes.py`. After seeding, a vegan user sees 11 of 29 recipes instead of 8
 - Designed and translated everything to English, Hebrew and Arabic (green/cream, phone and desktop, RTL and dark mode)
-- Wrote [cooking.md](cooking.md), [shopping-list.md](shopping-list.md) and [swaps.md](swaps.md)
+- Wrote [cooking.md](features/cooking.md), [shopping-list.md](features/shopping-list.md) and [swaps.md](features/swaps.md)
 
 **Problems / decisions**
 - FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
@@ -243,3 +243,25 @@
 
 **Problems / decisions**
 - The weights are approximate, but an approximate match beats "unknown". Ingredients with no weight still can't be compared.
+
+## 29-12-26
+**Who** Mohammad
+
+- Fresh food (milk, eggs, fruit, vegetables, meat, ...) added without an expiration date now gets an estimated "clear by" date, from its shelf life and how fast a household normally uses it.
+- After that date it's tagged "Probably expired" or "Probably finished", and the user removes it or keeps it longer.
+- Added 49 recipes (now 78): 13 Arab, 12 Jewish, 12 Japanese and 12 Mediterranean, each in all three languages.
+- Added the 43 ingredients they need, with prices, shelf lives for the fresh ones, and diet swaps.
+- Recipe costs now use real Rami Levy and Shufersal prices instead of our estimates, which were removed. `python -m app.prices --download` runs the scraping bot and loads everything.
+- Added name rules for the newer ingredients, so their products are linked too.
+- Fixed: the shopping list and "I made this recipe" now use the diet swaps shown on the recipe page. They used the original ingredients before, so a vegan was told to buy eggs.
+- Diet swaps: added "Keep" for each ingredient, for cooking for a guest or swapping only the meat or the dairy in a kosher dish.
+
+**Problems / decisions**
+- Nothing is removed on a guess alone, and a date the user enters always wins.
+- Tagged items don't count in recipes until the user answers.
+- The shelf lives and weekly amounts are approximate, set by hand in `ingredients.json`. Run the seed after migrating to load them.
+- Fresh food bought on different days is now kept as separate pantry items.
+- Prices are representative guesses, like the earlier ones. The new ingredients have no rules for linking supermarket products yet.
+- An ingredient's price is the median of its products, so organic items and wrong package sizes don't skew it.
+- If something a recipe needs has no price, its cost shows as N/A instead of a total that is too low.
+- Prices come from one store per chain, without promotions.

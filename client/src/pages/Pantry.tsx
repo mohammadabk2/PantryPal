@@ -14,11 +14,14 @@ import {
   addPantryItem,
   deletePantryItem,
   getPantryItems,
+  prolongPantryItem,
   updatePantryItem,
   UNITS,
   type PantryItem,
   type Unit,
 } from '../api/pantryItems'
+import ReviewActions from '../components/ReviewActions'
+import { formatDay } from '../utils/formatDate'
 
 type PantryErrorKey =
   | 'pantry.errors.loadFailed'
@@ -54,6 +57,7 @@ function Pantry() {
   const [form, setForm] = useState<ItemForm>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [keepingId, setKeepingId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<PantryErrorKey | null>(null)
@@ -172,6 +176,32 @@ function Pantry() {
       setDeletingId(null)
     }
   }
+
+  async function keepItem(id: string, days: number) {
+    setKeepingId(id)
+    setError(null)
+    try {
+      const kept = await prolongPantryItem(id, days)
+      setItems((current) => current.map((item) => (item.id === id ? kept : item)))
+    } catch {
+      setError('pantry.errors.saveFailed')
+    } finally {
+      setKeepingId(null)
+    }
+  }
+
+  function dateLine(item: PantryItem) {
+    if (item.expiration_date || !item.clear_by || !item.spoils_on) {
+      return `${t('pantry.expirationDateLabel')}: ${item.expiration_date ?? t('pantry.noExpiry')}`
+    }
+    return t(item.clear_by < item.spoils_on ? 'pantry.finishedAround' : 'pantry.goodUntilAround', {
+      date: formatDay(item.clear_by, lang),
+    })
+  }
+
+  // Items to check come first; otherwise the order stays the same.
+  const toReview = items.filter((item) => item.review)
+  const shownItems = [...toReview, ...items.filter((item) => !item.review)]
 
   return (
     <>
@@ -324,42 +354,63 @@ function Pantry() {
           ) : items.length === 0 ? (
             <p>{t('pantry.empty')}</p>
           ) : (
-            <ul className="pantry-items">
-              {items.map((item) => (
-                <li className="pantry-item" key={item.id}>
-                  <div className="pantry-item-details">
-                    <h3>{item.name}</h3>
-                    <p>
-                      {item.quantity} {t(`units.${item.unit}`)}
-                    </p>
-                    <p>
-                      {t('pantry.expirationDateLabel')}: {item.expiration_date ?? t('pantry.noExpiry')}
-                    </p>
-                    {item.barcode && <p>{t('pantry.barcodeLabel')}: {item.barcode}</p>}
-                    {item.ingredient && (
-                      <p>{t('pantry.matchedTo', { name: pickLanguage(item.ingredient.name, lang) })}</p>
-                    )}
-                  </div>
-                  <div className="pantry-item-actions">
-                    <button
-                      className="btn btn-secondary"
-                      type="button"
-                      onClick={() => editItem(item)}
-                    >
-                      {t('pantry.edit')}
-                    </button>
-                    <button
-                      className="btn btn-secondary"
-                      type="button"
-                      disabled={deletingId === item.id}
-                      onClick={() => void removeItem(item.id)}
-                    >
-                      {deletingId === item.id ? t('pantry.deleting') : t('pantry.delete')}
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <>
+              {toReview.length > 0 && <p>{t('pantry.review.intro')}</p>}
+              <ul className="pantry-items">
+                {shownItems.map((item) => (
+                  <li
+                    className={item.review ? 'pantry-item pantry-item-review' : 'pantry-item'}
+                    key={item.id}
+                  >
+                    <div className="pantry-item-details">
+                      <h3>
+                        {item.name}
+                        {item.review && (
+                          <span className={`pantry-tag pantry-tag-${item.review}`}>
+                            {t(`pantry.review.${item.review}`)}
+                          </span>
+                        )}
+                      </h3>
+                      <p>
+                        {item.quantity} {t(`units.${item.unit}`)}
+                      </p>
+                      <p>{dateLine(item)}</p>
+                      {item.barcode && <p>{t('pantry.barcodeLabel')}: {item.barcode}</p>}
+                      {item.ingredient && (
+                        <p>{t('pantry.matchedTo', { name: pickLanguage(item.ingredient.name, lang) })}</p>
+                      )}
+                    </div>
+                    <div className="pantry-item-actions">
+                      {item.review && (
+                        <ReviewActions
+                          name={item.name}
+                          busy={deletingId === item.id || keepingId === item.id}
+                          onRemove={() => void removeItem(item.id)}
+                          onKeep={(days) => void keepItem(item.id, days)}
+                        />
+                      )}
+                      <button
+                        className="btn btn-secondary"
+                        type="button"
+                        onClick={() => editItem(item)}
+                      >
+                        {t('pantry.edit')}
+                      </button>
+                      {!item.review && (
+                        <button
+                          className="btn btn-secondary"
+                          type="button"
+                          disabled={deletingId === item.id}
+                          onClick={() => void removeItem(item.id)}
+                        >
+                          {deletingId === item.id ? t('pantry.deleting') : t('pantry.delete')}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </section>
       </main>

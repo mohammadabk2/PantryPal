@@ -21,7 +21,8 @@ If saving fails, the window stays open with an error, so the user can try again.
 
 The same ones the recipe page shows. Optional ingredients the user's diet leaves out
 (see [scoring.md](scoring.md#before-scoring-diet)) are not taken. Ingredients with no amount
-("to taste") take nothing.
+("to taste") take nothing. An ingredient that breaks the user's diet is replaced by its
+[substitute](swaps.md), so a vegan who used tofu instead of eggs has tofu taken.
 
 ### How much
 
@@ -53,7 +54,8 @@ The same rules as the recipe page (`pantry_match.py`):
 
 - **Only items linked to an ingredient.** An item called "carrot" that isn't linked to the
   *carrot* ingredient isn't seen. The pantry card shows "Matched to: …" when an item is linked.
-- **Expired items are never used.** An item can still be used on its expiration date.
+- **Expired items are never used.** An item can still be used on its expiration date. Fresh food
+  without a date goes by its [estimate](shelf-life.md), and isn't used while it waits to be checked.
 - **Units are converted** through `units.py` (250 g out of a 1 kg bag leaves 0.75 kg). Mass,
   volume and count are compared through the ingredient's weights where it has them: 1 tsp of
   cumin (2.1 g) comes out of a 50 g jar, 2 onions (150 g each) out of a 1 kg bag. Without a
@@ -91,8 +93,10 @@ stars undoes it. See [scoring.md](scoring.md#learning-the-weights).
 Request (`CookRequest`):
 
 ```json
-{ "servings": 6 }
+{ "servings": 6, "swaps": { "egg": "tofu" } }
 ```
+
+`swaps` is optional: the user's picks. Without a pick, the first substitute is used.
 
 Response (`CookResult`):
 

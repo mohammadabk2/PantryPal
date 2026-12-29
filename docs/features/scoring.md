@@ -59,7 +59,8 @@ Average coverage of the required ingredients. Each one counts as:
 No required ingredients → 1. Expired pantry items don't count (the expiration day itself still does).
 
 ### expiring
-Each ingredient the pantry has with an expiration date gets an urgency:
+Each ingredient the pantry has with an expiration date (the user's own, or [estimated](shelf-life.md)
+for fresh food) gets an urgency:
 
 ```
 urgency = max(0, 1 − days_left / 7)
@@ -90,9 +91,10 @@ Five or more counts as fully missing.
 
 ### cost
 The ingredients the user must buy, priced and summed, as a 0–1 value: `min(1, bill / 60)`.
-A bill of 60 ILS or more counts as fully expensive. Prices are one curated value per ingredient
-(`ingredient_prices`, in ILS per unit); an ingredient with no price adds nothing, so partial
-coverage still gives a signal. The raw bill is also returned as `estimated_cost`, for the UI.
+A bill of 60 ILS or more counts as fully expensive. Each ingredient's price is the median of what
+its products really cost at Rami Levy and Shufersal (see [prices.md](prices.md)). An ingredient with no
+price adds nothing to the score, so partial coverage still gives a signal. The bill is also returned as
+`estimated_cost` for the UI, which is `null` (shown as N/A) if anything to buy has no price.
 
 ## Example
 

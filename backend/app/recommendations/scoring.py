@@ -128,16 +128,16 @@ def item_buy_cost(
     Returns 0 when nothing need be bought (have, staple, or amounts can't be compared), and None
     when the shortfall can't be priced.
     """
-    if price is None or price_unit is None:
-        return None
     if item_match.status == Status.MISSING:
         amount = quantity
     elif item_match.status == Status.NOT_ENOUGH:
         amount = item_match.missing_quantity
     else:
         return 0.0  # have, staple, unknown: nothing to buy, or can't tell
+    if price is None or price_unit is None:
+        return None  # not found in the supermarkets
     if amount is None or unit is None:
-        return None  # "to taste" with no amount: can't price
+        return 0.0  # "to taste": too little to matter
     converted = weights.convert(amount, unit, price_unit)
     if converted is None:
         return None  # a different kind of unit, and the ingredient's weight for it is unknown
@@ -147,10 +147,21 @@ def item_buy_cost(
 def shopping_cost(items: Iterable[RecipeItem]) -> float:
     """ILS to buy the recipe's missing ingredients (the priced, required ones).
 
-    Unpriced ingredients are left out, so with partial price coverage this is a lower bound.
-    0 means nothing need be bought (or nothing missing could be priced).
+    Unpriced ingredients are left out, so this is a lower bound: good enough for ranking, but show
+    full_shopping_cost to the user.
     """
     return sum(i.buy_cost for i in items if not i.optional and i.buy_cost is not None)
+
+
+def full_shopping_cost(items: Iterable[RecipeItem]) -> float | None:
+    """shopping_cost, or None if something that must be bought has no known price.
+
+    For showing to the user: a total that silently leaves out the lamb would be misleading.
+    """
+    items = list(items)
+    if any(i.buy_cost is None for i in items if not i.optional):
+        return None
+    return shopping_cost(items)
 
 
 def cost_value(items: Iterable[RecipeItem]) -> float:

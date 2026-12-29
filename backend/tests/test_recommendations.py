@@ -144,6 +144,7 @@ def test_cost_is_zero_without_prices():
     ing = ingredient("unpriced")
     [rec] = rank([recipe("r", ing)], stock=[])  # no prices passed
     assert rec.score.contributions[Feature.COST] == 0
+    assert rec.estimated_cost is None  # shown as N/A, not as free
 
 
 def test_empty_when_no_recipes():
