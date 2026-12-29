@@ -115,9 +115,12 @@
   },
   "tags": {
     "middle_eastern": "מזרח תיכוני",
+    "arab": "ערבי",
+    "jewish": "יהודי",
     "mediterranean": "ים תיכוני",
     "italian": "איטלקי",
     "asian": "אסייתי",
+    "japanese": "יפני",
     "indian": "הודי",
     "mexican": "מקסיקני",
     "breakfast": "ארוחת בוקר",
