@@ -21,7 +21,8 @@ If saving fails, the window stays open with an error, so the user can try again.
 
 The same ones the recipe page shows. Optional ingredients the user's diet leaves out
 (see [scoring.md](scoring.md#before-scoring-diet)) are not taken. Ingredients with no amount
-("to taste") take nothing.
+("to taste") take nothing. An ingredient that breaks the user's diet is replaced by its
+[substitute](swaps.md), so a vegan who used tofu instead of eggs has tofu taken.
 
 ### How much
 
@@ -92,8 +93,10 @@ stars undoes it. See [scoring.md](scoring.md#learning-the-weights).
 Request (`CookRequest`):
 
 ```json
-{ "servings": 6 }
+{ "servings": 6, "swaps": { "egg": "tofu" } }
 ```
+
+`swaps` is optional: the user's picks. Without a pick, the first substitute is used.
 
 Response (`CookResult`):
 

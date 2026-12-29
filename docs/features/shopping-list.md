@@ -32,6 +32,7 @@ first scaled to the servings.
 
 - **Never added:** optional ingredients, staples such as salt and oil, and optional ingredients the
   user's diet leaves out.
+- **Swapped:** an ingredient that breaks the user's diet is replaced by its [substitute](swaps.md).
 - **Expired food doesn't count** as being in the pantry. Food expiring today still does. Fresh food without
   a date goes by its [estimate](shelf-life.md).
 - **Rounded up**, because a little too much is better than too little: pieces to whole ones (half a
@@ -67,18 +68,18 @@ All of these need login, and only see the user's own list.
 |---|---|---|
 | GET | `/api/me/shopping-list-items` | The list: still to buy first, then bought |
 | POST | `/api/me/shopping-list-items` | Add an item, or merge it |
-| GET | `/api/me/recipes/{recipe_id}/missing` | Preview what a recipe is missing. Optional `servings=` and `lang=` |
+| GET | `/api/me/recipes/{recipe_id}/missing` | Preview what a recipe is missing. Optional `servings=`, `lang=` and `choose=egg:tofu` (repeatable) |
 | POST | `/api/me/shopping-list-items/from-recipe/{recipe_id}` | Add what a recipe is missing |
 | POST | `/api/me/shopping-list-items/purchase` | Mark items bought, and add them to the pantry |
 | PATCH | `/api/me/shopping-list-items/{item_id}` | Change an item. `purchased` here never touches the pantry |
 | DELETE | `/api/me/shopping-list-items/{item_id}` | Delete an item |
 | DELETE | `/api/me/shopping-list-items/purchased` | Delete every bought item |
 
-Adding from a recipe takes a JSON body. Both fields are optional: the default is the recipe's own
-servings and everything that is missing.
+Adding from a recipe takes a JSON body. Every field is optional: the default is the recipe's own
+servings, everything that is missing, and the first substitute for each swap.
 
 ```json
-{ "servings": 6, "ingredient_ids": ["…"] }
+{ "servings": 6, "ingredient_ids": ["…"], "swaps": { "egg": "tofu" } }
 ```
 
 Buying:
@@ -104,4 +105,3 @@ buying the same item twice at once adds it to the pantry only once.
 - **Prices:** the list doesn't show what it will cost (recipes do, see [prices.md](prices.md)).
 - **Meal plans:** ingredients are added one recipe at a time. Two recipes that both need the food in the
   pantry are each checked against all of it, so the list can come out too short.
-- **Swaps:** a recipe's original ingredients are added, not the [substitutes](swaps.md) the user picked.

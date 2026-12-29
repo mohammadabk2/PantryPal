@@ -13,7 +13,8 @@ These are suggestions only: the recipe itself never changes.
 2. **Make it fit your diet** lists each ingredient that is a problem, with its substitutes
    (`client/src/components/SwapSuggestions.tsx`). The first, best one is already picked.
 3. The user can pick another. The whole recipe is checked again, and the page says whether it fits.
-4. The ingredient list shows the pick too: "Use instead: …".
+4. The ingredient list shows the pick too: "Use instead: …", and whether the pantry has it.
+5. **Add missing to shopping list** and **I made this recipe** use the picks as well.
 
 ## Example
 
@@ -67,6 +68,16 @@ Substitutes that are fine one by one can still clash: feta has no meat, but a ko
 have it. So the whole recipe is checked again with the user's picks, and with the first substitute
 wherever they haven't picked one.
 
+### Shopping and cooking
+
+The [shopping list](shopping-list.md) and [cooking](cooking.md) use the substitutes instead of the
+original ingredients. Both get them from `backend/app/recipes/recipe_lines.py`, so they always agree:
+
+- The user's pick is used. If they didn't pick, it's the first substitute, the one shown as selected.
+- An ingredient with no substitute stays as it is.
+- If the recipe already has the substitute, the amounts are added up: 100 g of tofu in the recipe plus
+  150 g instead of eggs is 250 g.
+
 ## The API
 
 `GET /api/recipes/{recipe_id}/swaps?lang=en&choose=egg:tofu` (login required)
@@ -88,7 +99,8 @@ Response (`RecipeSwaps`), shortened:
       "breaks": ["vegan"],
       "options": [
         { "ingredient": { "id": "…", "slug": "ground_flaxseed", "name": "…", "default_unit": "g" },
-          "quantity": "21.000", "unit": "g", "note": "…" }
+          "quantity": "21.000", "unit": "g", "note": "…",
+          "status": "missing", "missing_quantity": null, "expires_on": null, "expires_on_estimated": false }
       ]
     }
   ],
@@ -99,6 +111,7 @@ Response (`RecipeSwaps`), shortened:
 
 - `options`: best first, and empty if nothing fits.
 - `note`: how to use the substitute, in `lang`. It can be `null`.
+- `status`: whether the user's pantry has it, as in the recipe's own ingredients.
 - `still_broken`: the restrictions the recipe still breaks with these swaps.
 - An unknown recipe gets `404`.
 
@@ -122,10 +135,13 @@ and the tests report mistakes such as an unknown ingredient.
 ## Tests
 
 `backend/tests/test_swaps.py` tests the logic and the real swaps file without a database, including that every
-seeded recipe ingredient that breaks a diet has a substitute. `test_swaps_api.py` tests the endpoint.
+seeded recipe ingredient that breaks a diet has a substitute. `test_swaps_api.py` tests the endpoint, and
+that shopping and cooking use the swaps.
 
 ## Not done yet
 
 - **Picks aren't saved:** they are forgotten when the user leaves the page.
-- **The shopping list and cooking ignore them:** both still use the recipe's original ingredients.
+- **No way to keep the original:** every ingredient that breaks the diet and has a substitute is swapped. For
+  a kosher user, a dish with meat and dairy gets both swapped, though one would be enough.
+- **Ranking and costs ignore them:** recipe cards use the original ingredients.
 - **The pantry isn't considered:** the best substitute comes first, even if the user has another one at home.

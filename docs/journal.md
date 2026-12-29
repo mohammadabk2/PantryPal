@@ -253,6 +253,7 @@
 - Added the 43 ingredients they need, with prices, shelf lives for the fresh ones, and diet swaps.
 - Recipe costs now use real Rami Levy and Shufersal prices instead of our estimates, which were removed. `python -m app.prices --download` runs the scraping bot and loads everything.
 - Added name rules for the newer ingredients, so their products are linked too.
+- Fixed: the shopping list and "I made this recipe" now use the diet swaps shown on the recipe page. They used the original ingredients before, so a vegan was told to buy eggs.
 
 **Problems / decisions**
 - Nothing is removed on a guess alone, and a date the user enters always wins.

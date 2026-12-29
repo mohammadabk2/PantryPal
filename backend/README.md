@@ -159,14 +159,14 @@ sudo docker compose down
 | GET    | `/api/recipes` | List recipes. Filters: `tag=` (repeatable, all must match), `fits_diet=false` (include recipes that don't fit the user's diet, hidden by default) |
 | GET    | `/api/recipes/recommendations` | Recipes that fit the user's diet, ranked by their personalized score (highest first). `limit=` caps how many (default 20, 1–100) |
 | GET    | `/api/recipes/{recipe_id}` | A recipe with steps, ratings, and each ingredient compared with the user's pantry |
-| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu` |
+| GET    | `/api/recipes/{recipe_id}/swaps` | Substitutes for the ingredients that break the user's diet (changes nothing). `choose=` (repeatable) re-checks the user's picks as `original:substitute` slugs, e.g. `egg:tofu`. Each substitute also shows if the pantry has it |
 | PUT    | `/api/me/recipes/{recipe_id}/rating` | Rate a recipe, `{"rating": 1 to 5}`. 1 or 2 stars also undoes what the latest cook of it taught |
 | DELETE | `/api/me/recipes/{recipe_id}/rating` | Remove the user's rating |
-| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of. Also records the cook and learns the user's factor weights from it (`learned`) |
-| GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) |
+| POST   | `/api/me/recipes/{recipe_id}/cook` | "I made this": take the recipe's ingredients for the given servings out of the pantry; returns what was taken and what the pantry was short of. Also records the cook and learns the user's factor weights from it (`learned`). Optional `{"swaps": {"egg": "tofu"}}`: the diet swaps used |
+| GET    | `/api/me/recipes/{recipe_id}/missing` | Preview what the pantry lacks for a recipe, without adding anything. Optional `servings=` (default the recipe's own) and `choose=` (diet swaps, as for `/swaps`) |
 | GET    | `/api/me/shopping-list-items` | List the shopping list: items still to buy first, then bought ones |
 | POST   | `/api/me/shopping-list-items` | Add an item, merging into a matching item already on the list (not yet bought) |
-| POST   | `/api/me/shopping-list-items/from-recipe/{recipe_id}` | Add what the pantry is missing for a recipe. Optional `servings=`; `{"ingredient_ids": [...]}` limits which are added |
+| POST   | `/api/me/shopping-list-items/from-recipe/{recipe_id}` | Add what the pantry is missing for a recipe. All optional: `{"servings": 6}` sets the servings; `{"ingredient_ids": [...]}` limits which are added. `{"swaps": {"egg": "tofu"}}` gives the user's diet swaps (default: the first substitute) |
 | POST   | `/api/me/shopping-list-items/purchase` | Mark ticked-off items as bought, `{"item_ids": [...], "add_to_pantry": true}`. Bought items also go into the pantry |
 | PATCH  | `/api/me/shopping-list-items/{item_id}` | Partially update an item (`purchased` only ticks it; use `/purchase` to also fill the pantry) |
 | DELETE | `/api/me/shopping-list-items/{item_id}` | Delete an item |
