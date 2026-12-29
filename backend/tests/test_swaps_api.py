@@ -250,3 +250,26 @@ def test_left_out_ingredients_arent_swapped_or_bought(db, client, user):
     diet(db, user, "dairy_free")
     recipe = make_recipe(db, ("onion", "1", "pcs"), ("cheddar", "40", "g", True))
     assert missing(client, recipe) == {"onion": (D(1), "pcs")}
+
+
+def test_keeping_the_original(db, client, user):
+    diet(db, user, "vegan")
+    recipe = make_recipe(db, ("egg", "3", "pcs"), ("milk", "200", "ml"))
+    body = swaps(client, recipe, choose="egg:egg")
+    assert (body["fits_with_swaps"], body["still_broken"]) == (False, ["vegan"])
+    assert body["ingredients"][0]["options"]  # still offered, to change their mind
+    expected = {"egg": (D(3), "pcs"), "soy_milk": (D(200), "ml")}  # milk is still swapped
+    assert missing(client, recipe, choose="egg:egg") == expected
+    assert add_missing(client, recipe, swaps={"egg": "egg"}) == expected
+
+    eggs = stock(db, user, "egg", "4", "pcs")
+    cook(client, recipe, swaps={"egg": "egg"})
+    assert eggs.quantity == 1
+
+
+@pytest.mark.parametrize(("keep", "bought"), [("ground_beef", {"ground_beef", "plant_cheese"}), ("cheddar", {"brown_lentils", "cheddar"})])
+def test_kosher_needs_only_one_of_meat_and_dairy_swapped(db, client, user, keep, bought):
+    diet(db, user, "kosher")
+    recipe = make_recipe(db, ("ground_beef", "500", "g"), ("cheddar", "80", "g"))
+    assert swaps(client, recipe, choose=f"{keep}:{keep}")["fits_with_swaps"] is True
+    assert set(missing(client, recipe, choose=f"{keep}:{keep}")) == bought

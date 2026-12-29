@@ -355,6 +355,7 @@
     "title": "Make it fit your diet",
     "intro": "Some ingredients don't fit your diet. Pick a swap for each one; the recipe itself doesn't change.",
     "insteadOf": "Instead of {{name}}",
+    "keep": "Keep {{name}}",
     "breaks": "Not {{names}}",
     "noOption": "We don't have a swap for this one yet.",
     "none": "We don't have swaps for this recipe yet.",

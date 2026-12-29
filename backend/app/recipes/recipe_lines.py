@@ -2,7 +2,8 @@
 
 - Optional ingredients their diet leaves out are dropped (diet.leave_out).
 - Ingredients that break their diet are replaced by the substitute they picked, or by the first,
-  best one if they didn't pick (swaps.py). One with no substitute stays as it is.
+  best one if they didn't pick (swaps.py). One with no substitute, or that they chose to keep,
+  stays as it is.
 - If that puts the same ingredient in the recipe twice, the amounts are added up.
 
 The shopping list and cooking both start from here, so they always agree with each other and

@@ -83,7 +83,7 @@ class SwapPlan:
     # What the recipe still breaks with the `picked` substitutes (diet.py).
     still_broken: frozenset[DietaryRestriction]
     # Original slug -> the substitute to use: the user's pick, else the first option. An
-    # ingredient with no options isn't here.
+    # ingredient with no options, or that the user keeps, isn't here.
     picked: Mapping[str, SwapOption] = field(default_factory=dict)
 
     @property
@@ -168,8 +168,8 @@ def suggest_swaps(
     `ingredients` must hold every substitute the rules name (in practice: all ingredients).
     Optional ingredients the diet already leaves out (nut-, gluten-, dairy-free) need no swap.
     `choices` (original slug -> substitute slug) is what the user picked; the recipe is checked
-    again with those, and with the first option for the rest. A choice that isn't one of the
-    options is ignored.
+    again with those, and with the first option for the rest. Choosing the original itself
+    ("egg" -> "egg") keeps it. Any other choice that isn't one of the options is ignored.
     """
     recipe = tuple(recipe)
     restrictions = frozenset(restrictions)
@@ -198,9 +198,11 @@ def suggest_swaps(
 
 
 def _pick(found: list[IngredientSwaps], choices: Mapping[str, str]) -> dict[str, SwapOption]:
-    """The option the user chose for each ingredient, else its first one."""
+    """The option the user chose for each ingredient, else its first one. Left out if they keep the original."""
     return {
-        f.slug: next((o for o in f.options if o.slug == choices.get(f.slug)), f.options[0]) for f in found if f.options
+        f.slug: next((o for o in f.options if o.slug == choices.get(f.slug)), f.options[0])
+        for f in found
+        if f.options and choices.get(f.slug) != f.slug
     }
 
 

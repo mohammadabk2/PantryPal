@@ -218,7 +218,7 @@ def get_recipe_swaps(
     lang: Lang,
     choose: Annotated[
         list[str] | None,
-        Query(description="The user's picks, as original:substitute slugs, e.g. egg:tofu"),
+        Query(description="The user's picks, as original:substitute slugs, e.g. egg:tofu. egg:egg keeps the egg"),
     ] = None,
 ):
     """Substitutes for the ingredients that break the user's diet. Changes nothing.

@@ -117,7 +117,8 @@ export interface RecipeSwaps {
   still_broken: Restriction[]
 }
 
-/** The user's picks: original ingredient slug -> substitute slug. The rest use their first swap. */
+/** The user's picks: original ingredient slug -> substitute slug. The rest use their first swap.
+ * The original's own slug keeps it. */
 export type SwapChoices = Record<string, string>
 
 /** Adds the picks to a query string, as `choose=egg:tofu`. */

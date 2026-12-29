@@ -101,7 +101,8 @@ class RecipeSwaps(BaseModel):
 
 
 # The user's picks: original ingredient slug -> substitute slug. Ingredients that break the user's
-# diet and aren't here use their first substitute; a pick that isn't offered is ignored.
+# diet and aren't here use their first substitute; the original's own slug
+# keeps it ("egg": "egg"); any other pick that isn't offered is ignored.
 SwapChoices = Annotated[dict[str, str], Field(max_length=100)]
 
 

@@ -71,7 +71,7 @@ def preview_missing(
     servings: Annotated[int | None, Query(ge=1, le=50, description="Default: the recipe's own")] = None,
     choose: Annotated[
         list[str] | None,
-        Query(description="The user's swaps, as original:substitute slugs, e.g. egg:tofu"),
+        Query(description="The user's swaps, as original:substitute slugs, e.g. egg:tofu. egg:egg keeps the egg"),
     ] = None,
 ):
     """What the user's pantry lacks for a recipe, without adding anything (the preview window)."""
