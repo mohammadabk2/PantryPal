@@ -251,6 +251,8 @@
 - After that date it's tagged "Probably expired" or "Probably finished", and the user removes it or keeps it longer.
 - Added 49 recipes (now 78): 13 Arab, 12 Jewish, 12 Japanese and 12 Mediterranean, each in all three languages.
 - Added the 43 ingredients they need, with prices, shelf lives for the fresh ones, and diet swaps.
+- Recipe costs now use real Rami Levy and Shufersal prices instead of our estimates, which were removed. `python -m app.prices --download` runs the scraping bot and loads everything.
+- Added name rules for the newer ingredients, so their products are linked too.
 
 **Problems / decisions**
 - Nothing is removed on a guess alone, and a date the user enters always wins.
@@ -258,3 +260,6 @@
 - The shelf lives and weekly amounts are approximate, set by hand in `ingredients.json`. Run the seed after migrating to load them.
 - Fresh food bought on different days is now kept as separate pantry items.
 - Prices are representative guesses, like the earlier ones. The new ingredients have no rules for linking supermarket products yet.
+- An ingredient's price is the median of its products, so organic items and wrong package sizes don't skew it.
+- If something a recipe needs has no price, its cost shows as N/A instead of a total that is too low.
+- Prices come from one store per chain, without promotions.

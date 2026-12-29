@@ -151,7 +151,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | `users` | Accounts. Emails are stored lowercase. |
 | `pantry_items` | What a user has at home. Linking to an ingredient is optional, but recipe matching only sees linked items. |
 | `ingredients` | Standard ingredients that recipes use, and substitutes for them (145 seeded). |
-| `ingredient_prices` | One representative price per ingredient (ILS per unit), for the recommender's cost factor. Curated seed (88 seeded); an ingredient with no row just has no price. |
+| `ingredient_prices` | What each ingredient costs, in ILS per kg, litre or piece: the median of its supermarket products. Replaced on every price load, never set by hand. An ingredient with no row has no known price (see [prices.md](prices.md)). |
 | `recipes` | Recipes (78 seeded, 3 of them vegan versions of other recipes). `source` is `pantrypal` for our seed file. |
 | `recipe_ingredients` | A recipe's ingredient list, in `position` order. |
 | `recipe_tags` | Tags such as `italian` or `quick`. |
@@ -231,6 +231,4 @@ Setup and running: [backend README](../backend/README.md#tests).
 
 ## Not here yet
 
-- **Recipe costs:** nothing uses the supermarket prices yet. To price a product in a recipe's
-  unit, convert with the ingredient's weights: `Weights.of(ingredient).convert(...)`.
 - **Branches:** prices are per chain, not per store.

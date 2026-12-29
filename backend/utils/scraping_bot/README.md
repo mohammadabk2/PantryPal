@@ -24,3 +24,9 @@ Then load the prices into the database, from `backend/` with its virtual environ
 ```bash
 python -m app.prices ../dumps/merged_items.json
 ```
+
+Or do both in one step, with the bot's requirements installed in the backend's virtual environment:
+
+```bash
+python -m app.prices --download
+```
