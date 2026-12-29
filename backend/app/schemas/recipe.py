@@ -71,6 +71,12 @@ class SwapOptionRead(BaseModel):
     quantity: Decimal | None  # None when the original is "to taste"
     unit: Unit | None
     note: str | None  # how to use it, in the requested language
+    # The user's pantry compared with this amount, plus any more of the same ingredient the recipe
+    # needs. Same meaning as in RecipeIngredientRead.
+    status: Status
+    missing_quantity: Decimal | None
+    expires_on: date | None
+    expires_on_estimated: bool
 
 
 class IngredientSwapsRead(BaseModel):
@@ -94,11 +100,17 @@ class RecipeSwaps(BaseModel):
     still_broken: list[DietaryRestriction]
 
 
+# The user's picks: original ingredient slug -> substitute slug. Ingredients that break the user's
+# diet and aren't here use their first substitute; a pick that isn't offered is ignored.
+SwapChoices = Annotated[dict[str, str], Field(max_length=100)]
+
+
 class CookRequest(BaseModel):
     """Body of POST /api/me/recipes/{id}/cook ("I made this recipe")."""
 
     # How many servings the user made. The recipe's amounts are scaled to this.
     servings: Annotated[int, Field(ge=1, le=50)]
+    swaps: SwapChoices = {}
 
 
 class CookedPantryItem(BaseModel):

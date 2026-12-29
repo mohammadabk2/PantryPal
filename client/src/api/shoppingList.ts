@@ -1,3 +1,4 @@
+import { appendChoices, type SwapChoices } from './recipes'
 import { apiFetch } from './client'
 import type { Ingredient } from './ingredients'
 import type { LinkedIngredient, PantryItem, Unit } from './pantryItems'
@@ -71,17 +72,24 @@ export function clearPurchased() {
   return apiFetch<void>(`${BASE}/purchased`, { method: 'DELETE' })
 }
 
-/** What the pantry lacks to cook `servings` servings. Names come back in `lang`. */
-export function getMissingIngredients(recipeId: string, servings: number, lang: string) {
+/** What the pantry lacks to cook `servings` servings, with the user's swaps. Names come back in `lang`. */
+export function getMissingIngredients(recipeId: string, servings: number, lang: string, swaps: SwapChoices = {}) {
   const query = new URLSearchParams({ servings: String(servings), lang })
+  appendChoices(query, swaps)
   return apiFetch<MissingIngredient[]>(`/me/recipes/${encodeURIComponent(recipeId)}/missing?${query}`)
 }
 
 /** Adds the chosen missing ingredients to the list. Returns the items added or increased. */
-export function addMissingToList(recipeId: string, servings: number, ingredientIds: string[], lang: string) {
+export function addMissingToList(
+  recipeId: string,
+  servings: number,
+  ingredientIds: string[],
+  lang: string,
+  swaps: SwapChoices = {},
+) {
   const query = new URLSearchParams({ lang })
   return apiFetch<ShoppingListItem[]>(`${BASE}/from-recipe/${encodeURIComponent(recipeId)}?${query}`, {
     method: 'POST',
-    body: { servings, ingredient_ids: ingredientIds },
+    body: { servings, ingredient_ids: ingredientIds, swaps },
   })
 }

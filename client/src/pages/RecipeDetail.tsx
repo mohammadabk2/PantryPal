@@ -16,6 +16,7 @@ import {
   type Recipe,
   type RecipeIngredient,
   type RecipeSwaps,
+  type SwapChoices,
   type SwapOption,
 } from '../api/recipes'
 import { chosenOption, formatAmount } from '../utils/swaps'
@@ -53,7 +54,7 @@ function RecipeContent({ id }: { id: string }) {
   // The last "I made this recipe", and the language its ingredient names are in.
   const [cooked, setCooked] = useState<{ result: CookResult; lang: string } | null>(null)
   // Ingredient swaps, for a recipe that doesn't fit the user's diet. Original slug -> picked substitute.
-  const [swapChoices, setSwapChoices] = useState<Record<string, string>>({})
+  const [swapChoices, setSwapChoices] = useState<SwapChoices>({})
   // Kept with the request it answers, so "checking" is just "the last answer is for other choices".
   const [swapResult, setSwapResult] = useState<{ key: string; swaps: RecipeSwaps } | null>(null)
   const [swapsFailed, setSwapsFailed] = useState(false)
@@ -95,9 +96,10 @@ function RecipeContent({ id }: { id: string }) {
     return () => {
       cancelled = true
     }
-    // swapKey stands for lang and swapChoices.
+    // swapKey stands for lang and swapChoices. `attempt`: the pantry changed (cooked), so the
+    // substitutes' statuses did too.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, needsSwaps, swapKey, swapsAttempt])
+  }, [id, needsSwaps, swapKey, swapsAttempt, attempt])
 
   async function saveRating(rating: number | null) {
     setSaving(true)
@@ -117,7 +119,7 @@ function RecipeContent({ id }: { id: string }) {
 
   // Errors are shown by the modal, which stays open so the user can try again.
   async function confirmCooked(servings: number) {
-    const result = await cookRecipe(id, servings, lang)
+    const result = await cookRecipe(id, servings, lang, swapChoices)
     setCooking(false)
     setCooked({ result, lang })
     // Load again: the ingredient statuses now reflect the smaller pantry.
@@ -159,6 +161,8 @@ function RecipeContent({ id }: { id: string }) {
   if (!recipe) return <p role="status">{t('common.loading')}</p>
 
   const { rating } = recipe
+  // The server uses substitutes for shopping and cooking, so wait until they can be shown.
+  const swapsReady = !needsSwaps || swapResult !== null
   // The swap picked for an ingredient (else its first one), to show in the ingredient list.
   const swapFor = (item: RecipeIngredient): SwapOption | undefined => {
     const found = swapResult?.swaps.ingredients.find((f) => f.ingredient.id === item.ingredient.id)
@@ -218,6 +222,7 @@ function RecipeContent({ id }: { id: string }) {
           <button
             className="recipe-shop-btn"
             type="button"
+            disabled={!swapsReady}
             onClick={() => {
               setAddedToList(false)
               setShopping(true)
@@ -235,6 +240,7 @@ function RecipeContent({ id }: { id: string }) {
           <button
             className="recipe-cook-btn"
             type="button"
+            disabled={!swapsReady}
             onClick={() => {
               setCooked(null)
               setCooking(true)
@@ -273,6 +279,7 @@ function RecipeContent({ id }: { id: string }) {
       {shopping && (
         <MissingIngredientsModal
           recipe={recipe}
+          swaps={swapChoices}
           onAdded={() => {
             setShopping(false)
             setAddedToList(true)
@@ -283,6 +290,7 @@ function RecipeContent({ id }: { id: string }) {
       {cooking && (
         <CookRecipeModal
           recipe={recipe}
+          swapFor={swapFor}
           onConfirm={confirmCooked}
           onClose={() => setCooking(false)}
         />
@@ -341,19 +349,20 @@ function RecipeContent({ id }: { id: string }) {
 
 function IngredientRow({ item, lang, swap }: { item: RecipeIngredient; lang: string; swap?: SwapOption }) {
   const { t } = useTranslation()
+  const used = swap ?? item // the pantry status is for what will really be used
   // "400.000" -> "400". Digits stay 0-9 in every language, like the rest of the app.
-  const amount = (quantity: string) => {
+  const amount = (quantity: string, unit: RecipeIngredient['unit']) => {
     const number = Number(quantity)
     // Never round a small amount down to "0".
     const text = number >= 0.01 ? String(Math.round(number * 100) / 100) : String(number)
-    return item.unit ? `${text} ${t(`units.${item.unit}`)}` : text
+    return unit ? `${text} ${t(`units.${unit}`)}` : text
   }
 
   return (
     <li className="recipe-ingredient">
       <div>
         <span className="recipe-ingredient-name">{item.ingredient.name}</span>{' '}
-        <span>{item.quantity === null ? t('recipe.toTaste') : amount(item.quantity)}</span>
+        <span>{item.quantity === null ? t('recipe.toTaste') : amount(item.quantity, item.unit)}</span>
         {item.note && <span> ({item.note})</span>}
         {item.optional && <span> · {t('recipe.optional')}</span>}
         {swap && (
@@ -364,18 +373,18 @@ function IngredientRow({ item, lang, swap }: { item: RecipeIngredient; lang: str
             })}
           </p>
         )}
-        {item.expires_on && (
+        {used.expires_on && (
           <p className="field-hint">
-            {t(item.expires_on_estimated ? 'recipe.expiresAround' : 'recipe.expiresOn', {
-              date: formatDay(item.expires_on, lang),
+            {t(used.expires_on_estimated ? 'recipe.expiresAround' : 'recipe.expiresOn', {
+              date: formatDay(used.expires_on, lang),
             })}
           </p>
         )}
       </div>
-      <span className={`recipe-status recipe-status-${item.status}`}>
-        {item.status === 'not_enough' && item.missing_quantity !== null
-          ? t('recipe.needMore', { amount: amount(item.missing_quantity) })
-          : t(`recipe.status.${item.status}`)}
+      <span className={`recipe-status recipe-status-${used.status}`}>
+        {used.status === 'not_enough' && used.missing_quantity !== null
+          ? t('recipe.needMore', { amount: amount(used.missing_quantity, used.unit) })
+          : t(`recipe.status.${used.status}`)}
       </span>
     </li>
   )
