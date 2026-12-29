@@ -20,6 +20,7 @@ import {
 } from '../api/recipes'
 import { chosenOption, formatAmount } from '../utils/swaps'
 import { useTagLabel } from '../i18n/useTagLabel'
+import { formatDay } from '../utils/formatDate'
 import '../styles/recipes.css'
 
 const STARS = [1, 2, 3, 4, 5]
@@ -365,12 +366,8 @@ function IngredientRow({ item, lang, swap }: { item: RecipeIngredient; lang: str
         )}
         {item.expires_on && (
           <p className="field-hint">
-            {t('recipe.expiresOn', {
-              // Noon, so no time zone can move it to another day.
-              date: new Date(`${item.expires_on}T12:00:00`).toLocaleDateString(`${lang}-u-nu-latn`, {
-                day: 'numeric',
-                month: 'short',
-              }),
+            {t(item.expires_on_estimated ? 'recipe.expiresAround' : 'recipe.expiresOn', {
+              date: formatDay(item.expires_on, lang),
             })}
           </p>
         )}

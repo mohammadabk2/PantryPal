@@ -30,6 +30,7 @@ export interface RecipeIngredient {
   status: IngredientStatus
   missing_quantity: string | null // for not_enough, in `unit`
   expires_on: string | null
+  expires_on_estimated: boolean // our guess, not a date the user entered
 }
 
 export interface Recipe extends RecipeSummary {
