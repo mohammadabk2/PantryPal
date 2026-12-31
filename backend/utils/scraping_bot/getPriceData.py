@@ -3,6 +3,7 @@ import gzip
 import json
 import os
 import re
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from urllib.error import URLError
@@ -78,10 +79,12 @@ def download_shufersal_price_file():
         return None
 
 
-def get_latest_file(directory, prefix):
-    """Dynamically finds the latest downloaded file starting with a specific prefix."""
+def get_latest_file(directory, prefix, since=0):
+    """Dynamically finds the latest downloaded file starting with a specific prefix.
+    Files older than `since` (a time.time() value) are ignored, so a failed download
+    doesn't pass off an earlier day's prices as today's."""
     search_path = os.path.join(directory, f"{prefix}*")
-    files = glob.glob(search_path)
+    files = [f for f in glob.glob(search_path) if os.path.getmtime(f) >= since]
     if not files:
         return None
     # Return the most recently modified file matching the pattern
@@ -196,13 +199,17 @@ def get_rami_levi_data():
     Args:
     - None.
     returns:
-    - The path to the cleaned XML file."""
+    - The path to the cleaned XML file, or None if the download failed."""
     print("Starting download...")
+    started = time.time() - 1  # file times can be rounded down
     scraper.start(limit=1)
     scraper.join()
+    filepath_rami_levi = get_latest_file("dumps/RamiLevy", "PriceFull", since=started)
+    if not filepath_rami_levi:
+        print("Rami Levi download failed, skipping.")
+        return None
     print("Done! files are in dumps")
     print("Procesing files for rami levi...")
-    filepath_rami_levi = get_latest_file("dumps/RamiLevy", "PriceFull")
     clean_xml_file_whitelist(
         file_path=filepath_rami_levi,
         tags_to_keep=TAGS_TO_KEEP_RAMI_LEVI,

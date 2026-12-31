@@ -30,6 +30,7 @@ export interface RecipeIngredient {
   status: IngredientStatus
   missing_quantity: string | null // for not_enough, in `unit`
   expires_on: string | null
+  expires_on_estimated: boolean // our guess, not a date the user entered
 }
 
 export interface Recipe extends RecipeSummary {
@@ -39,7 +40,8 @@ export interface Recipe extends RecipeSummary {
 }
 
 /** The factors a recipe is scored on, mirroring Feature in backend/app/models/user_feature_weight.py. */
-export type Feature = 'pantry' | 'expiring' | 'likes' | 'rating' | 'missing' | 'cost'
+export const FEATURES = ['pantry', 'expiring', 'likes', 'rating', 'missing', 'cost'] as const
+export type Feature = (typeof FEATURES)[number]
 
 export interface RecipeScore {
   total: number
@@ -50,6 +52,9 @@ export interface RecipeScore {
 /** A recipe from /recipes/recommendations: a summary plus why it was ranked where it is. */
 export interface RecipeRecommendation extends RecipeSummary {
   score: RecipeScore
+  /** ILS to buy the ingredients the pantry is missing, at supermarket prices. 0 if nothing to buy;
+   * null if any of them has no known price. */
+  estimated_cost: number | null
 }
 
 /** Recipes that fit the user's diet (the server leaves out the others by default). */
@@ -87,6 +92,11 @@ export interface SwapOption {
   quantity: string | null // null when the original is "to taste"
   unit: Unit | null
   note: string | null // how to use it, in the requested language
+  // The user's pantry compared with this amount, like RecipeIngredient's.
+  status: RecipeIngredient['status']
+  missing_quantity: string | null
+  expires_on: string | null
+  expires_on_estimated: boolean
 }
 
 /** A recipe ingredient that breaks the user's diet, and what can replace it. */
@@ -107,13 +117,21 @@ export interface RecipeSwaps {
   still_broken: Restriction[]
 }
 
+/** The user's picks: original ingredient slug -> substitute slug. The rest use their first swap.
+ * The original's own slug keeps it. */
+export type SwapChoices = Record<string, string>
+
+/** Adds the picks to a query string, as `choose=egg:tofu`. */
+export function appendChoices(query: URLSearchParams, choices: SwapChoices) {
+  for (const [original, substitute] of Object.entries(choices)) query.append('choose', `${original}:${substitute}`)
+}
+
 /**
  * Substitutes that make a recipe fit the user's diet. Changes nothing.
- * `choices`: original ingredient slug -> the substitute slug the user picked.
  */
-export function getRecipeSwaps(id: string, lang: string, choices: Record<string, string> = {}) {
+export function getRecipeSwaps(id: string, lang: string, choices: SwapChoices = {}) {
   const query = new URLSearchParams({ lang })
-  for (const [original, substitute] of Object.entries(choices)) query.append('choose', `${original}:${substitute}`)
+  appendChoices(query, choices)
   return apiFetch<RecipeSwaps>(`/recipes/${encodeURIComponent(id)}/swaps?${query}`)
 }
 
@@ -142,12 +160,13 @@ export interface CookResult {
 
 /**
  * "I made this recipe": takes the ingredients for this many servings out of the user's pantry.
+ * Substitutes are taken instead of ingredients that break the user's diet, by their `swaps`.
  * `lang` is the language the app is showing, for the ingredient names in the result.
  */
-export function cookRecipe(id: string, servings: number, lang: string) {
+export function cookRecipe(id: string, servings: number, lang: string, swaps: SwapChoices = {}) {
   const query = new URLSearchParams({ lang })
   return apiFetch<CookResult>(`/me/recipes/${encodeURIComponent(id)}/cook?${query}`, {
     method: 'POST',
-    body: { servings },
+    body: { servings, swaps },
   })
 }

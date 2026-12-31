@@ -17,7 +17,7 @@ from app.recipes.swaps import (
     suggest_swaps,
     swap_amount,
 )
-from app.recipes.units import Unit, unit_kind
+from app.recipes.units import Unit, Weights, unit_kind
 from app.seed.schema import IngredientSeed, IngredientSwapsSeed, SwapSeed
 
 DATA = Path(__file__).resolve().parent.parent / "app" / "seed" / "data"
@@ -321,3 +321,11 @@ def test_result_is_read_only():
     plan = suggest_swaps([line("egg")], [R.VEGAN], INGREDIENTS)
     with pytest.raises(FrozenInstanceError):
         plan.ingredients[0].options[0].quantity = D(99)  # type: ignore[misc]
+
+
+
+def test_per_and_use_convert_across_kinds_with_the_ingredients_weight():
+    # Butter written in tbsp; a level tsp of butter weighs 4.7 g, so 2 tbsp = 28.2 g -> 22.56 ml oil.
+    rule = swap(with_="vegetable_oil", per={"quantity": "1", "unit": "g"}, use={"quantity": "0.8", "unit": "ml"})
+    butter = RecipeLine("butter", INGREDIENTS["butter"].contains, D("2"), Unit.TBSP, False, Weights(tsp_grams=D("4.7")))
+    assert swap_amount(butter, rule) == (D("22.56"), Unit.ML)

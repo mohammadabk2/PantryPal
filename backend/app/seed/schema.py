@@ -28,10 +28,21 @@ class IngredientSeed(Strict):
     slug: Slug
     name: dict[str, str]
     default_unit: Unit
+    piece_grams: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None
+    tsp_grams: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None
+    # Fresh food only: about how long it keeps, and how much of it (in default_unit) a household uses a week.
+    shelf_life_days: Annotated[int, Field(gt=0)] | None = None
+    weekly_use: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)] | None = None
     contains: list[Contains] = []
     is_staple: bool = False
 
     _languages = field_validator("name")(_check_languages)
+
+    @model_validator(mode="after")
+    def weekly_use_needs_shelf_life(self) -> "IngredientSeed":
+        if self.weekly_use is not None and self.shelf_life_days is None:
+            raise ValueError("weekly_use is only used together with shelf_life_days")
+        return self
 
 
 class RecipeIngredientSeed(Strict):

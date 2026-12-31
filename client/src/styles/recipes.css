@@ -129,6 +129,13 @@
   font-size: 0.85em;
 }
 
+.recipe-card-cost {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
 .recipe-section {
   display: flex;
   flex-direction: column;
@@ -616,4 +623,11 @@
   margin-block-start: 6px;
   color: var(--text);
   font-size: 0.9em;
+}
+
+/* While the diet swaps load. */
+.recipe-shop-btn:disabled,
+.recipe-cook-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

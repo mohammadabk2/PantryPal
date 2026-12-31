@@ -2,7 +2,7 @@
 
 SHUFERSAL_URL = (
     "https://prices.shufersal.co.il/FileObject/UpdateCategory"
-    "?catID=2&storeId=0&sort=Time&order=Desc"
+    "?catID=2&storeId=0&sort=Time&sortdir=DESC"
 )
 
 # Container name differs between partial (/price/) and full (/pricefull/) files,

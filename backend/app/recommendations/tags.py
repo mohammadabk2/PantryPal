@@ -8,7 +8,9 @@ so add a translation in every client language when you add a tag here.
 
 # Group name -> tags, in display order.
 SUGGESTED_TAGS: dict[str, list[str]] = {
-    "cuisine": ["middle_eastern", "mediterranean", "italian", "asian", "indian", "mexican"],
+    "cuisine": [
+        "middle_eastern", "arab", "jewish", "mediterranean", "italian", "asian", "japanese", "indian", "mexican",
+    ],
     "dish": ["breakfast", "salads", "soups", "baking", "desserts"],
     "style": ["quick", "healthy", "spicy", "comfort_food"],
     "ingredient": ["chicken", "beef", "fish", "eggs", "cheese", "pasta", "rice", "legumes", "vegetables"],

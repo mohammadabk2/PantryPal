@@ -1,4 +1,5 @@
 import { apiFetch } from './client'
+import type { Feature } from './recipes'
 
 // Mirrors TagGroup / PreferenceOptions in backend/app/schemas/preferences.py
 export interface TagGroup {
@@ -6,16 +7,25 @@ export interface TagGroup {
   tags: string[]
 }
 
+// Mirrors FeatureWeightOptions: what a feature-weight slider needs.
+export interface FeatureWeightOptions {
+  defaults: Record<Feature, number>
+  min: number
+  max: number
+}
+
 export interface PreferenceOptions {
   dietary_restrictions: string[]
   tag_groups: TagGroup[]
+  feature_weights: FeatureWeightOptions
 }
 
 // Mirrors PreferencesRead in backend/app/schemas/preferences.py
 export interface Preferences {
   dietary_restrictions: string[]
   tag_weights: Record<string, number>
-  feature_weights: Record<string, number>
+  // Defaults included. Learned from "I made this", or set by hand (setFeatureWeight).
+  feature_weights: Record<Feature, number>
 }
 
 // Weight saved when a user picks a tag they like. Weights go from -1 to 1;
@@ -47,6 +57,24 @@ export function setTagWeight(tag: string, weight: number) {
 
 export function deleteTagWeight(tag: string) {
   return apiFetch<void>(`/me/preferences/tags/${encodeURIComponent(tag)}`, { method: 'DELETE' })
+}
+
+/** Sets how much one factor matters, by hand. Learning carries on from this value. */
+export function setFeatureWeight(feature: Feature, weight: number) {
+  return apiFetch<{ feature: Feature; weight: number; default: number }>(
+    `/me/preferences/feature-weights/${feature}`,
+    { method: 'PUT', body: { weight } },
+  )
+}
+
+/** Puts one factor back to its default. */
+export function resetFeatureWeight(feature: Feature) {
+  return apiFetch<void>(`/me/preferences/feature-weights/${feature}`, { method: 'DELETE' })
+}
+
+/** Forgets everything learned from cooking: every factor goes back to its default. */
+export function resetFeatureWeights() {
+  return apiFetch<void>('/me/preferences/feature-weights', { method: 'DELETE' })
 }
 
 /** Forgets liked tags and everything learned about the user's taste. Keeps diet and ratings. */

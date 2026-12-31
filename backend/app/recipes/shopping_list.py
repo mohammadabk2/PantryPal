@@ -12,7 +12,7 @@ from datetime import date
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 from app.recipes.pantry_match import Needed, PantryStock, Status, match
-from app.recipes.units import Unit, convert
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 
 # Numeric(10, 3), like pantry_items.quantity.
 _STEP = Decimal("0.001")
@@ -27,6 +27,7 @@ class RecipeLine:
     unit: Unit | None
     optional: bool
     is_staple: bool
+    weights: Weights = NO_WEIGHTS  # the ingredient's, see units.Weights
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ def missing_ingredients(
         if line.optional:
             continue
         quantity = None if line.quantity is None else scale(line.quantity, servings, recipe_servings)
-        m = match(Needed(line.ingredient_id, quantity, line.unit, line.is_staple), stock, today)
+        m = match(Needed(line.ingredient_id, quantity, line.unit, line.is_staple, line.weights), stock, today)
         if m.status == Status.MISSING:
             to_buy.append(ToBuy(line.ingredient_id, _round_up(quantity, line.unit), line.unit))
         elif m.status == Status.NOT_ENOUGH:
@@ -100,12 +101,14 @@ def find_merge(
     name: str,
     quantity: Decimal | None,
     unit: Unit | None,
+    weights: Weights = NO_WEIGHTS,
 ) -> Merge | None:
     """The line a new item should be merged into, or None to add it as a new line.
 
     The same item is the same ingredient, or for items with no ingredient, the same name in any
     case. Amounts are added up in the line's unit. If the units can't be compared (a line in
-    "pcs", the new item in "g") they stay separate lines.
+    "pcs", the new item in "g", and `weights`, the ingredient's, don't say what a piece weighs)
+    they stay separate lines.
     """
     for line in lines:
         if ingredient_id is not None:
@@ -118,7 +121,8 @@ def find_merge(
             return Merge(line.id, line.quantity, line.unit)  # "any amount" adds nothing
         if line.quantity is None or line.unit is None:
             return Merge(line.id, quantity, unit)  # the line now gets an amount
-        converted = convert(quantity, unit, line.unit)
+        # Weights only apply to the same ingredient; items matched by name have none.
+        converted = (weights if ingredient_id is not None else NO_WEIGHTS).convert(quantity, unit, line.unit)
         if converted is None:
             continue
         return Merge(line.id, (line.quantity + converted).quantize(_STEP, rounding=ROUND_HALF_UP), line.unit)

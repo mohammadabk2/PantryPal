@@ -15,13 +15,13 @@ from sqlalchemy.orm import Session, selectinload
 from app.database import get_db
 from app.dependencies import CurrentUser
 from app.models import Ingredient, PantryItem, Recipe, ShoppingListItem
-from app.recipes.diet import leave_out
 from app.recipes.language import get_language, pick
 from app.recipes.pantry_match import PantryStock
+from app.recipes.recipe_lines import NeededLine, needed_lines, parse_choices
 from app.recipes.shopping_list import ListLine, RecipeLine, ToBuy, find_merge, missing_ingredients
-from app.recipes.units import Unit
+from app.recipes.units import NO_WEIGHTS, Unit, Weights
 from app.recommendations.weights import get_dietary_restrictions
-from app.routers.pantry_item import _find_matching_item, _merge_into
+from app.routers.pantry_item import _estimate, _find_matching_item, _merge_into, _new_item
 from app.schemas.pantry_item import PantryItemCreate
 from app.schemas.recipe import IngredientRead
 from app.schemas.shopping_list_item import (
@@ -69,10 +69,14 @@ def preview_missing(
     db: DB,
     lang: Lang,
     servings: Annotated[int | None, Query(ge=1, le=50, description="Default: the recipe's own")] = None,
+    choose: Annotated[
+        list[str] | None,
+        Query(description="The user's swaps, as original:substitute slugs, e.g. egg:tofu. egg:egg keeps the egg"),
+    ] = None,
 ):
     """What the user's pantry lacks for a recipe, without adding anything (the preview window)."""
-    recipe, to_buy = _missing_for_recipe(db, user.id, recipe_id, servings)
-    ingredients = {ri.ingredient_id: ri.ingredient for ri in recipe.ingredients}
+    lines, to_buy = _missing_for_recipe(db, user.id, recipe_id, servings, parse_choices(choose))
+    ingredients = {n.ingredient.id: n.ingredient for n in lines}
     return [
         MissingIngredient(
             ingredient=IngredientRead(
@@ -93,14 +97,15 @@ def add_from_recipe(recipe_id: uuid.UUID, body: AddFromRecipe, user: CurrentUser
     """Add what the user's pantry is missing for a recipe. Returns the items added or increased.
 
     Uses the same check as the recipe page: optional ingredients, staples and ingredients the
-    user's diet leaves out aren't added. With `ingredient_ids`, only those are added.
+    user's diet leaves out aren't added, and substitutes are added instead of what breaks it
+    (app/recipes/recipe_lines.py). With `ingredient_ids`, only those are added.
     """
-    recipe, to_buy = _missing_for_recipe(db, user.id, recipe_id, body.servings)
+    lines, to_buy = _missing_for_recipe(db, user.id, recipe_id, body.servings, body.swaps)
     if body.ingredient_ids is not None:
         keep = set(body.ingredient_ids)
         to_buy = [b for b in to_buy if b.ingredient_id in keep]
 
-    ingredients = {ri.ingredient_id: ri.ingredient for ri in recipe.ingredients}
+    ingredients = {n.ingredient.id: n.ingredient for n in lines}
     items: dict[uuid.UUID, ShoppingListItem] = {}  # by id, as two may merge into one line
     for buy in to_buy:
         name = pick(ingredients[buy.ingredient_id].name, lang) or ingredients[buy.ingredient_id].slug
@@ -113,31 +118,26 @@ def add_from_recipe(recipe_id: uuid.UUID, body: AddFromRecipe, user: CurrentUser
 
 
 def _missing_for_recipe(
-    db: Session, user_id: uuid.UUID, recipe_id: uuid.UUID, servings: int | None
-) -> tuple[Recipe, list[ToBuy]]:
+    db: Session, user_id: uuid.UUID, recipe_id: uuid.UUID, servings: int | None, choices: dict[str, str]
+) -> tuple[list[NeededLine], list[ToBuy]]:
     recipe = db.scalar(select(Recipe).where(Recipe.id == recipe_id).options(selectinload(Recipe.ingredients)))
     if recipe is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
 
-    restrictions = get_dietary_restrictions(db, user_id)
+    needed = needed_lines(db, recipe, get_dietary_restrictions(db, user_id), choices)
     lines = [
         RecipeLine(
-            ri.ingredient_id,
-            ri.quantity,
-            Unit(ri.unit) if ri.unit else None,
-            ri.optional,
-            ri.ingredient.is_staple,
+            n.ingredient.id, n.quantity, n.unit, n.optional, n.ingredient.is_staple, Weights.of(n.ingredient)
         )
-        for ri in recipe.ingredients
-        if not leave_out(ri.ingredient.contains, ri.optional, restrictions)
+        for n in needed
     ]
     stock = [
-        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.expiration_date)
+        PantryStock(p.ingredient_id, p.quantity, Unit(p.unit), p.use_by)
         for p in db.scalars(
             select(PantryItem).where(PantryItem.user_id == user_id, PantryItem.ingredient_id.is_not(None))
         )
     ]
-    return recipe, missing_ingredients(lines, stock, servings or recipe.servings, recipe.servings, date.today())
+    return needed, missing_ingredients(lines, stock, servings or recipe.servings, recipe.servings, date.today())
 
 
 @router.post("/me/shopping-list-items/purchase", response_model=PurchaseResult)
@@ -247,7 +247,10 @@ def _add(
     lines = [
         ListLine(i.id, i.ingredient_id, i.name, i.quantity, Unit(i.unit) if i.unit else None) for i in open_items
     ]
-    merge = find_merge(lines, ingredient_id, name, quantity, unit)
+    # The ingredient's weights let "2 pcs" of onion merge into a line of "1 kg".
+    ingredient = db.get(Ingredient, ingredient_id) if ingredient_id is not None else None
+    weights = Weights.of(ingredient) if ingredient is not None else NO_WEIGHTS
+    merge = find_merge(lines, ingredient_id, name, quantity, unit, weights)
     if merge is None:
         item = ShoppingListItem(
             user_id=user_id, name=name, quantity=quantity, unit=unit, ingredient_id=ingredient_id
@@ -268,11 +271,12 @@ def _add_to_pantry(db: Session, user_id: uuid.UUID, item: ShoppingListItem) -> P
     body = PantryItemCreate(
         name=item.name, quantity=item.quantity, unit=Unit(item.unit), ingredient_id=item.ingredient_id
     )
-    pantry_item = _find_matching_item(db, user_id, body)
+    guess = _estimate(db, body)
+    pantry_item = _find_matching_item(db, user_id, body, guess)
     if pantry_item is None:
-        pantry_item = PantryItem(user_id=user_id, **body.model_dump())
+        pantry_item = _new_item(user_id, body, guess)
         db.add(pantry_item)
     else:
-        _merge_into(pantry_item, body)
+        _merge_into(db, pantry_item, body)
     db.flush()
     return pantry_item

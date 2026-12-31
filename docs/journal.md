@@ -3,13 +3,13 @@
 ## 13-10-26
 **Who** Mohammad, Raneen
 
-- Had a meeting to workshop ideas with the project supervisor to workshop ideas
+- Had a meeting to workshop ideas with the project supervisor
 - Chose the main features to focus on
 
 ## 20-10-26
 **Who:** Raneen
 
-- Initialized the frontend project with React + TypeScript using 
+- Initialized the frontend project with React + TypeScript 
 - Set up the folder structure and a basic home page; app runs locally
 
 **Problems / decisions**
@@ -162,7 +162,7 @@
 - Ingredient swaps: when a recipe doesn't fit the user's diet, suggest substitutes that do, with the amount to use. `swaps.py` finds what breaks the diet, picks substitutes that fit every restriction, works out the amount, and re-checks the whole recipe with `diet.py`. Rules in the seed file `ingredient_swaps.json` (38 substitutes for 24 ingredients); 18 new substitute ingredients. `GET /api/recipes/{id}/swaps` (picks re-checked with `choose=egg:tofu`), "Make it fit your diet" on the recipe page; 51 tests
 - Vegan versions of recipes (A1c): vegan malabi, vegan overnight oats and a chickpea flour omelette, with titles and steps in all three languages; 26 tests in `test_vegan_recipes.py`. After seeding, a vegan user sees 11 of 29 recipes instead of 8
 - Designed and translated everything to English, Hebrew and Arabic (green/cream, phone and desktop, RTL and dark mode)
-- Wrote [cooking.md](cooking.md), [shopping-list.md](shopping-list.md) and [swaps.md](swaps.md)
+- Wrote [cooking.md](features/cooking.md), [shopping-list.md](features/shopping-list.md) and [swaps.md](features/swaps.md)
 
 **Problems / decisions**
 - FEFO (First Expired, First Out): each ingredient is taken from the item that expires soonest. Same matching rules as recipes (only linked items, no expired, units converted)
@@ -186,7 +186,6 @@
 - Each test runs inside a transaction rolled back at the end, so tests don't depend on each other and leave no data behind. Routes still call `commit()`/`rollback()` as in production; in tests these only affect a savepoint
 - Test data is created by each test, not taken from the seed, so the tests don't break when the seed changes
 
-## 13-12-26
 **Who** Mohammad
 
 - Merged Raneen's branches for the day into main 
@@ -194,3 +193,75 @@
 
 **Problems / decisions**
 - The `pantrypal_test` database only exists on database volumes created after that branch; on older ones, make it and `backend/.env.test` (from the example) once
+
+## 15-12-26
+**Who** Mohammad
+
+- cleaned up mistakes in the Journal
+- merged recommendations into main
+- Linked prices to ingredients so the recommender's cost factor works (it was 0 before).
+- added tuning.py to make it easier to adjust the base values of the recommender's
+- made a macos run_all script
+
+**Problems / decisions**
+- Prices are curated by hand for now. Later a loader can fill the same table from the scraped supermarket prices.
+- An ingredient with no price just adds no cost, so we can price more ingredients over time without anything breaking
+- Prices are stored per kg / litre / piece and converted to the recipe's unit when needed; if the units can't be compared (e.g. a price per kg against a recipe in millilitres) that ingredient is skipped, not guessed
+- Cost is a gentle tie-breaker, not the main factor: a full shopping bill of about 60 shekels counts as the most expensive
+
+## 17-12-26
+**Who** Mohammad
+
+- Showed the estimated shopping cost on each recommended recipe card.
+- Brought the docs up to date.
+
+## 17-12-26
+**Who** Raneen
+
+- Added the `products` and `prices` tables (B3), with one current price per product and chain
+- Added a script that loads Rami Levy and Shufersal prices and links products to ingredients
+
+**Problems / decisions**
+- A product we aren't sure about stays unlinked: no price is better than a wrong one
+- Recipe costs aren't calculated yet
+
+## 22-12-26
+**Who** Mohammad
+
+- Feature-weight learning: "I made this recipe" now moves the user's factor weights toward what they cook, and a 1–2 star rating undoes it.
+- Added a `cook_history` table, a "What we've learned" panel in Settings (reset and sliders), and a demo that writes a PDF report to `docs/reports/`.
+
+**Problems / decisions**
+- A cook is compared only with recipes the pantry half covers. Compared with every recipe, everyone drifted toward "pantry matters more".
+- Learning is only from cooking, not ratings, because ratings already count in the score.
+- Found that pantry matching ignored teaspoon/piece weights (cumin in grams never matched a recipe in teaspoons).
+
+## 22-12-26
+**Who** Mohammad
+
+- Fixed: ingredients' teaspoon and piece weights are now used everywhere amounts are compared (recipe page, cooking, shopping list, swaps, cost), so cumin in grams covers a recipe's teaspoons and a 1 kg bag of onions covers "2 onions".
+
+**Problems / decisions**
+- The weights are approximate, but an approximate match beats "unknown". Ingredients with no weight still can't be compared.
+
+## 29-12-26
+**Who** Mohammad
+
+- Fresh food (milk, eggs, fruit, vegetables, meat, ...) added without an expiration date now gets an estimated "clear by" date, from its shelf life and how fast a household normally uses it.
+- After that date it's tagged "Probably expired" or "Probably finished", and the user removes it or keeps it longer.
+- Added 49 recipes (now 78): 13 Arab, 12 Jewish, 12 Japanese and 12 Mediterranean, each in all three languages.
+- Added the 43 ingredients they need, with prices, shelf lives for the fresh ones, and diet swaps.
+- Recipe costs now use real Rami Levy and Shufersal prices instead of our estimates, which were removed. `python -m app.prices --download` runs the scraping bot and loads everything.
+- Added name rules for the newer ingredients, so their products are linked too.
+- Fixed: the shopping list and "I made this recipe" now use the diet swaps shown on the recipe page. They used the original ingredients before, so a vegan was told to buy eggs.
+- Diet swaps: added "Keep" for each ingredient, for cooking for a guest or swapping only the meat or the dairy in a kosher dish.
+
+**Problems / decisions**
+- Nothing is removed on a guess alone, and a date the user enters always wins.
+- Tagged items don't count in recipes until the user answers.
+- The shelf lives and weekly amounts are approximate, set by hand in `ingredients.json`. Run the seed after migrating to load them.
+- Fresh food bought on different days is now kept as separate pantry items.
+- Prices are representative guesses, like the earlier ones. The new ingredients have no rules for linking supermarket products yet.
+- An ingredient's price is the median of its products, so organic items and wrong package sizes don't skew it.
+- If something a recipe needs has no price, its cost shows as N/A instead of a total that is too low.
+- Prices come from one store per chain, without promotions.

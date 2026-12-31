@@ -22,8 +22,20 @@ pip install -r requirements.txt
 
 ## Usage
 
-To run the bot, you can use the following command:
+Run the bot from the repo root (it writes `dumps/merged_items.json` there):
 
 ```bash
-python3 getPriceData.py
+python3 -m backend.utils.scraping_bot.getPriceData
+```
+
+Then load the prices into the database, from `backend/` with its virtual environment active:
+
+```bash
+python -m app.prices ../dumps/merged_items.json
+```
+
+Or do both in one step, with the bot's requirements installed in the backend's virtual environment:
+
+```bash
+python -m app.prices --download
 ```

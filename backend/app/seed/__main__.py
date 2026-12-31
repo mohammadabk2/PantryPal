@@ -30,6 +30,10 @@ def seed_ingredients(db: Session, seeds: list[IngredientSeed]) -> dict[str, Ingr
             db.add(ingredient)
         ingredient.name = seed.name
         ingredient.default_unit = seed.default_unit.value
+        ingredient.piece_grams = seed.piece_grams
+        ingredient.tsp_grams = seed.tsp_grams
+        ingredient.shelf_life_days = seed.shelf_life_days
+        ingredient.weekly_use = seed.weekly_use
         ingredient.contains = [c.value for c in seed.contains]
         ingredient.is_staple = seed.is_staple
     db.flush()
@@ -109,6 +113,7 @@ def main() -> None:
     suggested = {t for tags in SUGGESTED_TAGS.values() for t in tags}
     used = {t for r in recipe_seeds for t in r.tags}
     print(f"Seeded {len(ingredient_seeds)} ingredients and {len(recipe_seeds)} recipes.")
+    print("Prices come from the supermarkets: run python -m app.prices --download to load them.")
     if suggested - used:
         print("Suggested tags no recipe uses yet:", ", ".join(sorted(suggested - used)))
     if used - suggested:

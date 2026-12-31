@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/client'
-import type { Recipe, RecipeIngredient } from '../api/recipes'
+import type { Recipe, RecipeIngredient, SwapOption } from '../api/recipes'
 import '../styles/cookRecipeModal.css'
 
 const MIN_SERVINGS = 1
@@ -9,6 +9,8 @@ const MAX_SERVINGS = 50
 
 interface CookRecipeModalProps {
   recipe: Recipe
+  /** The substitute used instead of an ingredient, if it breaks the user's diet. */
+  swapFor: (item: RecipeIngredient) => SwapOption | undefined
   /** Updates the pantry for this many servings. Reject to show an error and keep the modal open. */
   onConfirm: (servings: number) => Promise<void>
   /** Closes the modal. Not called while confirming. */
@@ -19,7 +21,7 @@ interface CookRecipeModalProps {
  * "I made this recipe": pick how many servings were made and see how much of each
  * ingredient will be taken from the pantry. Render it only while it is open.
  */
-function CookRecipeModal({ recipe, onConfirm, onClose }: CookRecipeModalProps) {
+function CookRecipeModal({ recipe, swapFor, onConfirm, onClose }: CookRecipeModalProps) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [servings, setServings] = useState(recipe.servings)
@@ -111,7 +113,7 @@ function CookRecipeModal({ recipe, onConfirm, onClose }: CookRecipeModalProps) {
         </h3>
         <ul className="cook-ingredients">
           {recipe.ingredients.map((item) => (
-            <CookIngredientRow key={item.ingredient.id} item={item} factor={factor} />
+            <CookIngredientRow key={item.ingredient.id} item={item} swap={swapFor(item)} factor={factor} />
           ))}
         </ul>
       </section>
@@ -139,26 +141,34 @@ function CookRecipeModal({ recipe, onConfirm, onClose }: CookRecipeModalProps) {
   )
 }
 
-function CookIngredientRow({ item, factor }: { item: RecipeIngredient; factor: number }) {
+interface CookIngredientRowProps {
+  item: RecipeIngredient
+  swap?: SwapOption
+  factor: number
+}
+
+function CookIngredientRow({ item, swap, factor }: CookIngredientRowProps) {
   const { t } = useTranslation()
+  const used = swap ?? item // what is taken from the pantry
 
   let amount = t('recipe.toTaste')
-  if (item.quantity !== null) {
-    const text = formatQuantity(Number(item.quantity) * factor)
-    amount = item.unit ? `${text} ${t(`units.${item.unit}`)}` : text
+  if (used.quantity !== null) {
+    const text = formatQuantity(Number(used.quantity) * factor)
+    amount = used.unit ? `${text} ${t(`units.${used.unit}`)}` : text
   }
   // Nothing to take from the pantry for these.
-  const notInPantry = item.status === 'missing' || item.status === 'staple'
+  const notInPantry = used.status === 'missing' || used.status === 'staple'
 
   return (
     <li className="cook-ingredient">
       <span className="recipe-ingredient-name">
-        {item.ingredient.name}
+        {used.ingredient.name}
+        {swap && <span className="field-hint"> · {t('swaps.insteadOf', { name: item.ingredient.name })}</span>}
         {item.optional && <span className="field-hint"> · {t('recipe.optional')}</span>}
       </span>
       <span>
         {amount}
-        {notInPantry && <span className="field-hint"> · {t(`recipe.status.${item.status}`)}</span>}
+        {notInPantry && <span className="field-hint"> · {t(`recipe.status.${used.status}`)}</span>}
       </span>
     </li>
   )

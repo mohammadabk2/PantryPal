@@ -6,7 +6,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.recipes.units import Unit
-from app.schemas.recipe import IngredientRead
+from app.schemas.recipe import IngredientRead, SwapChoices
 from app.schemas.pantry_item import ItemName, LinkedIngredient, PantryItemRead, Quantity
 
 
@@ -79,6 +79,7 @@ class AddFromRecipe(BaseModel):
     servings: Annotated[int, Field(ge=1, le=50)] | None = None
     # Only these of the missing ingredients (the ones the user kept in the preview). Default: all.
     ingredient_ids: list[uuid.UUID] | None = None
+    swaps: SwapChoices = {}
 
 
 class PurchaseRequest(BaseModel):
