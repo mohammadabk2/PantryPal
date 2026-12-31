@@ -21,6 +21,27 @@ Run it again whenever you want newer prices. It isn't scheduled. The steps:
    `ingredient_rules.json` (`linker.py`).
 4. **Price:** each ingredient gets one price (`ingredient_prices.py`).
 
+## Package size
+
+A price only means something with the size of the package, so the scraping bot works out how much each
+one holds (`package_size.py`). It looks, in this order, at:
+
+1. the chain's own size fields,
+2. the product's name,
+3. its description.
+
+| In the file | Saved as |
+|---|---|
+| 1.5 liters | 1500 `ml` |
+| `6*330 מ"ל` (a multipack) | 1980 `ml` |
+| listed as 1 piece, but named `נקניקיות 500ג` | 500 `g` |
+| listed as 1 piece and named `כוס 500 מ"ל` | 1 `pcs`: it's what the cup can hold |
+| no size, 0, a negative number, or unclear | NULL |
+
+`quantity` and `unit` are always both set or both NULL. A product without a size is still saved with its
+price, but isn't used to price ingredients. The linker then adjusts linked products sold by the piece
+(see [database.md](../database.md#design-choices)).
+
 ## An ingredient's price
 
 The price for 1 kg, 1 l or 1 piece is the **median** over all its linked products in both chains. The
@@ -48,3 +69,5 @@ If an ingredient is sold but shows no price, add or fix its rule in `ingredient_
 - Promotions aren't included.
 - A product missing from a newer file keeps its last price.
 - Only the amount used is counted, not the whole package.
+- A wrong size in a chain's file is saved as it is. The median keeps it from skewing an ingredient's price.
+- A size that is already saved isn't replaced by a later load, so that corrections by hand are kept.

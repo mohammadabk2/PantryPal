@@ -88,9 +88,18 @@ pip install -r utils/scraping_bot/requirements.txt    # once
 python -m app.prices --download
 ```
 
-To load a file the bot already wrote: `python -m app.prices ../dumps/merged_items.json`. How prices are worked out: [docs/features/prices.md](../docs/features/prices.md).
+To load a file the bot already wrote: `python -m app.prices ../dumps/merged_items.json`. A file from before the bot saved package sizes has none, so download again instead. How prices are worked out: [docs/features/prices.md](../docs/features/prices.md).
 
 This also links each product to the ingredient it is, so run `python -m app.seed` first. The links come from rules on the product's name in `app/prices/ingredient_rules.json`. To fix a wrong or missing link, change the rules and run `python -m app.prices` without a file.
+
+**`relation "ingredient_prices" does not exist` when upgrading:** your database got the products tables before the migration that creates `ingredient_prices` was added ahead of them, so that one was skipped. Only if `alembic current` shows `a9d3f6b1c8e4`, run the skipped migration and then the rest:
+
+```bash
+alembic stamp e5f1a3b7c902
+alembic upgrade f7b2c8d4a1e3
+alembic stamp a9d3f6b1c8e4
+alembic upgrade head
+```
 
 After changing a model:
 

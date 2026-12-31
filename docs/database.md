@@ -161,7 +161,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | `user_feature_weights` | A user's own scoring weights, only where they differ from the default. Learned from cooking or set by hand (see [scoring.md](features/scoring.md#learning-the-weights)). |
 | `cook_history` | Every "I made this recipe": who, which recipe, how many servings, when, and how much it moved each weight (`weight_change`, e.g. `{"expiring": 0.07}`), so a 1–2 star rating can undo exactly that. `reverted` once undone. |
 | `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](features/shopping-list.md)). |
-| `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null), worked out by the scraping bot in `g`, `ml` or `pcs`. A later file without a size doesn't clear it. Linking to an ingredient is optional, but only linked products can be used to price recipes. |
+| `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null), worked out by the scraping bot in `g`, `ml` or `pcs`; the linker may change it for linked products. A later file without a size doesn't clear it. Linking to an ingredient is optional, but only linked products can be used to price recipes. |
 | `prices` | What a product costs now in each chain (`rami_levy`, `shufersal`), in ILS per package. `updated_at` is how fresh the price is. |
 
 ## Design choices
@@ -196,9 +196,14 @@ Most tables also have `created_at` and/or `updated_at`.
   (`backend/app/prices/ingredient_rules.json`), not by hand: every load links all products again, so
   fix a wrong link in the rules. Most products (snacks, cleaning, ...) aren't a recipe ingredient and
   stay unlinked.
+- **A package size can be missing.** `products.quantity` and `unit` are nullable: the size is saved when
+  the chain's file gives it reliably, and both stay NULL when it doesn't, because no size is better than a
+  wrong one. Sizes are needed for unit prices, recipe costs, ranking and, later, meal plans on a budget.
+  Checks in the database reject one without the other, and a size of 0 or less.
+  See [prices.md](features/prices.md#package-size).
 - **Package sizes of linked products are what's inside.** Chains list a dozen eggs and a bunch of
   parsley as 1 piece; the linker stores 12 `pcs` and 80 `g`, from the name or from the usual weight
-  (`pack_grams` in the rules). `piece_grams` and `pack_grams` are approximate.
+  (`pack_grams` in the rules), or NULL if neither says. `piece_grams` and `pack_grams` are approximate.
 - **Diet fit is worked out from ingredients** (`ingredients.contains`), not stored on recipes.
   See [scoring.md](features/scoring.md#before-scoring-diet).
 - **Ingredient swaps aren't a table:** the rules are a seed file
