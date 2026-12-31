@@ -20,6 +20,7 @@ from app.recommendations.tuning import (
     NEGATIVE_FEATURES,
     NEUTRAL_RATING,
     NEUTRAL_RATING_COUNT,
+    UNPRICED_COST,
 )
 
 
@@ -134,10 +135,10 @@ def item_buy_cost(
         amount = item_match.missing_quantity
     else:
         return 0.0  # have, staple, unknown: nothing to buy, or can't tell
+    if amount is None or unit is None:
+        return 0.0  # "to taste": too little to matter, whatever the price
     if price is None or price_unit is None:
         return None  # not found in the supermarkets
-    if amount is None or unit is None:
-        return 0.0  # "to taste": too little to matter
     converted = weights.convert(amount, unit, price_unit)
     if converted is None:
         return None  # a different kind of unit, and the ingredient's weight for it is unknown
@@ -147,7 +148,7 @@ def item_buy_cost(
 def shopping_cost(items: Iterable[RecipeItem]) -> float:
     """ILS to buy the recipe's missing ingredients (the priced, required ones).
 
-    Unpriced ingredients are left out, so this is a lower bound: good enough for ranking, but show
+    Unpriced ingredients are left out, so this is a lower bound. Rank by ranking_cost and show
     full_shopping_cost to the user.
     """
     return sum(i.buy_cost for i in items if not i.optional and i.buy_cost is not None)
@@ -164,9 +165,21 @@ def full_shopping_cost(items: Iterable[RecipeItem]) -> float | None:
     return shopping_cost(items)
 
 
+def ranking_cost(items: Iterable[RecipeItem]) -> float:
+    """shopping_cost with a guess for each unpriced ingredient, so a missing price is no advantage.
+
+    The guess is the average of what else must be bought for the recipe, and at least
+    UNPRICED_COST. Only for ranking: never show it to the user.
+    """
+    costs = [i.buy_cost for i in items if not i.optional]
+    priced = [c for c in costs if c]  # without the 0s: nothing is bought for them
+    average = sum(priced) / len(priced) if priced else 0.0
+    return sum(priced) + costs.count(None) * max(average, UNPRICED_COST)
+
+
 def cost_value(items: Iterable[RecipeItem]) -> float:
     """The shopping bill as a 0-to-1 value: MAX_COST or more maps to 1."""
-    return min(1.0, shopping_cost(items) / MAX_COST)
+    return min(1.0, ranking_cost(items) / MAX_COST)
 
 
 def feature_values(

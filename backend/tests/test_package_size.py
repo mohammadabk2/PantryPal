@@ -69,6 +69,50 @@ def test_fields_come_before_the_name():
     assert package_size(raw("יוגורט 20 גרם", "200.00", "גרם", "100 גרם", "יוגורט 20 גרם")) == (D(200), "g")
 
 
+# --- Listed as 1 piece ---
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("נקניקיות מרגז 500ג קרלוס", (D(500), "g")),
+        ('שום ארוז קלוף 1 ק"ג', (D(1000), "g")),
+        ('מיץ תפו"ע ולימון 800מ"ל', (D(800), "ml")),
+        ("ביצים 12 יח גדול L", (D(12), "pcs")),
+        ("כפית קרם 40 יחידות", (D(40), "pcs")),
+        ("נייר טישו 5*100יח", (D(500), "pcs")),
+        ('בירה בקבוק 330 מ"ל', (D(330), "ml")),  # the product comes first, so it's the beer
+        ("כוסמין מלא 500 גרם", (D(500), "g")),  # starts like כוס, but is another word
+        # Nothing clear in the name: still 1 piece
+        ("עגבניה", (D(1), "pcs")),
+        ("לחמניה 1 יח", (D(1), "pcs")),
+        ("שישיית סודה 1.5 ליטר", (D(1), "pcs")),
+        # The volume is what it can hold
+        ('כוס יוקרתית 500 מ"ל', (D(1), "pcs")),
+        ("100כוסות לשתיה קרה 180מל", (D(1), "pcs")),
+        ('גביע 500 מ"ל 15יחידות', (D(1), "pcs")),
+        ("תרמוס TOP 1.8 L", (D(1), "pcs")),
+        ("מיקרוגל דיגיטלי 30 ל", (D(1), "pcs")),
+        ("ג'ריקן 10 ליטר", (D(1), "pcs")),
+        # Not sizes
+        ("מפצל חשמל 1 ל 3 בליס", (D(1), "pcs")),  # 1 to 3
+        ("סופגניה מעל 25יח מיני", (D(1), "pcs")),  # the price when buying over 25
+        ("מגן מזרן 90*200 יחיד", (D(1), "pcs")),  # centimeters
+    ],
+)
+def test_one_piece(name, expected):
+    assert package_size(raw(name, "1.00", "יחידות", "יחידות")) == expected
+
+
+def test_one_piece_with_the_size_in_the_description():
+    assert package_size(raw("קפה נמס", "1", "יחידות", description="Coffee 250 g")) == (D(250), "g")
+
+
+def test_only_one_piece_is_replaced():
+    assert package_size(raw("ביצים 12 יח", "10", "יחידות")) == (D(10), "pcs")
+    assert package_size(raw("אורז 500 גרם", "1", 'ק"ג')) == (D(1000), "g")
+
+
 # --- The name ---
 
 
@@ -132,6 +176,7 @@ def test_name(name, expected):
         "תפוח עץ גאלה *16קג",
         "פיתות עננים רכות 8יח*115",
         "שישיית סודה 1.5 ליטר",  # one bottle or all six?
+        'גולדסטאר 330 מ"ל שיש',  # the same, cut off
         "חטיף 20 גרם חלבון",  # the protein in it
         "מארז 200 גרם 300 גרם",
         "שמן 1 ליטר 900 גרם",

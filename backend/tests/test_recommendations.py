@@ -8,12 +8,14 @@ import uuid
 from datetime import date, timedelta
 from decimal import Decimal as D
 
+import pytest
+
 from app.models import DietaryRestriction, Feature, Ingredient, Recipe, RecipeIngredient, RecipeTag
 from app.recipes.pantry_match import PantryStock
 from app.recipes.units import Unit
 from app.recommendations.features import UserContext
 from app.recommendations.scoring import Ratings
-from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, UNPRICED_COST
 from app.routers.recipes import _rank
 
 TODAY = date(2026, 11, 30)
@@ -140,11 +142,22 @@ def test_estimated_cost_is_zero_when_nothing_to_buy():
     assert rec.estimated_cost == 0
 
 
-def test_cost_is_zero_without_prices():
+def test_unknown_cost_is_not_free():
     ing = ingredient("unpriced")
     [rec] = rank([recipe("r", ing)], stock=[])  # no prices passed
-    assert rec.score.contributions[Feature.COST] == 0
+    assert rec.score.contributions[Feature.COST] < 0
     assert rec.estimated_cost is None  # shown as N/A, not as free
+
+
+def test_a_missing_price_is_no_advantage():
+    priced, typical, unpriced = ingredient("priced"), ingredient("typical"), ingredient("unpriced")
+    prices = {priced.id: (D("2.00"), Unit.PCS), typical.id: (D(str(UNPRICED_COST)), Unit.PCS)}
+    known, unknown = recipe("known", priced, typical), recipe("unknown", priced, unpriced)
+    totals = {r.slug: r.score.total for r in rank([known, unknown], stock=[], prices=prices)}
+    assert totals["unknown"] == pytest.approx(totals["known"])
+
+    cheap = {**prices, typical.id: (D("1.00"), Unit.PCS)}
+    assert [r.slug for r in rank([unknown, known], stock=[], prices=cheap)] == ["known", "unknown"]
 
 
 def test_empty_when_no_recipes():

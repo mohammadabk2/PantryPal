@@ -17,11 +17,12 @@ from app.recommendations.scoring import (
     likes_value,
     missing_value,
     pantry_value,
+    ranking_cost,
     rating_value,
     score,
     shopping_cost,
 )
-from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, MAX_COST
+from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS, MAX_COST, UNPRICED_COST
 
 TODAY = date(2026, 11, 30)
 UNRATED = Ratings(average=None, count=0, mine=None)
@@ -150,9 +151,50 @@ def test_cost_adds_up_priced_items_and_is_capped():
     assert cost_value([]) == 0
 
 
-def test_cost_ignores_unpriced_and_optional_items():
-    assert cost_value([item(buy_cost=None), item(buy_cost=5.0)]) == pytest.approx(5 / MAX_COST)
-    assert cost_value([item(buy_cost=5.0, optional=True)]) == 0
+@pytest.mark.parametrize("price, price_unit", [(None, None), (D("3.00"), Unit.KG)])
+def test_to_taste_costs_nothing_even_without_a_price(price, price_unit):
+    assert item_buy_cost(None, None, Match(Status.MISSING), price, price_unit) == 0
+
+
+@pytest.mark.parametrize(
+    "recipe_unit, quantity, price_unit, expected",
+    [
+        (Unit.G, "250", Unit.KG, 2.5),
+        (Unit.KG, "0.25", Unit.KG, 2.5),
+        (Unit.ML, "250", Unit.L, 2.5),
+        (Unit.L, "0.25", Unit.L, 2.5),
+        (Unit.CUP, "1", Unit.L, 2.4),
+    ],
+)
+def test_units_are_converted_before_pricing(recipe_unit, quantity, price_unit, expected):
+    cost = item_buy_cost(D(quantity), recipe_unit, Match(Status.MISSING), D("10.00"), price_unit)
+    assert cost == pytest.approx(expected)
+
+
+def test_cost_ignores_optional_items():
+    assert cost_value([item(buy_cost=5.0, optional=True), item(buy_cost=None, optional=True)]) == 0
+
+
+@pytest.mark.parametrize(
+    "costs, expected",
+    [
+        ([None], UNPRICED_COST),  # nothing to compare with
+        ([0.0, None], UNPRICED_COST),  # nor here: nothing is bought for a 0
+        ([1.0, None], 1 + UNPRICED_COST),  # one cheap ingredient doesn't make the other cheap
+        ([10.0, 30.0, None], 60.0),  # the average of the others
+        ([10.0, 0.0, None, None], 30.0),
+        ([10.0, 0.0], 10.0),
+        ([], 0.0),
+    ],
+)
+def test_ranking_guesses_the_cost_of_unpriced_ingredients(costs, expected):
+    assert ranking_cost([item(Status.MISSING, buy_cost=c) for c in costs]) == pytest.approx(expected)
+
+
+def test_ranking_guess_is_not_shown_to_the_user():
+    items = [item(Status.MISSING, buy_cost=10.0), item(Status.MISSING, buy_cost=None)]
+    assert ranking_cost(items) == 20.0
+    assert full_shopping_cost(items) is None
 
 
 def test_shopping_cost_sums_the_priced_required_items():

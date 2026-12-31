@@ -4,6 +4,9 @@ The chains' own fields are used first (Quantity with UnitQty or UnitOfMeasure). 
 give a size, it is read from the product's name, then from its description. When those are
 unclear too, the size is left out: no size is better than a wrong one.
 
+Chains also list many packages as 1 piece. That says nothing about what's inside, so a clear size
+in the name comes before it: "נקניקיות 500ג" is 500 g and "ביצים 12 יח" is 12 pcs.
+
 The size is everything in the package, as the chains count it: "6*330 מ"ל" is 1980 ml.
 It is always in g, ml or pcs, so sizes can be compared: 1 kg is 1000 g and 1.5 l is 1500 ml.
 """
@@ -40,9 +43,22 @@ _SIZE = re.compile(
     rf"(?:\s*[*x×]\s*(?P<packs>\d+)(?![\d.,]))?(?!\s*(?:[*x×]|חלבון|protein))"
 )
 # "A pack of six 1.5 l": the size is of one bottle or of all of them, the name doesn't say.
-_PACK_WORDS = re.compile(r"(?<![א-ת])(?:זוג|שלישי|רביעי|חמישי|שישי|שמיני)")
+# "שיש" at the end is "שישייה" cut off.
+_PACK_WORDS = re.compile(r"(?<![א-ת])(?:זוג|שלישי|רביעי|חמישי|שישי|שמיני|שיש\s*$)")
+# Things whose volume is what they can hold ("כוס 500 מל"), or that aren't sold by volume at all
+# ("מפצל 1 ל 3" is 1 to 3). Only at the start of a name, where chains write the product itself:
+# "בירה בקבוק 330 מל" is 330 ml of beer. Without quotes, like the text they are searched in.
+_HOLDERS = re.compile(
+    r"^[\s\d]*(?:כוס|כוסות|ספל|ספלים|גביע|גביעים|גביעי|בקבוק|בקבוקים|בקבוקי|תרמוס|קנקן|דקנטר|קומקום|"
+    r"קופסה|קופסא|קופסת|קופסאות|מיכל|מיכלים|מיכלי|צנצנת|צנצנות|קערה|קערת|קערות|סיר|סירים|דלי|פח|"
+    r"ארגז|גריקן|אגרטל|צידנית|בלון|מיקרוגל|מפצל)(?![א-ת])"
+)
+# "מעל 25 יח" is a condition for the price, not what's inside.
+_OVER = re.compile(r"(?<![א-ת])מעל\s*\d")
+_MAX_COUNT = 1000  # more is a measurement: "מגן מזרן 90*200 יחיד" is a single bed's
 
 Size = tuple[Decimal, Unit]
+_ONE_PIECE: Size = (Decimal(1), Unit.PCS)
 
 
 def _normalize(text: str) -> str:
@@ -108,9 +124,29 @@ def size_from_text(text: str) -> Size | None:
     return sizes[0]
 
 
+def contents_from_text(text: str) -> Size | None:
+    """What's inside a product the chain lists as 1 piece, or None if the text doesn't clearly say."""
+    size = size_from_text(text)
+    if size is None:
+        return None
+    quantity, unit = size
+    text = _normalize(text)
+    if unit == Unit.ML and _HOLDERS.search(text):
+        return None
+    if unit == Unit.PCS and (quantity > _MAX_COUNT or _OVER.search(text)):
+        return None
+    return size
+
+
 def package_size(item: dict[str, str]) -> Size | None:
     if _sold_by_length(item):
         return None
+    if size_from_fields(item) == _ONE_PIECE:
+        return (
+            contents_from_text(item.get("ItemName", ""))
+            or contents_from_text(item.get("ManufactureItemDescription", ""))
+            or _ONE_PIECE
+        )
     return (
         size_from_fields(item)
         or size_from_text(item.get("ItemName", ""))

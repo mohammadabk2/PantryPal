@@ -91,8 +91,8 @@ def get_tag_weights(db: Session, user_id: uuid.UUID) -> dict[str, float]:
 def get_ingredient_prices(db: Session) -> dict[uuid.UUID, tuple[Decimal, Unit]]:
     """Ingredient id -> (price, unit): the supermarkets' price of one `unit` of it.
 
-    The same for every user. Ingredients with no price are absent, so the cost factor just
-    leaves them out (see cost_value in scoring.py).
+    The same for every user. Ingredients with no price are absent; the cost factor
+    guesses for them (see ranking_cost in scoring.py).
     """
     rows = db.execute(select(IngredientPrice.ingredient_id, IngredientPrice.price, IngredientPrice.unit))
     return {ingredient_id: (price, Unit(unit)) for ingredient_id, price, unit in rows}

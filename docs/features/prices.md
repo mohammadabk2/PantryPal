@@ -36,7 +36,8 @@ An ingredient has no price if no product matches it, or if no matching product h
 `python -m app.prices` lists these ingredients.
 
 A recipe's cost covers what the user's pantry is missing. If any required ingredient in it has no price, the
-cost is N/A, because a total without it would look too low. Optional ingredients and staples don't count.
+cost is N/A, because a total without it would look too low. The ranking uses a guess
+instead (see [scoring.md](scoring.md#cost)). Optional ingredients and staples don't count.
 
 If an ingredient is sold but shows no price, add or fix its rule in `ingredient_rules.json` and run
 `python -m app.prices`. No new download is needed.
