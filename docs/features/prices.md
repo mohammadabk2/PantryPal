@@ -15,7 +15,8 @@ python -m app.prices --download
 Run it again whenever you want newer prices. It isn't scheduled. The steps:
 
 1. **Download:** the scraping bot gets one store's full price file from each chain and drops non-food.
-2. **Load:** products and their prices go into `products` and `prices` (`loader.py`).
+2. **Load:** products, their package sizes and their prices go into `products` and `prices`
+   (`loader.py`). The bot works out the size; if it can't, `quantity` and `unit` stay NULL.
 3. **Link:** each product is matched to an ingredient by its Hebrew name, with the rules in
    `ingredient_rules.json` (`linker.py`).
 4. **Price:** each ingredient gets one price (`ingredient_prices.py`).

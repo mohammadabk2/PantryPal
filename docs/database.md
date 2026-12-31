@@ -161,7 +161,7 @@ Most tables also have `created_at` and/or `updated_at`.
 | `user_feature_weights` | A user's own scoring weights, only where they differ from the default. Learned from cooking or set by hand (see [scoring.md](features/scoring.md#learning-the-weights)). |
 | `cook_history` | Every "I made this recipe": who, which recipe, how many servings, when, and how much it moved each weight (`weight_change`, e.g. `{"expiring": 0.07}`), so a 1–2 star rating can undo exactly that. `reverted` once undone. |
 | `shopping_list_items` | A user's shopping list. Quantity and unit are both set or both null ("bread", any amount). Lines of the same ingredient are merged in code, not by a unique index, because lines in units that can't be compared stay separate (see [shopping-list.md](features/shopping-list.md)). |
-| `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null). Linking to an ingredient is optional, but only linked products can be used to price recipes. |
+| `products` | Products sold in supermarkets, one row per barcode, shared by all chains. `quantity` and `unit` are the package size (both set or both null), worked out by the scraping bot in `g`, `ml` or `pcs`. A later file without a size doesn't clear it. Linking to an ingredient is optional, but only linked products can be used to price recipes. |
 | `prices` | What a product costs now in each chain (`rami_levy`, `shufersal`), in ILS per package. `updated_at` is how fresh the price is. |
 
 ## Design choices

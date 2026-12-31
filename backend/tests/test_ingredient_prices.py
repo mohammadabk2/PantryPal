@@ -70,7 +70,7 @@ def test_old_prices_are_replaced_or_removed(db):
 def test_stock_powder_is_priced_as_the_stock_it_makes(db):
     ingredient(db, "chicken_stock", "ml")
     raw = {"ItemCode": "7290000000001234", "ItemName": "אבקת מרק בטעם עוף 400 גרם", "ItemPrice": "20.00",
-           "Source": "Shufersal", "Quantity": "400", "UnitQty": "גרם"}
+           "Source": "Shufersal", "PackageSize": "400", "PackageUnit": "g"}
     raw["ItemCode"] = "7290112345678"
     load_prices(db, [raw])
     for _ in range(2):  # linking again must not multiply the size again

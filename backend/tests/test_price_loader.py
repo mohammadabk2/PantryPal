@@ -8,20 +8,20 @@ from sqlalchemy import func, select, update
 
 from app.models import Chain, Price, Product
 from app.prices.loader import load_prices, package_size, parse_item, product_barcode
+from backend.utils.scraping_bot.package_size import add_package_size
 
 MILK = "7290000042435"
 LONG_AGO = datetime(2026, 1, 1, tzinfo=UTC)
 
 
-def raw(code=MILK, price="7.10", source="Shufersal", name="חלב 1%", quantity="1.00", unit="ליטר", per="1ליטר"):
+def raw(code=MILK, price="7.10", source="Shufersal", name="חלב 1%", size="1000", unit="ml"):
     return {
         "ItemCode": code,
         "ItemName": name,
         "ItemPrice": price,
         "Source": source,
-        "Quantity": quantity,
-        "UnitQty": unit,
-        "UnitOfMeasure": per,
+        "PackageSize": size,
+        "PackageUnit": unit,
     }
 
 
@@ -53,20 +53,22 @@ def test_barcode(code, expected):
 
 
 @pytest.mark.parametrize(
-    ("quantity", "unit", "per", "expected"),
+    ("size", "unit", "expected"),
     [
-        ("439.00", "גרם", "100 גרם", (D(439), "g")),
-        ("1.43", "קילוגרם", "1קילוגרם", (D("1.43"), "kg")),
-        ("1.32", "לא ידוע", "ליטר", (D("1.32"), "l")),  # Rami Levy's liters
-        ("0.68", "לא ידוע", "100 מטרים", (None, None)),
-        ("30.00", "מטרים", "מטרים", (None, None)),
-        ("0.00", "ליטר", "1ליטר", (None, None)),
-        ("0.0001", "ליטר", "1ליטר", (None, None)),  # rounds to 0
-        ("", "גרם", "", (None, None)),
+        ("439", "g", (D(439), "g")),
+        ("1980", "ml", (D(1980), "ml")),
+        ("12", "pcs", (D(12), "pcs")),
+        ("0", "ml", (None, None)),
+        ("0.0001", "ml", (None, None)),  # rounds to 0
+        ("NaN", "g", (None, None)),
+        ("99999999999", "g", (None, None)),  # more than the column holds
+        ("", "g", (None, None)),
+        ("500", "", (None, None)),
+        ("500", "גרם", (None, None)),  # not a Unit
     ],
 )
-def test_package_size(quantity, unit, per, expected):
-    assert package_size(raw(quantity=quantity, unit=unit, per=per)) == expected
+def test_package_size(size, unit, expected):
+    assert package_size(raw(size=size, unit=unit)) == expected
 
 
 @pytest.mark.parametrize(
@@ -89,7 +91,7 @@ def test_unusable_item(bad):
 
 
 def test_item_without_size_fields():
-    """Files from before the bot kept the size."""
+    """The bot leaves the size out when it isn't known."""
     item = parse_item({"ItemCode": MILK, "ItemName": "חלב", "ItemPrice": "7.1", "Source": "Rami Levi"})
     assert (item.chain, item.price, item.quantity, item.unit) == (Chain.RAMI_LEVY, D("7.10"), None, None)
 
@@ -103,7 +105,7 @@ def test_same_barcode_in_both_chains_is_one_product(db):
     )
     assert saved(db) == {(MILK, "rami_levy"): D("6.90"), (MILK, "shufersal"): D("7.10")}
     product = db.scalar(select(Product))
-    assert (product.name, product.quantity, product.unit) == ("חלב תנובה 1%", D(1), "l")
+    assert (product.name, product.quantity, product.unit) == ("חלב תנובה 1%", D(1000), "ml")
     assert result.loaded == {Chain.RAMI_LEVY: 1, Chain.SHUFERSAL: 1}
 
 
@@ -140,11 +142,37 @@ def test_known_product_is_not_overwritten(db):
     assert (product.name, product.quantity) == ("Corrected", D(2))
 
 
+def without_size(**changes):
+    return {k: v for k, v in raw(**changes).items() if k not in ("PackageSize", "PackageUnit")}
+
+
 def test_missing_size_is_filled_in(db):
-    load_prices(db, [raw(quantity="0.00")])
-    load_prices(db, [raw(quantity="1.00", source="Rami Levi")])
+    load_prices(db, [without_size()])
     product = db.scalar(select(Product))
-    assert (product.quantity, product.unit) == (D(1), "l")
+    assert (product.quantity, product.unit) == (None, None)
+
+    load_prices(db, [raw(source="Rami Levi")])
+    assert (product.quantity, product.unit) == (D(1000), "ml")
+
+
+@pytest.mark.parametrize("later", [without_size(price="7.50"), raw(price="7.50", size=""), raw(price="7.50", unit="")])
+def test_size_is_kept_when_a_later_file_has_none(db, later):
+    load_prices(db, [raw(price="7.10")])
+    load_prices(db, [later])
+    product = db.scalar(select(Product))
+    assert (product.quantity, product.unit) == (D(1000), "ml")
+    assert saved(db) == {(MILK, "shufersal"): D("7.50")}  # the price is still updated
+
+
+def test_size_found_by_the_bot_is_saved(db):
+    """The bot's own output, from the chain's fields to the products table."""
+    chain_item = {
+        "ItemCode": MILK, "ItemName": "חלב 1.5 ליטר", "ItemPrice": "9", "Source": "Rami Levi",
+        "Quantity": "1.50", "UnitQty": "לא ידוע", "UnitOfMeasure": "ליטר",
+    }
+    load_prices(db, [add_package_size(chain_item)])
+    product = db.scalar(select(Product))
+    assert (product.quantity, product.unit) == (D(1500), "ml")
 
 
 def test_repeated_and_bad_items(db):
