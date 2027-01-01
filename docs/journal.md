@@ -265,3 +265,27 @@
 - An ingredient's price is the median of its products, so organic items and wrong package sizes don't skew it.
 - If something a recipe needs has no price, its cost shows as N/A instead of a total that is too low.
 - Prices come from one store per chain, without promotions.
+
+## 31-12-26
+**Who** Raneen
+
+- Finished package sizes (D2): the scraping bot works out each product's size and unit, and the loader saves them in `products`
+- When a chain lists a package as 1 piece, its size is now read from the name ("נקניקיות 500ג" is 500 g)
+- Fixed: a recipe with an unpriced ingredient ranked as if that ingredient were free
+- Checked with that day's real files: 99.7% of 17,009 items got a size, and 63 of 78 recipes have a full cost. All 710 backend tests pass
+
+**Problems / decisions**
+- Decision: size and unit are saved when the data is reliable, and both stay NULL when it isn't. They are needed for unit prices, recipe costs, ranking and budget meal plans
+- The name can't always be trusted: "כוס 500 מ"ל" is what the cup holds, and "מפצל 1 ל 3" is 1 to 3, not a liter. Those stay 1 piece
+- For ranking only, an unpriced ingredient counts as the average of what else must be bought, and at least 5 ILS. The user still sees N/A
+- `ingredient_prices` was added to the migration history before `products`, so a database that already had `products` skipped it and the upgrade failed. The fix is in the [backend README](../backend/README.md#database)
+- Still to do: 11 ingredients have no price, so 15 recipes show N/A
+
+## 01-01-27
+**Who** Mohammad
+
+- Reviewed the package size work (PR #48) against the scoring and weight learning
+- Fixed: with no prices loaded, cooking changed a user's `cost` weight based only on guessed prices. Cost now counts as 0 until prices are loaded
+
+**Problems / decisions**
+- Decision: keep the guess for unpriced ingredients once prices are loaded, so a missing price doesn't make a recipe look cheaper

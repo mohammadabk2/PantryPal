@@ -92,14 +92,20 @@ Five or more counts as fully missing.
 ### cost
 The ingredients the user must buy, priced and summed, as a 0–1 value: `min(1, bill / 60)`.
 A bill of 60 ILS or more counts as fully expensive. Each ingredient's price is the median of what
-its products really cost at Rami Levy and Shufersal (see [prices.md](prices.md)). An ingredient with no
-price adds nothing to the score, so partial coverage still gives a signal. The bill is also returned as
-`estimated_cost` for the UI, which is `null` (shown as N/A) if anything to buy has no price.
+its products really cost at Rami Levy and Shufersal (see [prices.md](prices.md)). The bill is also
+returned as `estimated_cost` for the UI, which is `null` (shown as N/A) if anything to buy has no price.
+
+For the ranking only, an ingredient with no price is given a guess, so that not knowing a price
+doesn't make a recipe look cheaper: the average of what else must be bought for the recipe, and at
+least 5 ILS (`UNPRICED_COST`). Ingredients "to taste" cost 0, with or without a price.
+
+If no prices are loaded at all, cost is 0 for every recipe. Otherwise it would be only guesses, and
+the user's `cost` weight would be learned from them.
 
 ## Example
 
 A recipe with 4 required ingredients. The user has 3; one of them expires in 2 days.
-No tag weights, no ratings, default weights:
+The missing one has no known price. No tag weights, no ratings, default weights:
 
 | Feature | Value | × weight | |
 |---|---|---|---|
@@ -108,8 +114,8 @@ No tag weights, no ratings, default weights:
 | likes | 0.5 | 1.0 | +0.50 |
 | rating | 0.5 | 0.8 | +0.40 |
 | missing | 1/5 = 0.2 | 0.5 | −0.10 |
-| cost | 0 | 0.3 | 0 |
-| **score** | | | **2.62** |
+| cost | 5/60 = 0.08 | 0.3 | −0.03 |
+| **score** | | | **2.60** |
 
 ## Learning the weights
 
@@ -161,6 +167,7 @@ In `backend/app/recommendations/`:
 | `EXPIRING_WINDOW_DAYS` | 7 | `tuning.py` |
 | `MAX_MISSING` | 5 | `tuning.py` |
 | `MAX_COST` | 60 | `tuning.py` |
+| `UNPRICED_COST` | 5 | `tuning.py` |
 | `NEUTRAL_RATING`, `NEUTRAL_RATING_COUNT` | 3, 5 | `tuning.py` |
 | `DEFAULT_FEATURE_WEIGHTS` | see table above | `tuning.py` |
 | `LEARNING_RATE` | 0.2 | `tuning.py` |

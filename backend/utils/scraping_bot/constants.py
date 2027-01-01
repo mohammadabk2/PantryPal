@@ -13,6 +13,7 @@ SHUFERSAL_BLOB_PATTERN = (
 
 # Define ONLY the tags you want to keep
 TAGS_TO_KEEP_RAMI_LEVI = {
+    "ManufactureItemDescription",
     "ItemCode",
     "ItemName",
     "ItemPrice",
@@ -23,6 +24,7 @@ TAGS_TO_KEEP_RAMI_LEVI = {
 }
 
 TaGS_TO_KEEP_SHUFERSAL = {
+    "ManufactureItemDescription",
     "ItemCode",
     "ItemName",
     "ItemPrice",

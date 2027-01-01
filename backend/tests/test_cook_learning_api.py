@@ -10,7 +10,16 @@ from decimal import Decimal as D
 import pytest
 from sqlalchemy import select
 
-from app.models import CookHistory, Feature, Ingredient, PantryItem, Recipe, RecipeIngredient, UserFeatureWeight
+from app.models import (
+    CookHistory,
+    Feature,
+    Ingredient,
+    IngredientPrice,
+    PantryItem,
+    Recipe,
+    RecipeIngredient,
+    UserFeatureWeight,
+)
 from app.recommendations.tuning import DEFAULT_FEATURE_WEIGHTS
 from app.recommendations.weights import get_feature_weights, save_feature_weights
 from tests.conftest import AuthClient, make_user
@@ -132,6 +141,16 @@ def test_only_weights_that_differ_from_the_default_are_stored(client, db, user, 
     assert set(stored) == set(learned)
     for feature, weight in stored.items():
         assert weight != pytest.approx(DEFAULT_FEATURE_WEIGHTS[Feature(feature)])
+
+
+def test_cost_is_learned_only_when_prices_are_loaded(client, db, user, ingredients, omelette_pantry):
+    cook(client, db, "omelette")
+    assert Feature.COST not in stored_weights(db, user)  # no prices: nothing to learn about cost
+
+    db.add(IngredientPrice(ingredient_id=ingredients["beans"].id, price=D("12.00"), unit="kg", source="test"))
+    db.flush()
+    cook(client, db, "omelette")
+    assert stored_weights(db, user)[Feature.COST] > DEFAULT_FEATURE_WEIGHTS[Feature.COST]
 
 
 def test_learning_uses_the_pantry_from_before_cooking(client, db, user, ingredients):

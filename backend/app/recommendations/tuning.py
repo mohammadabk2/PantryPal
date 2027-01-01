@@ -51,6 +51,10 @@ EXPIRING_WINDOW_DAYS = 7
 MAX_MISSING = 5
 # A shopping bill (ILS) this large or more counts as fully expensive.
 MAX_COST = 60.0
+# In the ranking only, an ingredient to buy that has no known price counts as at least this much
+# (ILS): about the average for one ingredient in the seed recipes. As 0, not knowing a price would
+# make a recipe look cheaper.
+UNPRICED_COST = 5.0
 # Other users' ratings are averaged with this many imaginary ratings of 3, so that a single
 # 5-star rating doesn't beat many ratings of 4.5.
 NEUTRAL_RATING = 3

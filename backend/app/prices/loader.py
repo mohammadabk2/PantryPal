@@ -2,7 +2,8 @@
 
 The bot (utils/scraping_bot) writes a JSON list of items as the chains publish them:
     {"ItemCode": "7290000042435", "ItemName": "...", "ItemPrice": "7.10", "Source": "Shufersal",
-     "Quantity": "1.00", "UnitQty": "ליטר", "UnitOfMeasure": "1ליטר"}
+     "PackageSize": "1000", "PackageUnit": "ml", ...}
+The bot works out the package size (utils/scraping_bot/package_size.py) and leaves it out if unknown.
 
 Loading again updates the prices. A product missing from a newer file keeps its last price;
 Price.updated_at tells how old that is.
@@ -22,15 +23,6 @@ from app.recipes.units import Unit
 # The bot's Source -> chain. When both chains sell a product, its name and size come from the
 # first one here: Shufersal's names are cut off less.
 SOURCES = {"Shufersal": Chain.SHUFERSAL, "Rami Levi": Chain.RAMI_LEVY}
-
-# UnitQty -> unit. Others (meters, unknown) leave the package size empty.
-UNITS = {
-    "גרם": Unit.G,
-    "קילוגרם": Unit.KG,
-    "מיליליטר": Unit.ML,
-    "ליטר": Unit.L,
-    "יחידות": Unit.PCS,
-}
 
 # Codes the chains give to their own items, mostly loose fruit and vegetables. They look like
 # barcodes, but each chain uses them differently: 7290000000107 is a pepper in Shufersal and a
@@ -88,14 +80,12 @@ def _positive(text: str, places: str, maximum: Decimal) -> Decimal | None:
 
 
 def package_size(raw: dict[str, str]) -> tuple[Decimal, Unit] | tuple[None, None]:
-    unit = UNITS.get(raw.get("UnitQty", ""))
-    # Rami Levy writes liters as an unknown unit ("לא ידוע"), but prices the item per liter.
-    if unit is None and raw.get("UnitOfMeasure") == "ליטר":
-        unit = Unit.L
-    quantity = _positive(raw.get("Quantity", ""), "0.001", MAX_QUANTITY)
-    if unit is None or quantity is None:
+    """The size the bot found, or (None, None): the columns are either both set or both empty."""
+    quantity = _positive(raw.get("PackageSize", ""), "0.001", MAX_QUANTITY)
+    unit = raw.get("PackageUnit")
+    if quantity is None or unit not in list(Unit):
         return None, None
-    return quantity, unit
+    return quantity, Unit(unit)
 
 
 def parse_item(raw: dict[str, str]) -> Item | None:

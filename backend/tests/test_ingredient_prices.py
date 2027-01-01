@@ -59,6 +59,24 @@ def test_no_usable_product_means_no_price(db):
     assert (result.priced, result.unpriced) == (0, ["t_lamb", "t_miso"])
 
 
+def test_products_without_a_size_dont_stop_pricing(db):
+    """From the bot's file to the prices: a product with no package size is saved but not used."""
+    ingredient(db, "white_rice", "g")
+    rice = {"ItemName": "אורז יסמין", "Source": "Shufersal"}
+    load_prices(db, [{**rice, "ItemCode": "7290112345678", "ItemPrice": "3.00"}])
+    link_products(db)
+    assert update_ingredient_prices(db).unpriced == ["white_rice"]  # N/A, not 0
+    assert prices(db) == {}
+
+    sized = {**rice, "ItemCode": "7290112345679", "ItemPrice": "5.00", "PackageSize": "500", "PackageUnit": "g"}
+    load_prices(db, [sized])
+    link_products(db)
+    update_ingredient_prices(db)
+    assert prices(db) == {"white_rice": (D("10.00"), "kg")}  # only the one with a size
+    sizes = {p.barcode: (p.quantity, p.unit) for p in db.scalars(select(Product))}
+    assert sizes == {"7290112345678": (None, None), "7290112345679": (D(500), "g")}
+
+
 def test_old_prices_are_replaced_or_removed(db):
     flour, rice = ingredient(db, "t_flour", "g"), ingredient(db, "t_rice", "g")
     db.add_all([IngredientPrice(ingredient_id=i.id, price=D(99), unit="kg") for i in (flour, rice)])
@@ -70,7 +88,7 @@ def test_old_prices_are_replaced_or_removed(db):
 def test_stock_powder_is_priced_as_the_stock_it_makes(db):
     ingredient(db, "chicken_stock", "ml")
     raw = {"ItemCode": "7290000000001234", "ItemName": "אבקת מרק בטעם עוף 400 גרם", "ItemPrice": "20.00",
-           "Source": "Shufersal", "Quantity": "400", "UnitQty": "גרם"}
+           "Source": "Shufersal", "PackageSize": "400", "PackageUnit": "g"}
     raw["ItemCode"] = "7290112345678"
     load_prices(db, [raw])
     for _ in range(2):  # linking again must not multiply the size again
