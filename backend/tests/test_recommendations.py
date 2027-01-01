@@ -143,10 +143,17 @@ def test_estimated_cost_is_zero_when_nothing_to_buy():
 
 
 def test_unknown_cost_is_not_free():
-    ing = ingredient("unpriced")
-    [rec] = rank([recipe("r", ing)], stock=[])  # no prices passed
+    ing, other = ingredient("unpriced"), ingredient("other")
+    [rec] = rank([recipe("r", ing)], stock=[], prices={other.id: (D("5.00"), Unit.PCS)})
     assert rec.score.contributions[Feature.COST] < 0
     assert rec.estimated_cost is None  # shown as N/A, not as free
+
+
+def test_cost_is_not_scored_when_no_prices_are_loaded():
+    ing = ingredient("unpriced")
+    [rec] = rank([recipe("r", ing)], stock=[], prices={})
+    assert rec.score.contributions[Feature.COST] == 0
+    assert rec.estimated_cost is None  # still N/A for the user
 
 
 def test_a_missing_price_is_no_advantage():

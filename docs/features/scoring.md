@@ -99,6 +99,9 @@ For the ranking only, an ingredient with no price is given a guess, so that not 
 doesn't make a recipe look cheaper: the average of what else must be bought for the recipe, and at
 least 5 ILS (`UNPRICED_COST`). Ingredients "to taste" cost 0, with or without a price.
 
+If no prices are loaded at all, cost is 0 for every recipe. Otherwise it would be only guesses, and
+the user's `cost` weight would be learned from them.
+
 ## Example
 
 A recipe with 4 required ingredients. The user has 3; one of them expires in 2 days.

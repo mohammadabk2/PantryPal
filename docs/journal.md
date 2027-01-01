@@ -280,3 +280,12 @@
 - For ranking only, an unpriced ingredient counts as the average of what else must be bought, and at least 5 ILS. The user still sees N/A
 - `ingredient_prices` was added to the migration history before `products`, so a database that already had `products` skipped it and the upgrade failed. The fix is in the [backend README](../backend/README.md#database)
 - Still to do: 11 ingredients have no price, so 15 recipes show N/A
+
+## 01-01-27
+**Who** Mohammad
+
+- Reviewed the package size work (PR #48) against the scoring and weight learning
+- Fixed: with no prices loaded, cooking changed a user's `cost` weight based only on guessed prices. Cost now counts as 0 until prices are loaded
+
+**Problems / decisions**
+- Decision: keep the guess for unpriced ingredients once prices are loaded, so a missing price doesn't make a recipe look cheaper

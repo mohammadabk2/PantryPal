@@ -59,5 +59,12 @@ def recipe_items(recipe: Recipe, ctx: UserContext) -> list[RecipeItem]:
 def recipe_values(
     recipe: Recipe, items: list[RecipeItem], ratings: Ratings, ctx: UserContext
 ) -> dict[Feature, float]:
-    """The recipe's value (0 to 1) for every feature. `items`: from recipe_items."""
-    return feature_values(items, [t.tag for t in recipe.tags], ratings, ctx.tag_weights, ctx.today)
+    """The recipe's value (0 to 1) for every feature. `items`: from recipe_items.
+
+    With no prices loaded at all, cost is 0 for every recipe: it would be made of guesses only, and
+    the user's cost weight would be learned from them.
+    """
+    values = feature_values(items, [t.tag for t in recipe.tags], ratings, ctx.tag_weights, ctx.today)
+    if not ctx.prices:
+        values[Feature.COST] = 0.0
+    return values
